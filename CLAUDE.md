@@ -1,0 +1,66 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Awoofle is a school group project (Intro to Algorithms & Data Structures): a user-driven site where people post about shelterless dogs, add contributions to posts and vote on them. It must run on Vercel's **free Hobby plan**, which shapes most technical decisions. Live at https://awoofle.vercel.app; every push to `main` deploys, other branches get preview links.
+
+Planning docs, read these before starting new work:
+- `ROADMAP.md`: phases 0–7 with ✅ Decided / ❓ Undecided / ⏳ Revisit later / 💡 Optional markers. Don't re-decide ✅ items.
+- `PLAN.md`: the step-by-step checklist for the current phase (Phase 1), including the draft SQL schema, env var names and the R2 setup. Check off steps (`- [x]`) as they're completed.
+- `README.md`: the product idea, including the Wilson score ranking and the map/storage choices.
+
+## Commands
+
+```sh
+go run ./cmd/dev        # local server on http://localhost:3000 (landing page + /api/...); reads .env.local
+go build ./...
+go vet ./...
+go test ./...           # no tests yet; single test: go test ./pkg/router -run TestName
+```
+
+There is no frontend build step: pages are plain HTML/CSS/JS served from the repo root.
+
+## Development machines
+
+Work happens on two machines, which may have different Go versions and quirks. Keep commands, scripts and instructions working on both:
+- **Arch Linux laptop** (bash). Go comes from Arch's package and may be behind `go.mod`; `GOTOOLCHAIN=auto` then downloads the version `go.mod` names (e.g. system 1.27.4 → downloads 1.27.5 on first build).
+- **Windows 10 PC** (PowerShell). Go is installed with **scoop** (`scoop update go` to upgrade). In Windows PowerShell, `curl` is an alias for `Invoke-WebRequest`, so use `curl.exe` (as `PLAN.md` does).
+
+Don't raise the `go` line in `go.mod` casually: it forces both machines (and Vercel) onto that version. Use `filepath` instead of hardcoded `/` for OS file paths in Go. The repo has no `.gitattributes`, so watch for CRLF line endings coming in from Windows commits.
+
+## Architecture
+
+- **One Vercel function.** `vercel.json` rewrites every `/api/(.*)` to `api/index.go`, whose `Handler` passes the request to `router.Mux()` (`pkg/router`). Add new endpoints as routes in `pkg/router` (Go 1.22+ `"METHOD /path"` patterns), never as new files in `api/`: Vercel turns each `.go` file in `api/` into a separate function. After the rewrite, Go still sees the original path (e.g. `/api/health`).
+- **`pkg/`, not `internal/`.** Vercel builds the function from outside this module, so it can't import `internal/` packages. All shared Go code goes under `pkg/` (planned: `pkg/db` for Neon via pgxpool, `pkg/storage` for R2 presigned uploads).
+- **Local dev mirrors Vercel.** `cmd/dev` mounts the same router at `/api/` and serves static files from the repo root, refusing any dot-file path so `.env.local` and `.git` are never served. Run it from the repo root.
+- **Don't** create `cmd/server/main.go`, `cmd/api/main.go` or a root `main.go`: Vercel treats those as "run the whole program as a server", a different deployment mode.
+- **Free-plan constraints:** no background work, no persistent files, no websockets, 4.5 MB request/response limit. So all data lives in Neon Postgres, and photos/videos upload from the browser straight to Cloudflare R2 via one-time presigned PUT links from the backend.
+- **Database migrations** (planned): `db/migrations/NNN_name.sql`, run by hand in Neon's SQL editor. Never edit an old migration; add a new numbered file.
+- The landing page `index.html` is self-contained (inline CSS, Google Font "Sniglet", Vercel Analytics script). Logos live in `logo/` (SVG masters + exported PNGs).
+
+## Conventions
+
+- Go module is `github.com/babianoo/awoofle`; Go version is pinned by `go.mod`, which Vercel also uses.
+- Code comments and docs are written in plain, simple English explaining *why*, matching the existing files.
+- Commit messages use conventional prefixes (`feat:`, `fix:`, `docs:`, `chore:`).
+- Secrets go in `.env.local` (git-ignored) and Vercel's env settings; only `.env.example` with names is committed.
+
+## Frontend colors
+
+New pages should reuse the palette from `index.html`, defined as CSS variables on `:root`. Use the variables instead of raw hex values.
+
+| Variable | Hex | Used for |
+|---|---|---|
+| `--charcoal` | `#23232A` | Header and dark section backgrounds, main text color, scrollbar thumb |
+| `--cream` | `#E9E6DA` | Page background, text and buttons on dark backgrounds, scrollbar track |
+| `--mauve` | `#A6768E` | Accent: tagline text, text selection highlight |
+| `--brown` | `#80664B` | Defined but not used yet |
+| `--cream-light` | `#F4F2EB` | Defined but not used yet |
+
+Other colors in use:
+- `black` for the 4px borders between the header and sections.
+- `white` as the end of the hero's left-to-right gradient (`--cream` 5% → `white` 67.5%).
+- `rgba(0, 0, 0, 0.25)` fading to `transparent` for the soft shadows under the header and above dark sections.
+- Hover states swap `--charcoal` and `--cream` (background ↔ text).
