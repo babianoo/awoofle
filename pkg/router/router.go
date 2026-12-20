@@ -5,8 +5,14 @@
 package router
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
+	"log"
 	"net/http"
+	"time"
+
+	"github.com/babianoo/awoofle/pkg/db"
 )
 
 // mux is built once, when the program starts.
@@ -28,11 +34,30 @@ func build() *http.ServeMux {
 	return m
 }
 
-// health reports that the backend is running. It also returns the path
-// it received, to check what Vercel passes on after the rewrite in vercel.json.
+// health reports that the backend is running and whether the database
+// answers. It also returns the path it received, to check what Vercel
+// passes on after the rewrite in vercel.json.
+//
+// "db" is "ok", "not configured" (no DATABASE_URL) or "error". The error
+// itself only goes to the logs, since anyone can open this page.
 func health(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{
-		"ok":   true,
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	status := http.StatusOK
+	dbState := "ok"
+	if err := db.Ping(ctx); err != nil {
+		status = http.StatusServiceUnavailable
+		dbState = "error"
+		if errors.Is(err, db.ErrNotConfigured) {
+			dbState = "not configured"
+		}
+		log.Printf("health: %v", err)
+	}
+
+	writeJSON(w, status, map[string]any{
+		"ok":   status == http.StatusOK,
+		"db":   dbState,
 		"path": r.URL.Path,
 	})
 }

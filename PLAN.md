@@ -95,8 +95,8 @@ From now on, every push to `main` updates the live site, and a push to any other
 
 - [ ] In the Vercel project: **Storage → Create → Neon**, free plan, and connect it to the project. Vercel adds the connection settings (`DATABASE_URL` and others) to the project automatically.
 - [ ] Copy them into `.env.local` for local development, from the dashboard or with `vercel env pull .env.local` if you have the Vercel CLI.
-- [ ] `pkg/db`: connect with [pgx](https://github.com/jackc/pgx) (`pgxpool`). Use the **pooled** connection address (the host with `-pooler` in it), because many short-lived functions may connect at once. Keep the pool small (2–4 connections). Create the pool once per function instance and reuse it while the instance is warm.
-- [ ] Extend `/api/health` to run `SELECT 1` and report `"db": "ok"`.
+- [x] `pkg/db`: connect with [pgx](https://github.com/jackc/pgx) (`pgxpool`). Use the **pooled** connection address (the host with `-pooler` in it), because many short-lived functions may connect at once. Keep the pool small (2–4 connections). Create the pool once per function instance and reuse it while the instance is warm.
+- [x] Extend `/api/health` to run `SELECT 1` and report `"db": "ok"`. Until `DATABASE_URL` is set it answers `503` with `"db": "not configured"`; if the database can't be reached, `"db": "error"`, with the reason in the logs only.
 
 **Done when:** `/api/health` reports `"db": "ok"` both locally and on Vercel.
 
