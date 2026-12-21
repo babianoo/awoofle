@@ -103,7 +103,7 @@ From now on, every push to `main` updates the live site, and a push to any other
 ## Step 5: Create the tables
 
 - [x] Write `db/migrations/001_init.sql` (draft below; the file is now the real version).
-- [ ] Run it in Neon's **SQL Editor**. Later changes go in new numbered files (`002_...sql`), never by editing an old one, so the database can always be rebuilt from scratch in order.
+- [x] Run it in Neon's **SQL Editor**. Later changes go in new numbered files (`002_...sql`), never by editing an old one, so the database can always be rebuilt from scratch in order.
 
 ```sql
 -- Accounts
