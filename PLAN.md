@@ -93,8 +93,8 @@ From now on, every push to `main` updates the live site, and a push to any other
 
 ## Step 4: Connect Neon
 
-- [ ] In the Vercel project: **Storage → Create → Neon**, free plan, and connect it to the project. Vercel adds the connection settings (`DATABASE_URL` and others) to the project automatically.
-- [ ] Copy them into `.env.local` for local development, from the dashboard or with `vercel env pull .env.local` if you have the Vercel CLI.
+- [x] In the Vercel project: **Storage → Create → Neon**, free plan, and connect it to the project. Vercel adds the connection settings (`DATABASE_URL` and others) to the project automatically.
+- [x] Copy them into `.env.local` for local development, from the dashboard or with `vercel env pull .env.local` if you have the Vercel CLI.
 - [x] `pkg/db`: connect with [pgx](https://github.com/jackc/pgx) (`pgxpool`). Use the **pooled** connection address (the host with `-pooler` in it), because many short-lived functions may connect at once. Keep the pool small (2–4 connections). Create the pool once per function instance and reuse it while the instance is warm.
 - [x] Extend `/api/health` to run `SELECT 1` and report `"db": "ok"`. Until `DATABASE_URL` is set it answers `503` with `"db": "not configured"`; if the database can't be reached, `"db": "error"`, with the reason in the logs only.
 
@@ -102,7 +102,8 @@ From now on, every push to `main` updates the live site, and a push to any other
 
 ## Step 5: Create the tables
 
-- [ ] Write `db/migrations/001_init.sql` (draft below) and run it in Neon's **SQL Editor**. Later changes go in new numbered files (`002_...sql`), never by editing an old one, so the database can always be rebuilt from scratch in order.
+- [x] Write `db/migrations/001_init.sql` (draft below; the file is now the real version).
+- [ ] Run it in Neon's **SQL Editor**. Later changes go in new numbered files (`002_...sql`), never by editing an old one, so the database can always be rebuilt from scratch in order.
 
 ```sql
 -- Accounts
