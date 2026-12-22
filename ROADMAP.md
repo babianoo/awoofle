@@ -26,7 +26,7 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 - [x] ✅ **Decided:** our own login system in Go. Passwords hashed with bcrypt; after logging in, a random session token is saved in a `sessions` table and in a browser cookie
 - [x] Sign up and log in with email/username. ✅ **Decided:** usernames ignore upper/lowercase, one box takes either the email or the username, and a login lasts 30 days
 - [ ] ⏳ **Revisit later:** checking that emails are real, and "forgot password". Both need an email-sending service
-- [ ] Only logged-in users can post, add contributions or vote. The check is ready (`requireUser` in `pkg/router`); Phases 3 and 5 put it around their routes
+- [x] Only logged-in users can post, add contributions or vote (`requireUser` in `pkg/router`)
 
 ## Phase 3: Posts
 - [x] "New post" form: nickname and rough location (both required; the location is needed for the "Is this the same dog?" check), breed, tendencies, photo/video, notes
@@ -43,16 +43,16 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 - [x] Map with **Leaflet** + **OpenStreetMap** (free, no API key)
 - [x] Pin for each post; clicking a pin opens a small card, and clicking the card opens the post. Pins that are close together share one round pin with a number
 
-## Phase 5: Comments and likes
-- [ ] Comments under each post (they act as its description)
-- [ ] Like or dislike posts and contributions, one vote per user (it can be changed or taken back)
+## Phase 5: Comments and likes (done)
+- [x] Comments under each post (they act as its description)
+- [x] Like or dislike posts and contributions, one vote per user (it can be changed or taken back)
 
 ## Phase 6: Ranking and user moderation
 - [ ] ✅ **Decided:** duplicate posts (different users posting the same dog) are handled the two ways below
 - [ ] "Is this the same dog?" step in the "New post" form: after the pin is placed, show recent posts within ~500 m. "Yes" adds the user's photo, notes and nickname to that post as contributions; "No" creates the post. Find nearby posts with a **grid + hash map** (Phase 3 already saves each post's square): split the map into ~500 m squares, give each post the key of its square, and only check the user's square and the 8 around it
 - [ ] "Same dog as…" votes: at 3 votes the newer post is merged into the older one (comments, photos and votes move over, one vote per user, and the old link redirects). A "Not the same dog" vote cancels one "same dog" vote
-- [ ] ✅ **Decided:** nobody edits a post. Users add **contributions** to it (comments, nicknames, location, breed, tendencies, photos, notes), and each contribution can be liked or disliked. For one-value parts (nickname, breed, location, notes) the post shows the best-scored one, even at 0 votes; list parts (comments, tendencies, photos) are sorted by score. A contribution is hidden by default once it is **older than 3 days** and has no likes or more dislikes than likes, so new ones get a chance to be seen first; a "Show all" toggle shows everything
-- [ ] ✅ **Decided:** contributions are sorted by the **Wilson score**: from likes and dislikes, how sure we can be that most people like it. Ties go to the earliest, so the "first" nickname wins until another scores higher
+- [ ] ✅ **Decided:** nobody edits a post. Users add **contributions** to it (comments, nicknames, location, breed, tendencies, photos, notes), and each contribution can be liked or disliked. For one-value parts (nickname, breed, location, notes) the post shows the best-scored one, even at 0 votes; list parts (comments, tendencies, photos) are sorted by score. A contribution is hidden once it has more dislikes than likes and is **older than 3 days** or has at least 3 dislikes, so new ones get a chance to be seen first; the side panel with all the votes still shows it
+- [ ] ✅ **Decided:** contributions are sorted by the **Wilson score**: from likes and dislikes, how sure we can be that most people like it. Ties go to the one with fewer dislikes, then to the earliest. The "first" nickname stays in the title until another one scores higher and has at least 3 likes
 - [ ] ✅ **Decided:** posts in the feed and the map's list are sorted by the **Wilson score** too (**Best**), with a **Newest** tab that sorts them by date for recent sightings
 - [ ] Rank posts and contributions by that score, so each post shows its best-rated contributions and the feed shows the best posts first
 - [ ] Sort the feed and the map's list by that score, with **Best** / **Newest** tabs

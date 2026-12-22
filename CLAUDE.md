@@ -8,7 +8,7 @@ Awoofle is a school group project (Intro to Algorithms & Data Structures): a use
 
 Planning docs, read these before starting new work:
 - `ROADMAP.md`: phases 0–7 with ✅ Decided / ❓ Undecided / ⏳ Revisit later / 💡 Optional markers. Don't re-decide ✅ items.
-- `PLAN.md`: the step-by-step checklist for the current phase (Phase 5, comments, votes and additions), including the limits on posts, the map services' usage rules, env var names and the R2 bucket's settings. Finished phases' steps are in its git history. Check off steps (`- [x]`) as they're completed.
+- `PLAN.md`: the step-by-step checklist for the current phase (Phase 6, ranking and duplicate dogs), including the limits on posts, the map services' usage rules, env var names and the R2 bucket's settings. Finished phases' steps are in its git history. Check off steps (`- [x]`) as they're completed.
 - `README.md`: the product idea, including the Wilson score ranking and the map/storage choices.
 
 ## Commands

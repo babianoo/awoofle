@@ -1,0 +1,173 @@
+// The side panel on a dog's page, with everything people wrote about the dog
+// and the votes on it. It starts with the votes on the dog itself and a list
+// of categories, like "Photos". Each category lists all its entries.
+//
+// The browser's Back button works in it too: from a category to the list, and
+// from the list back to the page. For that, each step is an entry in the
+// browser's history, with the category in its state ("" is the list).
+
+import { isCurrent, makeBadge, makeText, ofKind } from "/js/contributions.js";
+import { makeDeleteButton } from "/js/delete-button.js";
+import { timeAgo } from "/js/time.js";
+import { makeVoteButtons } from "/js/votes.js";
+
+const CATEGORIES = {
+  photo: "Photos",
+  nickname: "Nicknames",
+  breed: "Breeds",
+  ear_tag: "Ear tags",
+  tendency: "Tendencies",
+  notes: "Notes",
+  comment: "Comments",
+};
+
+// setUpPanel returns a function that opens the panel. With a kind, like
+// "photo", it opens that category right away.
+//
+// getPost returns the post as it is now. onVote is called after every vote,
+// onDelete after something was deleted, and onClose when the panel closes.
+export function setUpPanel(dialog, getPost, { onVote, onDelete, onClose }) {
+  const title = dialog.querySelector(".panel-title");
+  const backButton = dialog.querySelector(".panel-back");
+  const content = dialog.querySelector(".panel-content");
+  let closing = false;
+
+  backButton.addEventListener("click", () => history.back());
+  dialog.querySelector(".panel-close").addEventListener("click", close);
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) close(); // the dark part next to the panel
+  });
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault(); // the Escape key; close it our own way
+    close();
+  });
+
+  window.addEventListener("popstate", showState);
+  showState(); // after a reload, the panel may have to be open
+
+  return (kind) => {
+    go("", 1);
+    if (kind) go(kind, 2);
+  };
+
+  function go(panel, depth) {
+    history.pushState({ panel, depth }, "");
+    showState();
+  }
+
+  // Goes back to the page itself. showState then closes the panel. That takes a
+  // moment, and a second tap in the meantime would go back too far.
+  function close() {
+    if (closing) return;
+    closing = true;
+    history.go(-history.state.depth);
+  }
+
+  function showState() {
+    closing = false;
+    const panel = history.state?.panel;
+    if (panel === undefined) {
+      if (!dialog.open) return;
+      dialog.close();
+      onClose();
+      return;
+    }
+    if (panel === "") showCategories();
+    else showCategory(panel);
+    backButton.hidden = panel === "";
+    if (!dialog.open) dialog.showModal();
+    content.scrollTop = 0;
+    title.focus(); // screen readers then say where you are
+  }
+
+  function showCategories() {
+    const post = getPost();
+    title.textContent = "All votes";
+
+    const dog = document.createElement("div");
+    dog.className = "panel-dog";
+    const name = document.createElement("span");
+    name.textContent = "This dog";
+    dog.append(name, makeVoteButtons(`/api/posts/${post.id}`, post, "this dog", onVote));
+
+    const list = document.createElement("ul");
+    list.className = "panel-list";
+    for (const [kind, heading] of Object.entries(CATEGORIES)) {
+      const count = ofKind(post, kind).length;
+      if (count === 0) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      const number = document.createElement("span");
+      number.className = "panel-count";
+      number.textContent = count;
+      button.append(heading, number);
+      button.addEventListener("click", () => go(kind, 2));
+      const item = document.createElement("li");
+      item.append(button);
+      list.append(item);
+    }
+    content.replaceChildren(dog, list);
+  }
+
+  function showCategory(kind) {
+    const post = getPost();
+    title.textContent = CATEGORIES[kind];
+    const list = document.createElement("ul");
+    list.className = "panel-list";
+    const contributions = ofKind(post, kind);
+    // The ones that the page hides go last.
+    for (const hidden of [false, true]) {
+      for (const contribution of contributions) {
+        if (Boolean(contribution.hidden) === hidden) list.append(makeEntry(post, contribution));
+      }
+    }
+    content.replaceChildren(list);
+  }
+
+  function makeEntry(post, contribution) {
+    const item = document.createElement("li");
+    item.className = `panel-entry ${contribution.kind}`;
+
+    let name;
+    if (contribution.kind === "photo") {
+      const image = document.createElement("img");
+      image.src = contribution.url;
+      image.alt = `Photo by ${contribution.username}`;
+      image.loading = "lazy";
+      item.append(image);
+      name = `the photo by ${contribution.username}`;
+    } else {
+      const text = makeText(contribution);
+      name = ["notes", "comment"].includes(contribution.kind)
+        ? `what ${contribution.username} wrote`
+        : contribution.body;
+      if (isCurrent(post, contribution)) text.append(" ", makeBadge("current"));
+      item.append(text);
+    }
+    if (contribution.hidden) {
+      const why = document.createElement("p");
+      why.className = "panel-hidden";
+      why.textContent = "Not on the page, because more people dislike it than like it.";
+      item.append(why);
+    }
+
+    const by = document.createElement("p");
+    by.className = "added-by";
+    by.append(`by ${contribution.username}, `, timeAgo(contribution.createdAt));
+    const actions = document.createElement("div");
+    actions.className = "panel-actions";
+    actions.append(makeVoteButtons(`/api/contributions/${contribution.id}`, contribution, name, onVote));
+    // The title needs the poster's own nickname, so that one stays.
+    if (contribution.mine && !contribution.isFirst) {
+      actions.append(
+        makeDeleteButton(contribution, name, () => {
+          onDelete(contribution);
+          if (ofKind(getPost(), contribution.kind).length === 0) history.back();
+          else showCategory(contribution.kind);
+        }),
+      );
+    }
+    item.append(by, actions);
+    return item;
+  }
+}

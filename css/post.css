@@ -14,16 +14,25 @@
   margin-top: 0.3rem;
 }
 
-.dog-votes { margin-top: 0.9rem; }
-
-/* The votes on the big photo, and who added it. */
-.photo-details:not(:empty) {
+/* The total of all votes. It opens the side panel (css/panel.css). */
+.open-panel {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 1rem;
-  margin-top: 0.6rem;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
 }
+
+.open-panel .total-likes,
+.open-panel .total-dislikes { margin-right: 0.5rem; }
+
+.open-panel-text { text-decoration: underline; }
+
+.open-panel:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}
+
+.photo-by:not(:empty) { margin-top: 0.6rem; }
 
 /* "by Rexy", for what someone other than the poster added. */
 .added-by {
@@ -47,10 +56,9 @@
 }
 
 /* "No photo yet" doesn't need that much space. */
-.big-photo:has(p) { height: 9rem; }
+.big-photo:has(img[hidden]) { height: 9rem; }
 
 .big-photo img {
-  display: block;
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -103,24 +111,11 @@
 
 .dog section ul { list-style: none; }
 
-/* One thing people wrote: the text on the left, its votes on the right. If
-   they don't fit next to each other, the votes go under the text. */
-.entry {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
-  padding: 0.35rem 0;
-}
+.dog [data-kind] li + li { margin-top: 0.6rem; }
 
-.entry-main { min-width: 0; }
+.dog li .added-by { display: block; }
 
-.entry-main .added-by { display: block; }
-
-.entry-text {
-  overflow-wrap: anywhere;
-}
+.entry-text { overflow-wrap: anywhere; }
 
 .badge {
   display: inline-block;
@@ -131,6 +126,17 @@
   padding: 0.05rem 0.6rem;
 }
 
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dog section .chips li {
+  max-width: 100%;
+  margin: 0;
+}
+
 .chips .entry-text {
   padding: 0.25rem 0.9rem;
   background: var(--cream);
@@ -139,8 +145,6 @@
 }
 
 /* Long text is easier to read in the device's normal font. */
-.long-text .entry-main { width: 100%; }
-
 .long-text .entry-text {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
@@ -180,5 +184,3 @@
   outline: 3px solid var(--mauve);
   outline-offset: 2px;
 }
-
-.entry-main .delete { display: flex; }

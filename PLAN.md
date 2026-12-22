@@ -1,112 +1,129 @@
-# Awoofle Plan: Phase 5 (Comments, votes and additions)
+# Awoofle Plan: Phase 6 (Ranking and duplicate dogs)
 
-The step-by-step plan for Phase 5 of [ROADMAP.md](ROADMAP.md). At the end of Phase 5, logged-in people can like and dislike dogs and everything written about them, comment, and add things to a dog that someone else posted, like a photo or another nickname.
+The step-by-step plan for Phase 6 of [ROADMAP.md](ROADMAP.md). At the end of Phase 6, the votes decide what everyone sees first, and the same dog posted twice becomes one post. This is the phase with the algorithms, so it's the one to show in the presentation.
 
-Not in this phase: sorting by those votes, hiding bad additions and "Is this the same dog?" (Phase 6). Until then, comments show the newest first and everything else the oldest first.
+Phases 1 to 5 are done, except for a few small things in [Left over from earlier phases](#left-over-from-earlier-phases). Their steps are in this file's git history.
 
-Phases 1 to 4 are done, except for a few small things in [Left over from earlier phases](#left-over-from-earlier-phases). Their steps are in this file's git history.
+Every step works on its own and can go online by itself, so it's fine to stop after any of them.
 
 ## What we decided
 
+### Ranking
+
 | Question | Decision |
 |---|---|
-| What you can vote on | Dogs, and everything people wrote or added: nicknames, breeds, ear tags, tendencies, notes, photos and comments |
-| Changing your mind | Tapping the other button changes your vote, tapping the same one again takes it back |
-| Voting on your own things | Not possible. The Wilson score counts one like as real evidence, so liking your own nickname would put it above a new one from someone else |
-| Who sees the votes | Everyone sees how many likes and dislikes there are. Nobody sees who voted |
-| Visitors | They see everything. Tapping a vote or a comment button brings them to log in, and then back to the dog |
-| Comments | Up to 1000 characters, the newest first. No replies to comments, so it stays simple |
-| What you can add to someone's dog | A nickname, breed, ear tag, tendency, notes or photos. Not a location yet: that has an open question at the bottom of this file |
-| Adding what's already there | "Mixed" and "mixed" are the same. Instead of adding it twice, say that it's already there and can be liked |
-| Deleting | You can delete what you added yourself, like a comment with a mistake or a photo with a person on it. The poster's own nickname and location stay, because the title and the map need them |
-| Several nicknames or breeds | All of them show, the poster's first. In Phase 6 the best one wins |
-| How much one person can add | 100 things a day, comments included, and 6 photos per dog |
+| The score | The **Wilson score**, as explained in the README |
+| Same score | Fewer dislikes first, then the oldest. Without the first rule, 0 likes and 5 dislikes would count the same as no votes at all: both score exactly 0 |
+| Where the votes are | In a side panel, not on the dog's page itself. It opens with the votes on the dog and a list of categories, like **Photos**. Each category lists everything people suggested, with the votes and what's current. A back arrow returns to the list |
+| On the dog's page | Only the total of all votes on the dog and everything about it. Tapping it opens the panel. The feed shows the same total of likes |
+| Nickname, breed, ear tag, notes | The page shows the best one. The others are in the panel |
+| Tendencies, photos, comments | All of them, the best first. Comments with the same score show the newest first |
+| The title | Uses the best nickname, but another one needs at least **3 likes** to replace the poster's. Otherwise one person with a second account could rename any dog. The poster's own one keeps its **first** badge |
+| Cards for shared links | Keep using only what the poster wrote, the nickname too. Otherwise others could put a rude name on them |
+| Hiding | ⚠️ **Changes the roadmap.** Hidden is what has more dislikes than likes, once it's older than 3 days or has at least 3 dislikes. The panel still shows it, at the bottom and with the reason |
+| The feed | Two tabs, **Best** and **Newest**. It opens on Best. Dogs with the same score show the newest first, so without votes the two look the same |
 
-Deleting a **whole post** isn't in this plan, because the "Deleting posts" session is about that. Whichever comes second has to look at the first: both delete photos from R2.
+Why the hiding rule changes: the roadmap also hides everything that's older than 3 days and has **no likes**. While only a few people vote, that's almost everything, and Leonard would lose his photo and his ear tag after three days. The new rule only hides what people actually dislike. With 3 dislikes it's quick too, which helps against awful photos.
 
-There's **no database change** in this phase. The `votes` table from Phase 1 already makes sure that nobody votes twice: `UNIQUE (user_id, contribution_id)` is a rule in the database, and not just something the Go code has to remember.
+### Duplicate dogs
 
-The limits on what people can type and add:
-
-| Field | Limit |
+| Question | Decision |
 |---|---|
-| Nickname | 1–40 characters, any alphabet |
-| Name of the place | 60 characters |
-| Breed | 60 characters |
-| Ear tag | one of 7 colors, or no tag |
-| Tendencies | 80 characters each, up to 10 in the "New post" form |
-| Notes | 2000 characters |
-| Comments | 1000 characters |
-| Photos | 6 per person and dog, shrunk to 1600 pixels |
+| When posting | After placing the pin, the form shows the dogs within 500 m: "Is it one of these?" |
+| If it is | What you typed is added to that dog, and you land on its page. What's already there is skipped |
+| Later | On a dog's page, **Same dog as…** suggests one of the dogs nearby. Everyone then sees the suggestion on both pages and can vote **Same dog** or **Not the same dog** |
+| Merging | As soon as there are 3 more votes for "same" than for "not the same". The newer post is merged into the older one |
+| What moves over | Photos, comments, nicknames and everything else, with their votes. If both have the same breed or nickname, their votes are added together. Nobody ends up with two votes on one thing |
+| Old links | Lead to the older post, in the browser and in shared links |
+| Undoing it | Not possible. That's why it takes 3 votes, and why a merge happens completely or not at all |
 
-## The routes
+### Locations
 
-| Route | Who | What it does |
+| Question | Decision |
+|---|---|
+| Can others add a location | Yes: **Seen somewhere else**, with a map, like in the "New post" form |
+| Does the pin move | Yes, to the best-scored location. The title, the big map and the search for dogs nearby follow. This answers the open question from Phase 3 |
+
+## The algorithms in this phase
+
+| Algorithm | Where | How fast |
 |---|---|---|
-| `PUT /api/posts/{id}/vote` | logged in | Votes on a dog: `1` likes, `-1` dislikes, `0` takes the vote back. Answers with the new counts |
-| `PUT /api/contributions/{id}/vote` | logged in | The same for one addition or comment |
-| `POST /api/posts/{id}/contributions` | logged in | Adds something to a dog, or comments on it |
-| `DELETE /api/contributions/{id}` | who added it | Deletes it, with its votes and its photo |
-| `GET /api/posts/{id}` | everyone | Already exists. New: the counts, your own votes, and which things are yours |
+| **Wilson score** | Sorting everything on a dog's page, and the Best tab | O(1) for one score |
+| **Heap** for the best 20 | The Best tab. Sorting all $n$ dogs to show 20 of them would be a waste. A heap that never holds more than $k$ dogs only throws out the worst one, again and again | O(n log k) and not O(n log n) |
+| **Grid + hash map** | Finding dogs within 500 m. The square was saved with every post since Phase 3 | 9 lookups, however many dogs there are |
+| **Union-find** | Merging. If A is merged into B, and later B into C, then A has to lead to C. Each merge points everything straight to the last one (path compression), so an old link is always one step away | O(1) to follow a link |
 
-`PUT` and not `POST` for votes, because the request says what your vote **is** and not "one more like". Sending it twice on a bad connection changes nothing.
+## Step 1: The score
 
-## Step 1: Votes in the backend
+- [ ] A new package, `pkg/rank`: the Wilson score, and which of two things comes first.
+- [ ] Tests with the README's table: 40 and 10 is 0.67, 3 and 0 is 0.44, 1 and 0 is 0.21. Also that 5 dislikes come after no votes.
+- [ ] `GET /api/posts/{id}` sends everything sorted, and says what's hidden.
+- [ ] The best nickname is used in the title, the feed and on the big map. Not in the cards for shared links.
 
-- [x] The two vote routes, in a new package, `pkg/votes`. One SQL statement saves a new vote or changes the old one (`ON CONFLICT ... DO UPDATE`), so two fast taps can't make two votes.
-- [x] Refuse votes on your own things, with a clear message.
-- [x] `GET /api/posts/{id}` sends the counts, and your own votes if you're logged in. The answer is then different for everyone, so tell Vercel and browsers not to keep it (`Cache-Control: private, no-store`).
-- [x] The feed's posts get their counts too.
-- [x] Tests on a throwaway database: like, change, take back, vote twice, vote on your own, on something that doesn't exist, and without logging in.
+**Done when:** a nickname with more votes takes over the title, and the old one keeps its **first** badge.
 
-**Done when:** a vote sent twice counts once.
+## Step 2: The dog's page
 
-## Step 2: Vote buttons
+- [ ] The side panel with the categories. The phone's Back button works in it too: from a category to the list, and from the list to the page.
+- [ ] The page shows the best nickname, breed, ear tag and notes, and all tendencies, photos and comments, sorted by score. The first photo you see is the best one.
+- [ ] After voting, the page changes when you close the panel, and not while you're still reading in it.
+- [ ] What you add yourself always shows right away, or has a **See it** button that opens its category.
 
-- [x] A like and a dislike button with their counts, under the title and next to everything people added. Your own vote is filled in.
-- [x] Show a tap right away and send it after that. If sending fails, change it back and say so.
-- [x] The buttons work with the keyboard, and screen readers say what they are and whether they're on.
-- [x] The number of likes on the feed's cards. Voting is only on the dog's page.
+**Done when:** a comment with 3 dislikes is only in the panel, with the reason why.
 
-**Done when:** you can like Leonard's nickname on your phone, reload, and it's still liked.
+## Step 3: Best and Newest
 
-## Step 3: Comments
+- [ ] Decide what counts for a dog in Best: only the votes on the dog itself, or the total of everything.
+- [ ] `GET /api/posts?sort=best`, with the heap. `&skip=20` gets the next 20.
+- [ ] The two tabs in the feed. The address says which one is open, so the Back button and shared links keep it.
+- [ ] Votes can change the order while someone is scrolling, so the page skips dogs that it already shows.
+- [ ] Measure it: the heap against sorting everything, with 1,000 and 100,000 made-up dogs. Put the numbers in the README.
 
-- [x] `POST /api/posts/{id}/contributions`, for comments first. It checks the same way as the "New post" form: the length, no invisible text, the daily limit.
-- [x] The exact same comment by the same person on the same dog is saved once. That catches double taps and bad connections.
-- [x] A box for comments at the bottom of the dog's page, and the comments under it. The text stays in the box if sending fails.
-- [x] Put comments on the page only with `textContent`, never `innerHTML`.
+**Done when:** a liked dog is above a newer one in Best, and below it in Newest.
 
-**Done when:** two accounts can comment on the same dog.
+## Step 4: Is this the same dog?
 
-## Step 4: Add something to a dog
+- [ ] `GET /api/posts/near?lat=&lng=`: looks up the 9 squares, then keeps only what's really within 500 m, the nearest first. At most 12.
+- [ ] In the "New post" form, the dogs nearby show up under the map as soon as the pin is placed, with their photos.
+- [ ] **Yes, that's the dog** turns the form into adding: the nickname isn't required anymore, and the button says "Add to Leonard".
+- [ ] The backend adds all of it in one go and skips what's already there.
 
-- [x] The same route for nicknames, breeds, ear tags, tendencies, notes and photos.
-- [x] One **Add something** button on the dog's page. It asks what you want to add and shows the right field. That's less crowded than a button at every part of the page.
-- [x] Photos use the same tiles as the "New post" form: move that code to its own file, `js/photo-picker.js`, so both pages use it.
-- [x] Next to what others added, show their username.
-- [x] The card for shared links (`pkg/pages`) only uses what the poster wrote. Otherwise anyone could put their own text or photo on the card of someone else's dog.
+**Done when:** posting Leonard again adds a photo to the old Leonard, and there's still one Leonard on the map.
 
-**Done when:** a second account can add a photo and a nickname to Leonard, and the title still says Leonard.
+## Step 5: Merging
 
-## Step 5: Delete your own additions
+- [ ] **Same dog as…** on a dog's page, with the dogs nearby to choose from.
+- [ ] The suggestion on both pages, with its two buttons and counts. One vote per person, which can be changed. The `duplicate_votes` table from Phase 1 is ready for it.
+- [ ] The merge, in **one transaction**, so a problem halfway leaves both posts as they were.
+- [ ] Old links lead to the older post, also for a post that was merged twice.
+- [ ] Tests on a throwaway database: the votes add up, nobody votes twice, only one nickname is "first", chains of merges, and two merges at the same moment.
 
-- [x] `DELETE /api/contributions/{id}`: only for who added it, and never for the poster's own nickname and location. The votes on it go too; the database does that by itself.
-- [x] Delete a photo's file from R2 as well, after the database is done. The other way around, a failed request would leave a dog with a broken photo.
-- [x] A small **Delete** button that asks once more before deleting.
-- [x] Test adding a photo with the real bucket, and delete it again.
+**Done when:** three accounts can merge two Leonards, and every photo, comment and vote is still there once.
 
-**Done when:** a deleted photo can't be opened anymore, not even with its old link.
+## Step 6: Locations
 
-## Step 6: Put it online
+- [ ] A small migration, `005_locations.sql`, that you run in Neon: each location also remembers the name of its place. Until now only the post knows it.
+- [ ] **Seen somewhere else** in the **Add something** form, with a map and the name of the place.
+- [ ] When the best location changes, the post's pin, square and place name change with it. That happens when someone votes, adds or deletes, so finding dogs nearby stays as fast as it is.
 
-- [ ] Push to `main`, then vote and comment from your phone.
-- [ ] Ask someone else to do the same, because you can't vote on your own dogs.
+**Done when:** a location with a like moves Leonard's pin on the big map.
 
-**Done when:** Leonard has a like that isn't yours.
+## Step 7: A list next to the map
+
+- [ ] A list of the dogs that are on the screen, with the same **Best** and **Newest** tabs. On phones it slides up from the bottom.
+
+**Done when:** dragging the map changes the list.
+
+## Step 8: Put it online
+
+- [ ] Push to `main` after every step that's finished, and try it on your phone.
+- [ ] Tell the people who helped with voting what changed.
+
+**Done when:** the best nickname, the Best tab and "Is this the same dog?" work with real people.
 
 ## Left over from earlier phases
 
+- [ ] **Votes and comments:** ask someone with their own account to like Leonard, comment on him and suggest a nickname. You can't vote on your own dog.
 - [ ] **Map:** try it on your phone. Dragging with one finger, opening a dog and going back, and the menu.
 - [ ] **Uploads:** check in Cloudflare that `tmp/` empties itself after a day.
 - [ ] **Link previews:** share a dog's link in Discord and check the card. Discord remembers old cards for a while; adding `&v=2` to the link makes it look again.
@@ -127,6 +144,21 @@ The design brief asks the group about these. Until there are answers, we use the
 | 5. The font for long text | The device's normal font for notes and comments, Sniglet for everything else |
 
 ## Good to know
+
+The limits on what people can type and add:
+
+| Field | Limit |
+|---|---|
+| Nickname | 1–40 characters, any alphabet |
+| Name of the place | 60 characters |
+| Breed | 60 characters |
+| Ear tag | one of 7 colors, or no tag |
+| Tendencies | 80 characters each, up to 10 in the "New post" form |
+| Notes | 2000 characters |
+| Comments | 1000 characters |
+| Photos | 6 per person and dog, shrunk to 1600 pixels |
+
+One person can post 20 dogs and add 100 other things a day.
 
 > ⚠️ If `.env.local` has the same `DATABASE_URL` as Vercel, your computer and the live site share **one database**: posts, comments and votes made while testing show up on the live site.
 
@@ -189,5 +221,4 @@ These live in Cloudflare, not in our code, so they're written down here in case 
 - **⏳ Password guessing:** nothing stops someone from trying many passwords on one account, except that bcrypt makes each try slow. Before sharing the site widely, limit the tries, either in Vercel's firewall (check what the free plan allows) or by counting them in the database.
 - **⏳ Bad photos:** once anyone can upload, someone can upload something awful, and hiding by votes only comes in Phase 6. Until then, deleting it by hand is the only way: the post in Neon, and its photos in Cloudflare.
 - **Deleting an account:** the database refuses to delete a user who has posts or contributions. Decide what should happen to those first.
-- **Location contributions:** when a different `location` contribution becomes the best-scored one, should the post's `lat`, `lng`, `cell` and `area` follow it? Then the pin and title move too. Decide in Phase 6.
 - **Vote counts:** to start, count likes and dislikes with a query each time. If pages get slow, keep running totals on `posts` and `contributions` instead.

@@ -1,25 +1,22 @@
-// The comments on a dog's page: a box to write one, and all of them under it,
-// the newest first.
+// The comments on a dog's page: a box to write one, and all of them under it.
+// The votes on them are in the side panel (js/panel.js).
 //
 // People wrote them, so only use textContent, never innerHTML. See js/post.js.
 
 import { makeDeleteButton } from "/js/delete-button.js";
 import { user } from "/js/header.js";
 import { timeAgo } from "/js/time.js";
-import { makeVoteButtons } from "/js/votes.js";
 
-// showComments fills in the comments part of the page. comments are the
-// contributions of that kind, oldest first.
-export function showComments(section, postId, comments) {
+// setUpComments makes the box work, and returns a function that shows a list
+// of comments.
+//
+// onAdded gets each new comment. It returns false if it's there already.
+// onDelete gets a comment that was just deleted. Both then show the list again.
+export function setUpComments(section, postId, { onAdded, onDelete }) {
   const form = section.querySelector("form");
   const field = form.querySelector("textarea");
   const button = form.querySelector("button");
   const errorBox = form.querySelector(".form-error");
-  const list = section.querySelector("ul");
-  const shown = new Set(); // the ids of the comments on the page
-
-  for (const comment of comments) show(comment);
-  updateCount();
 
   user.then((user) => {
     if (user !== null) return;
@@ -41,15 +38,9 @@ export function showComments(section, postId, comments) {
         body: JSON.stringify({ kind: "comment", body: field.value }),
       });
       const answer = await response.json();
-      if (!response.ok) {
-        errorBox.textContent = answer.error;
-      } else if (shown.has(answer.contribution.id)) {
-        errorBox.textContent = "You already wrote exactly that.";
-      } else {
-        show(answer.contribution);
-        updateCount();
-        field.value = "";
-      }
+      if (!response.ok) errorBox.textContent = answer.error;
+      else if (onAdded(answer.contribution)) field.value = "";
+      else errorBox.textContent = "You already wrote exactly that.";
     } catch (error) {
       console.error(error);
       errorBox.textContent = "Couldn't reach Awoofle. Your comment is still here, so you can try again.";
@@ -57,9 +48,13 @@ export function showComments(section, postId, comments) {
     button.disabled = false;
   });
 
-  function show(comment) {
-    shown.add(comment.id);
+  return (comments) => {
+    section.querySelector("ul").replaceChildren(...comments.map(makeItem));
+    section.querySelector(".comment-count").textContent = comments.length || "";
+    section.querySelector(".no-comments").hidden = comments.length > 0;
+  };
 
+  function makeItem(comment) {
     const name = document.createElement("strong");
     name.textContent = comment.username;
     const byline = document.createElement("p");
@@ -70,25 +65,9 @@ export function showComments(section, postId, comments) {
     text.className = "comment-text";
     text.textContent = comment.body;
 
-    const actions = document.createElement("div");
-    actions.className = "comment-actions";
-    actions.append(makeVoteButtons(`/api/contributions/${comment.id}`, comment, `the comment by ${comment.username}`));
     const item = document.createElement("li");
-    item.append(byline, text, actions);
-    if (comment.mine) {
-      actions.append(
-        makeDeleteButton(comment, "your comment", () => {
-          item.remove();
-          shown.delete(comment.id);
-          updateCount();
-        }),
-      );
-    }
-    list.prepend(item);
-  }
-
-  function updateCount() {
-    section.querySelector(".comment-count").textContent = shown.size || "";
-    section.querySelector(".no-comments").hidden = shown.size > 0;
+    item.append(byline, text);
+    if (comment.mine) item.append(makeDeleteButton(comment, "your comment", () => onDelete(comment)));
+    return item;
   }
 }

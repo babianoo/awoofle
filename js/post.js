@@ -1,24 +1,28 @@
-// One dog's page, like /post/?id=12.
+// One dog's page, like /post/?id=12. It shows the best of what people wrote
+// about the dog. Everything else, and all the votes, are in the side panel
+// (js/panel.js).
 //
 // People wrote what's shown here, so only put it on the page with textContent,
 // never with innerHTML. Otherwise a "nickname" with code in it would run in
 // every visitor's browser.
 
 import { setUpAddForm } from "/js/add-form.js";
-import { showComments } from "/js/comments.js";
-import { makeDeleteButton } from "/js/delete-button.js";
-import { earTagLabel } from "/js/ear-tags.js";
+import { setUpComments } from "/js/comments.js";
+import { addedBy, makeText, onPage, totalVotes } from "/js/contributions.js";
 import { createMap } from "/js/map.js";
+import { setUpPanel } from "/js/panel.js";
 import { timeAgo } from "/js/time.js";
-import { makeVoteButtons } from "/js/votes.js";
 
 const statusText = document.querySelector(".status");
 const dog = document.querySelector(".dog");
-
 const id = new URLSearchParams(location.search).get("id") ?? "";
+
+let post; // the dog, as the backend sent it, with what you added since then
+let photo; // the photo that's shown big
+
 try {
-  const post = await getPost(id);
-  if (post) show(post);
+  post = await getPost(id);
+  if (post) setUp();
   else statusText.textContent = "There is no such post. Maybe the link is wrong.";
 } catch (error) {
   console.error(error);
@@ -34,133 +38,130 @@ async function getPost(id) {
   return (await response.json()).post;
 }
 
-function show(post) {
+function setUp() {
   statusText.hidden = true;
   dog.hidden = false; // before making the map, which has to know its size
-  document.title = `${post.title} – Awoofle`;
-  dog.querySelector("h1").textContent = post.title;
-  dog.querySelector(".byline").append(`Posted by ${post.username}, `, timeAgo(post.createdAt));
-  dog.querySelector(".dog-votes").append(makeVoteButtons(`/api/posts/${post.id}`, post, "this dog"));
-
-  const showPhoto = setUpPhotos(post);
-  const shown = new Set(); // the ids of the contributions on the page
-  // Returns false if the contribution is there already.
-  const showContribution = (contribution) => {
-    if (shown.has(contribution.id)) return false;
-    shown.add(contribution.id);
-    if (contribution.kind === "photo") showPhoto(contribution);
-    else showText(contribution, post);
-    return true;
-  };
-
-  const { contributions } = post;
-  contributions.filter(({ kind }) => kind !== "comment").forEach(showContribution);
-  dog.querySelector(".thumbnails button")?.click(); // start with the first photo
-
   showMap([post.lat, post.lng]);
-  setUpAddForm(dog.querySelector(".add-part"), post.id, showContribution);
-  showComments(
-    dog.querySelector(".comments-part"),
-    post.id,
-    contributions.filter(({ kind }) => kind === "comment"),
-  );
-}
 
-// setUpPhotos returns a function that adds a photo to the page and shows it
-// big. The small ones below it choose which photo is the big one; the votes
-// are for that one. Without photos, the page says "No photo yet".
-function setUpPhotos(post) {
-  const big = document.createElement("img");
-  const bigPhoto = dog.querySelector(".big-photo");
-  const noPhoto = [...bigPhoto.children];
-  const list = dog.querySelector(".thumbnails"); // hidden while there's only one
-  const details = dog.querySelector(".photo-details");
-  let number = 0;
+  const comments = setUpComments(dog.querySelector(".comments-part"), post.id, { onAdded: add, onDelete: remove });
 
-  return (photo) => {
-    number++;
-    const name = `photo ${number}`; // number itself changes with the next photo
-    const image = document.createElement("img");
-    image.src = photo.url;
-    image.alt = `Show ${name}`;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.append(image);
-    const item = document.createElement("li");
-    item.append(button);
-    list.append(item);
+  let voted = false;
+  const openPanel = setUpPanel(document.querySelector(".panel"), () => post, {
+    onVote: () => {
+      voted = true;
+      showTotal();
+    },
+    onDelete: remove,
+    onClose: () => {
+      if (voted) refresh(); // the votes may have changed what's best
+      voted = false;
+    },
+  });
+  dog.querySelector(".open-panel").addEventListener("click", () => openPanel());
+  setUpAddForm(dog.querySelector(".add-part"), post.id, { onAdded: add, onSee: openPanel });
 
-    const about = [votesOn(photo, name), ...addedBy(photo, post)];
-    if (photo.mine) about.push(makeDeleteButton(photo, name, remove));
-    button.addEventListener("click", () => {
-      if (!big.isConnected) bigPhoto.replaceChildren(big);
-      big.src = photo.url;
-      big.alt = `This is ${name}`;
-      for (const other of list.querySelectorAll("button")) other.setAttribute("aria-pressed", other === button);
-      details.replaceChildren(...about);
-    });
-    button.click();
+  show();
 
-    function remove() {
-      item.remove();
-      const other = list.querySelector("button");
-      if (other) return other.click();
-      bigPhoto.replaceChildren(...noPhoto);
-      details.replaceChildren();
+  function show() {
+    document.title = `${post.title} – Awoofle`;
+    dog.querySelector("h1").textContent = post.title;
+    dog.querySelector(".byline").replaceChildren(`Posted by ${post.username}, `, timeAgo(post.createdAt));
+    showTotal();
+    showPhotos();
+    for (const section of dog.querySelectorAll("[data-kind]")) showTexts(section);
+    comments(onPage(post, "comment"));
+  }
+
+  // add shows something you just added. It returns false if it's there already.
+  function add(contribution) {
+    if (post.contributions.some(({ id }) => id === contribution.id)) return false;
+    // Comments show the newest first, and everything else the oldest first.
+    if (contribution.kind === "comment") post.contributions.unshift(contribution);
+    else post.contributions.push(contribution);
+    if (contribution.kind === "photo") photo = contribution;
+    show();
+    return true;
+  }
+
+  function remove(contribution) {
+    post.contributions = post.contributions.filter(({ id }) => id !== contribution.id);
+    show();
+    refresh(); // something else may be the best one now
+  }
+
+  // refresh gets the dog again. If that doesn't work, the page is still fine:
+  // it only misses the newest order.
+  async function refresh() {
+    try {
+      const newest = await getPost(id);
+      if (!newest) return;
+      post = newest;
+      show();
+    } catch (error) {
+      console.error(error);
     }
-  };
-}
-
-// showText puts a nickname, breed, ear tag, tendency or notes in its part of
-// the page. A part is hidden while there's nothing in it. Locations don't have
-// one: the map shows where the dog is.
-function showText(contribution, post) {
-  const section = dog.querySelector(`[data-kind="${contribution.kind}"]`);
-  if (!section) return;
-  section.hidden = false;
-
-  const text = document.createElement("div");
-  text.className = "entry-text";
-  if (contribution.kind === "ear_tag") text.append(...earTagLabel(contribution.body));
-  else text.textContent = contribution.body;
-  const name = contribution.kind === "notes" ? "these notes" : text.textContent;
-  if (contribution.isFirst) {
-    const badge = document.createElement("span");
-    badge.className = "badge";
-    badge.textContent = "first";
-    text.append(" ", badge);
   }
-
-  const main = document.createElement("div");
-  main.className = "entry-main";
-  main.append(text, ...addedBy(contribution, post));
-  const item = document.createElement("li");
-  item.className = "entry";
-  item.append(main, votesOn(contribution, name));
-  // The title needs the poster's own nickname, so that one stays.
-  if (contribution.mine && !contribution.isFirst) {
-    main.append(
-      makeDeleteButton(contribution, name, () => {
-        item.remove();
-        section.hidden = section.querySelectorAll("li").length === 0;
-      }),
-    );
-  }
-  section.querySelector("ul").append(item);
 }
 
-// addedBy returns "by Rexy" for what someone other than the poster added, or
-// nothing.
-function addedBy(contribution, post) {
-  if (contribution.username === post.username) return [];
-  const by = document.createElement("span");
-  by.className = "added-by";
-  by.textContent = `by ${contribution.username}`;
-  return [by];
+function showTotal() {
+  const { likes, dislikes } = totalVotes(post);
+  dog.querySelector(".total-likes").textContent = likes;
+  dog.querySelector(".total-dislikes").textContent = dislikes;
+  dog.querySelector(".open-panel").setAttribute("aria-label", `All votes: ${likes} likes, ${dislikes} dislikes`);
 }
 
-function votesOn(contribution, name) {
-  return makeVoteButtons(`/api/contributions/${contribution.id}`, contribution, name);
+// showPhotos shows one photo big. With more than one, small ones below it
+// choose which one that is.
+function showPhotos() {
+  const photos = onPage(post, "photo");
+  photo = photos.find(({ id }) => id === photo?.id) ?? photos[0];
+
+  const list = dog.querySelector(".thumbnails"); // hidden while there's only one
+  list.replaceChildren(
+    ...photos.map((other, i) => {
+      const image = document.createElement("img");
+      image.src = other.url;
+      image.alt = `Show photo ${i + 1}`;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.append(image);
+      button.addEventListener("click", () => {
+        photo = other;
+        showBigPhoto(photos, list);
+      });
+      const item = document.createElement("li");
+      item.append(button);
+      return item;
+    }),
+  );
+  showBigPhoto(photos, list);
+}
+
+function showBigPhoto(photos, list) {
+  const image = dog.querySelector(".big-photo img");
+  image.hidden = !photo;
+  dog.querySelector(".no-photo").hidden = Boolean(photo);
+  dog.querySelector(".photo-by").replaceChildren(...(photo ? addedBy(photo, post) : []));
+  if (!photo) return;
+
+  const number = photos.indexOf(photo);
+  image.src = photo.url;
+  image.alt = `Photo ${number + 1} of ${photos.length}`;
+  list.querySelectorAll("button").forEach((button, i) => button.setAttribute("aria-pressed", i === number));
+}
+
+// showTexts fills one part of the page, like the tendencies, or hides it if
+// there is nothing to show.
+function showTexts(section) {
+  const contributions = onPage(post, section.dataset.kind);
+  section.hidden = contributions.length === 0;
+  section.querySelector("ul").replaceChildren(
+    ...contributions.map((contribution) => {
+      const item = document.createElement("li");
+      item.append(makeText(contribution), ...addedBy(contribution, post));
+      return item;
+    }),
+  );
 }
 
 function showMap(place) {

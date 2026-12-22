@@ -14,8 +14,10 @@ const NONE = 0;
 // makeVoteButtons returns the buttons for one thing. address is where the
 // thing is in the API. counts has its likes, dislikes and myVote, and mine if
 // you added it yourself. name is for screen readers.
-export function makeVoteButtons(address, counts, name) {
-  let saved = counts; // what the backend has
+//
+// After a vote, counts has the new numbers, and onSaved is called.
+export function makeVoteButtons(address, counts, name, onSaved = () => {}) {
+  const saved = counts; // what the backend has
   let wanted = counts.myVote; // what you tapped last
   let sending = false;
 
@@ -74,7 +76,10 @@ export function makeVoteButtons(address, counts, name) {
     // and then the first tap would win.
     sending = true;
     try {
-      while (saved.myVote !== wanted) saved = await send(wanted);
+      while (saved.myVote !== wanted) {
+        Object.assign(saved, await send(wanted));
+        onSaved();
+      }
     } catch (error) {
       console.error(error);
       wanted = saved.myVote;

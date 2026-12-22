@@ -55,14 +55,7 @@
 }
 
 .comment-text {
-  margin: 0.2rem 0 0.6rem;
+  margin-top: 0.2rem;
   white-space: pre-line;                 /* keeps the line breaks */
   overflow-wrap: anywhere;
-}
-
-.comment-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 1rem;
 }

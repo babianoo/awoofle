@@ -9,12 +9,15 @@ import { makePhotoPicker } from "/js/photo-picker.js";
 const MAX_PHOTOS = 6;
 
 // setUpAddForm makes the form work. onAdded gets each new contribution, to
-// show it on the page. It returns false if it's there already.
-export function setUpAddForm(section, postId, onAdded) {
+// show it on the page. It returns false if it's there already. onSee opens the
+// panel with everything of one kind: a new nickname, for example, isn't on the
+// page itself until it's the best one.
+export function setUpAddForm(section, postId, { onAdded, onSee }) {
   const openButton = section.querySelector(".open-add-form");
   const form = section.querySelector("form");
   const errorBox = form.querySelector(".form-error");
   const doneMessage = form.querySelector(".done-message");
+  const seeButton = form.querySelector(".see-added");
   const addButton = form.querySelector(".add-button");
   const groups = form.querySelectorAll("[data-for]"); // the field for each kind
   let sending = false;
@@ -36,15 +39,17 @@ export function setUpAddForm(section, postId, onAdded) {
     form.querySelector("[name=kind]:checked").focus();
   });
 
+  seeButton.addEventListener("click", () => onSee(form.elements.kind.value));
+
   form.addEventListener("change", (event) => {
     if (event.target.name !== "kind") return;
-    errorBox.textContent = doneMessage.textContent = "";
+    clearMessages();
     refresh();
   });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    errorBox.textContent = doneMessage.textContent = "";
+    clearMessages();
     sending = true;
     refresh();
     try {
@@ -52,6 +57,7 @@ export function setUpAddForm(section, postId, onAdded) {
       if (kind === "photo") await addPhotos();
       else await addText(kind);
       doneMessage.textContent = "Added. Thank you!";
+      seeButton.hidden = false;
     } catch (error) {
       if (!(error instanceof AddError)) console.error(error);
       errorBox.textContent =
@@ -62,6 +68,11 @@ export function setUpAddForm(section, postId, onAdded) {
   });
 
   refresh();
+
+  function clearMessages() {
+    errorBox.textContent = doneMessage.textContent = "";
+    seeButton.hidden = true;
+  }
 
   async function addText(kind) {
     const field = form.elements[kind]; // for the ear tag, this is all its choices

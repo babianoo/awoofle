@@ -1,0 +1,175 @@
+/* The side panel on a dog's page (js/panel.js). */
+
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;                     /* against the right edge */
+  width: min(28rem, 100%);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  flex-direction: column;
+  font-family: var(--font);
+  font-size: 1.1rem;
+  color: var(--charcoal);
+  background: var(--cream-light);
+  border: solid black;
+  border-width: 0 0 0 4px;
+}
+
+@media (max-width: 28rem) {
+  .panel { border: none; }
+}
+
+.panel[open] {
+  display: flex;
+  animation: slide-in 0.2s ease-out;
+}
+
+.panel::backdrop { background: rgba(0, 0, 0, 0.45); }
+
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+}
+
+/* For people who told their device that they don't want things to move. */
+@media (prefers-reduced-motion: reduce) {
+  .panel[open] { animation: none; }
+}
+
+.panel :focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}
+
+/* ---- The bar at the top ---- */
+
+.panel-top {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 74px;                          /* like the header of the page */
+  padding: 0 1rem;
+  color: var(--cream);
+  background: var(--charcoal);
+  border-bottom: 4px solid black;
+}
+
+.panel-title {
+  flex: 1;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.panel-title:focus-visible { outline: none; }  /* it's only focused for screen readers */
+
+.panel-back,
+.panel-close {
+  display: grid;
+  place-items: center;
+  width: 44px;                           /* big enough for a finger */
+  height: 44px;
+  padding: 0;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.panel-back { margin-left: -0.6rem; }
+
+.panel-close { margin-right: -0.6rem; }
+
+.panel-back[hidden] { display: none; }
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;          /* don't scroll the page behind it */
+  scrollbar-color: var(--charcoal) var(--cream);
+  scrollbar-width: thin;
+}
+
+/* ---- The first screen: the dog and the categories ---- */
+
+.panel-dog {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 1.1rem 1rem;
+  background: var(--cream);
+  border-bottom: 3px solid black;
+}
+
+.panel-list { list-style: none; }
+
+.panel-list > li { border-bottom: 3px solid black; }
+
+.panel-list > li > button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1rem;
+  font-size: 1.2rem;
+  color: var(--charcoal);
+  border-radius: 0;
+}
+
+.panel-list > li > button:hover { background: var(--cream); }
+
+.panel-list > li > button:focus-visible { outline-offset: -3px; }
+
+.panel-list > li > button::after {
+  content: "›";
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.panel-count {
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+/* ---- One entry in a category ---- */
+
+.panel-entry { padding: 1rem; }
+
+.panel-entry img {
+  display: block;
+  width: 100%;
+  height: 14rem;
+  object-fit: contain;
+  background: var(--cream);
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+}
+
+.panel-entry .entry-text { font-size: 1.2rem; }
+
+/* Long text is easier to read in the device's normal font. */
+.panel-entry.notes .entry-text,
+.panel-entry.comment .entry-text {
+  font-family: system-ui, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.panel-entry .added-by { margin-top: 0.3rem; }
+
+.panel-hidden {
+  margin-top: 0.4rem;
+  padding-left: 0.6rem;
+  font-size: 0.95rem;
+  border-left: 4px solid var(--mauve);
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-top: 0.6rem;
+}

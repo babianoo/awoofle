@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="/css/add-form.css">
   <link rel="stylesheet" href="/css/comments.css">
   <link rel="stylesheet" href="/css/post.css">
+  <link rel="stylesheet" href="/css/panel.css">
   <!-- defer keeps the order: Leaflet runs before the scripts that need it. -->
   <script defer src="/lib/leaflet/leaflet.js"></script>
   <script type="module" src="/js/header.js"></script>
@@ -50,16 +51,20 @@
   <main class="page">
     <p class="status column" role="status">Loading…</p>
 
-    <!-- js/post.js fills this in. A part with a data-kind shows the
-         contributions of that kind, and stays hidden until there are any. -->
+    <!-- js/post.js fills this in. A part with a data-kind shows what people
+         wrote of that kind, and stays hidden until there is any. -->
     <article class="dog column" hidden>
       <h1></h1>
       <p class="byline"></p>
-      <div class="dog-votes"></div>
+      <button type="button" class="small-button open-panel">
+        <span class="thumb"></span><span class="total-likes"></span>
+        <span class="thumb down"></span><span class="total-dislikes"></span>
+        <span class="open-panel-text">See all votes</span>
+      </button>
 
-      <div class="big-photo"><p>No photo yet</p></div>
+      <div class="big-photo"><img alt="" hidden><p class="no-photo">No photo yet</p></div>
       <ul class="thumbnails"></ul>
-      <div class="photo-details"></div>
+      <p class="photo-by"></p>
 
       <section data-kind="nickname" hidden>
         <h2>Nickname</h2>
@@ -134,6 +139,7 @@
           <div class="add-button-row">
             <button class="small-button add-button">Add</button>
             <p class="done-message" role="status"></p>
+            <button type="button" class="small-button see-added" hidden>See it</button>
           </div>
         </form>
       </section>
@@ -156,6 +162,16 @@
         <ul class="comments"></ul>
       </section>
     </article>
+
+    <!-- js/panel.js fills this in. -->
+    <dialog class="panel" aria-labelledby="panel-title">
+      <div class="panel-top">
+        <button type="button" class="panel-back" aria-label="Back to all categories" hidden>←</button>
+        <h2 class="panel-title" id="panel-title" tabindex="-1"></h2>
+        <button type="button" class="panel-close" aria-label="Close">×</button>
+      </div>
+      <div class="panel-content"></div>
+    </dialog>
   </main>
 
   <!-- Vercel Web Analytics: counts visits, no cookies -->
