@@ -1,0 +1,61 @@
+/* The comments at the bottom of a dog's page. */
+
+.comment-count {
+  font-size: 1.1rem;
+  opacity: 0.7;
+}
+
+/* Long text is easier to read in the device's normal font. */
+.comment-field,
+.comment-text {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.comment-field {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.comment-form .form-error { margin: 0.6rem 0 0; }
+
+.comment-form .small-button { margin-top: 0.6rem; }
+
+.comment-form .small-button:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}
+
+.log-in-to-comment a { color: inherit; }
+
+.no-comments {
+  margin-top: 1rem;
+  opacity: 0.8;
+}
+
+.comments {
+  list-style: none;
+  margin-top: 1rem;
+}
+
+.comments li {
+  padding: 1rem 0;
+  border-top: 2px solid var(--charcoal);
+}
+
+.comments li:first-child { border-top: none; }
+
+.comment-byline { overflow-wrap: anywhere; }
+
+.comment-byline strong { font-weight: 400; }
+
+.comment-byline time {
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.comment-text {
+  margin: 0.2rem 0 0.6rem;
+  white-space: pre-line;                 /* keeps the line breaks */
+  overflow-wrap: anywhere;
+}

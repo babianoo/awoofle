@@ -25,6 +25,8 @@
   <link rel="stylesheet" href="/css/map.css">
   <link rel="stylesheet" href="/css/ear-tags.css">
   <link rel="stylesheet" href="/css/votes.css">
+  <link rel="stylesheet" href="/css/form.css">
+  <link rel="stylesheet" href="/css/comments.css">
   <link rel="stylesheet" href="/css/post.css">
   <!-- defer keeps the order: Leaflet runs before the scripts that need it. -->
   <script defer src="/lib/leaflet/leaflet.js"></script>
@@ -82,6 +84,18 @@
         <h2>Location</h2>
         <div class="map" role="application" aria-label="Map of where the dog was seen"></div>
         <p class="rough">This is a rough location, to about 100 meters. <a class="big-map-link" href="/map/">See it on the big map</a></p>
+      </section>
+
+      <section class="comments-part">
+        <h2><label for="comment">Comments</label> <span class="comment-count"></span></h2>
+        <form class="comment-form">
+          <textarea class="field comment-field" id="comment" maxlength="1000" placeholder="Did you see this dog too?" required></textarea>
+          <p class="form-error" role="alert"></p>
+          <button class="small-button">Comment</button>
+        </form>
+        <p class="log-in-to-comment" hidden><a href="/login/">Log in</a> to write a comment.</p>
+        <p class="no-comments">No comments yet.</p>
+        <ul class="comments"></ul>
       </section>
     </article>
   </main>

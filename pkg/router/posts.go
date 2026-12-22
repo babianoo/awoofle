@@ -35,6 +35,36 @@ func createPost(w http.ResponseWriter, r *http.Request, user auth.User) {
 	}
 }
 
+// addToPost adds a comment to a post and answers with it.
+func addToPost(w http.ResponseWriter, r *http.Request, user auth.User) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "There is no such post.")
+		return
+	}
+	var addition posts.Addition
+	if !readJSON(w, r, &addition) {
+		return
+	}
+
+	added, isNew, err := posts.Add(r.Context(), user.ID, id, addition)
+	var inputErr posts.InputError
+	switch {
+	case errors.As(err, &inputErr):
+		writeError(w, http.StatusBadRequest, inputErr.Error())
+	case errors.Is(err, posts.ErrNotFound):
+		writeError(w, http.StatusNotFound, "This dog isn't there anymore.")
+	case errors.Is(err, posts.ErrAddedTooMuch):
+		writeError(w, http.StatusTooManyRequests, "You've added a lot today. Please come back tomorrow.")
+	case err != nil:
+		serverError(w, r, err)
+	case isNew:
+		writeJSON(w, http.StatusCreated, map[string]any{"contribution": added})
+	default: // it was already there
+		writeJSON(w, http.StatusOK, map[string]any{"contribution": added})
+	}
+}
+
 // listPosts answers with the newest posts. ?before=<id> gets the ones after
 // the post with that id.
 func listPosts(w http.ResponseWriter, r *http.Request) {

@@ -72,10 +72,10 @@ The limits on what people can type and add:
 
 ## Step 3: Comments
 
-- [ ] `POST /api/posts/{id}/contributions`, for comments first. It checks the same way as the "New post" form: the length, no invisible text, the daily limit.
-- [ ] The exact same comment by the same person on the same dog is saved once. That catches double taps and bad connections.
-- [ ] A box for comments at the bottom of the dog's page, and the comments under it. The text stays in the box if sending fails.
-- [ ] Put comments on the page only with `textContent`, never `innerHTML`.
+- [x] `POST /api/posts/{id}/contributions`, for comments first. It checks the same way as the "New post" form: the length, no invisible text, the daily limit.
+- [x] The exact same comment by the same person on the same dog is saved once. That catches double taps and bad connections.
+- [x] A box for comments at the bottom of the dog's page, and the comments under it. The text stays in the box if sending fails.
+- [x] Put comments on the page only with `textContent`, never `innerHTML`.
 
 **Done when:** two accounts can comment on the same dog.
 
@@ -85,6 +85,7 @@ The limits on what people can type and add:
 - [ ] One **Add something** button on the dog's page. It asks what you want to add and shows the right field. That's less crowded than a button at every part of the page.
 - [ ] Photos use the same tiles as the "New post" form: move that code to its own file, `js/photo-picker.js`, so both pages use it.
 - [ ] Next to what others added, show their username.
+- [ ] The card for shared links (`pkg/pages`) only uses what the poster wrote. Otherwise anyone could put their own text or photo on the card of someone else's dog.
 
 **Done when:** a second account can add a photo and a nickname to Leonard, and the title still says Leonard.
 

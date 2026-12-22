@@ -41,6 +41,7 @@ func build() http.Handler {
 	m.HandleFunc("POST /api/posts", requireUser(createPost))
 	m.HandleFunc("GET /api/posts", listPosts)
 	m.HandleFunc("GET /api/posts/{id}", getPost)
+	m.HandleFunc("POST /api/posts/{id}/contributions", requireUser(addToPost))
 	m.HandleFunc("GET /api/pins", listPins)
 
 	m.HandleFunc("PUT /api/posts/{id}/vote", voteOn(votes.OnPost))

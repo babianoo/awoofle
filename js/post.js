@@ -4,6 +4,7 @@
 // never with innerHTML. Otherwise a "nickname" with code in it would run in
 // every visitor's browser.
 
+import { showComments } from "/js/comments.js";
 import { earTagLabel } from "/js/ear-tags.js";
 import { createMap } from "/js/map.js";
 import { timeAgo } from "/js/time.js";
@@ -45,6 +46,7 @@ function show(post) {
     showTexts(section, ofKind(section.dataset.kind));
   }
   showMap([post.lat, post.lng]);
+  showComments(dog.querySelector(".comments-part"), post.id, ofKind("comment"));
 }
 
 // showPhotos shows the first photo big. With more than one, small ones below
