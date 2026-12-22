@@ -55,6 +55,15 @@ function makeCard(post) {
 
   const byline = document.createElement("p");
   byline.append(`${post.username}, `, timeAgo(post.createdAt));
+  if (post.likes > 0) {
+    const thumb = document.createElement("span");
+    thumb.className = "thumb";
+    const likes = document.createElement("span");
+    likes.className = "likes";
+    likes.title = post.likes === 1 ? "1 like" : `${post.likes} likes`;
+    likes.append(thumb, String(post.likes));
+    byline.append(" · ", likes);
+  }
 
   const link = document.createElement("a");
   link.href = `/post/?id=${post.id}`;

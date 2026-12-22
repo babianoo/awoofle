@@ -14,6 +14,10 @@
   margin-top: 0.3rem;
 }
 
+.dog-votes { margin-top: 0.9rem; }
+
+.photo-votes:not(:empty) { margin-top: 0.6rem; }
+
 /* ---- Photos ---- */
 
 /* The height is fixed, so the page doesn't jump when the photo loads. */
@@ -84,7 +88,21 @@
 
 .dog section ul { list-style: none; }
 
-.dog section li { overflow-wrap: anywhere; }
+/* One thing people wrote: the text on the left, its votes on the right. If
+   they don't fit next to each other, the votes go under the text. */
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.35rem 0;
+}
+
+.entry-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
 .badge {
   display: inline-block;
@@ -95,14 +113,7 @@
   padding: 0.05rem 0.6rem;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.chips li {
-  max-width: 100%;
+.chips .entry-text {
   padding: 0.25rem 0.9rem;
   background: var(--cream);
   border: 2px solid var(--charcoal);
@@ -110,9 +121,9 @@
 }
 
 /* Long text is easier to read in the device's normal font. */
-.long-text {
+.long-text .entry-text {
+  width: 100%;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
+  white-space: pre-line;                 /* keeps the poster's line breaks */
 }
-
-.long-text li { white-space: pre-line; } /* keeps the poster's line breaks */

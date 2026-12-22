@@ -7,6 +7,7 @@
 import { earTagLabel } from "/js/ear-tags.js";
 import { createMap } from "/js/map.js";
 import { timeAgo } from "/js/time.js";
+import { makeVoteButtons } from "/js/votes.js";
 
 const statusText = document.querySelector(".status");
 const dog = document.querySelector(".dog");
@@ -36,6 +37,7 @@ function show(post) {
   document.title = `${post.title} – Awoofle`;
   dog.querySelector("h1").textContent = post.title;
   dog.querySelector(".byline").append(`Posted by ${post.username}, `, timeAgo(post.createdAt));
+  dog.querySelector(".dog-votes").append(makeVoteButtons(`/api/posts/${post.id}`, post, "this dog"));
 
   const ofKind = (kind) => post.contributions.filter((contribution) => contribution.kind === kind);
   showPhotos(ofKind("photo"));
@@ -46,18 +48,20 @@ function show(post) {
 }
 
 // showPhotos shows the first photo big. With more than one, small ones below
-// it choose which photo is the big one.
+// it choose which photo is the big one. The votes are for the big one.
 function showPhotos(photos) {
   if (photos.length === 0) return; // leaves "No photo yet"
 
   const big = document.createElement("img");
   dog.querySelector(".big-photo").replaceChildren(big);
   const list = dog.querySelector(".thumbnails");
+  const votes = photos.map((photo, i) => votesOn(photo, `photo ${i + 1}`));
 
   const choose = (number) => {
     big.src = photos[number].url;
     big.alt = `Photo ${number + 1} of ${photos.length}`;
     [...list.children].forEach((item, i) => item.firstChild.setAttribute("aria-pressed", i === number));
+    dog.querySelector(".photo-votes").replaceChildren(votes[number]);
   };
 
   if (photos.length > 1) {
@@ -83,17 +87,27 @@ function showTexts(section, contributions) {
   section.hidden = contributions.length === 0;
   const list = section.querySelector("ul");
   for (const contribution of contributions) {
-    const item = document.createElement("li");
-    if (contribution.kind === "ear_tag") item.append(...earTagLabel(contribution.body));
-    else item.textContent = contribution.body;
+    const text = document.createElement("div");
+    text.className = "entry-text";
+    if (contribution.kind === "ear_tag") text.append(...earTagLabel(contribution.body));
+    else text.textContent = contribution.body;
+    const name = text.textContent; // without the badge
     if (contribution.isFirst) {
       const badge = document.createElement("span");
       badge.className = "badge";
       badge.textContent = "first";
-      item.append(" ", badge);
+      text.append(" ", badge);
     }
+
+    const item = document.createElement("li");
+    item.className = "entry";
+    item.append(text, votesOn(contribution, contribution.kind === "notes" ? "these notes" : name));
     list.append(item);
   }
+}
+
+function votesOn(contribution, name) {
+  return makeVoteButtons(`/api/contributions/${contribution.id}`, contribution, name);
 }
 
 function showMap(place) {

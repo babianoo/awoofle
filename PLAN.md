@@ -63,10 +63,10 @@ The limits on what people can type and add:
 
 ## Step 2: Vote buttons
 
-- [ ] A like and a dislike button with their counts, under the title and next to everything people added. Your own vote is filled in.
-- [ ] Show a tap right away and send it after that. If sending fails, change it back and say so.
-- [ ] The buttons work with the keyboard, and screen readers say what they are and whether they're on.
-- [ ] The number of likes on the feed's cards. Voting is only on the dog's page.
+- [x] A like and a dislike button with their counts, under the title and next to everything people added. Your own vote is filled in.
+- [x] Show a tap right away and send it after that. If sending fails, change it back and say so.
+- [x] The buttons work with the keyboard, and screen readers say what they are and whether they're on.
+- [x] The number of likes on the feed's cards. Voting is only on the dog's page.
 
 **Done when:** you can like Leonard's nickname on your phone, reload, and it's still liked.
 
