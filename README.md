@@ -35,6 +35,18 @@ Having most edits/posts go through **human moderation** requires a sizeable team
 Using this approach means also offloading the "*moderation*" to the users.
 The most ***liked*** posts will be the most ***visible*** ones.
 
+### The Algorithms at a Glance:
+$n$ is the number of dogs, or of votes, pins or things on a post.
+
+| Algorithm or data structure | What Awoofle uses it for | Time | The simple way |
+|---|---|---|---|
+| **Wilson score** | Deciding what's best from likes and dislikes | $O(1)$ for each score | % liked, which is wrong with few votes |
+| **Heap** | The best 20 dogs | $O(n \log k)$, with $k = 20$ | Sorting all of them: $O(n \log n)$ |
+| **Grid + hash map** | Dogs within 300 m | 9 lookups | Measuring the distance to every dog: $O(n)$ |
+| **Grid + hash map** | Pins that would cover each other | $O(n)$ | Comparing every pin with every group: $O(n^2)$ |
+| **Union-find** | Two posts about the same dog | $O(1)$ to follow an old link | Following a chain of links: $O(n)$ |
+| **Hash map** | What both of those posts have | $O(n)$ | Comparing everything with everything: $O(n^2)$ |
+
 ### Ranking: The Wilson Score:
 Posts and everything users add to them (nicknames, comments, photos, etc.) can be **liked** or **disliked**, and are sorted by their **Wilson score**.
 
@@ -63,12 +75,20 @@ Where Awoofle uses it:
 - **On a post:** the best-scored nickname, breed, location and notes are shown, and comments, tendencies and photos are sorted by score. Another nickname needs at least 3 likes to replace the first one, so that nobody can rename a dog alone. Everything else people suggested, with its votes, is in a side panel. Comments have their votes on the page.
 - **In the feed and the map's list:** posts are sorted by the score of the dog itself under **Best**. A **Newest** tab sorts them by date instead, for recent sightings.
 
+The map's list and choosing the best location are the next steps, and aren't built yet.
+
+Two problems that the formula doesn't solve:
+- **Ties:** 0 likes and 5 dislikes score exactly 0, the same as no votes at all. So with the same score, fewer dislikes come first. After that it's the oldest, or the newest for comments and dogs.
+- **Hiding bad things:** something with more dislikes than likes disappears from the page once it's 3 days old, or right away with 3 dislikes. Our first idea was to also hide everything old without any likes. But while only a few people vote, that's almost everything, and good photos would disappear too.
+
 Reddit uses the same formula for its "Best" comment sort. Further reading: [How Not To Sort By Average Rating](https://www.evanmiller.org/how-not-to-sort-by-average-rating.html) by Evan Miller.
 
 ### Finding the Best 20: A Heap:
 The **Best** tab shows 20 dogs at a time. Sorting all $n$ dogs for that would be a waste, because the order of the ones that aren't shown doesn't matter. Instead, `pkg/rank/top.go` looks at every dog once and only remembers the $k$ best ones so far, in a **heap**: a tree where the worst of them is always at the top. Most dogs are worse than that one, and are done after a single comparison. A better one takes its place and sinks to where it belongs.
 
-This takes $O(n \log k)$ time, and sorting takes $O(n \log n)$. Measured on a PC, finding the best 20:
+The tree is saved in a normal list, without any pointers: the children of item $i$ are items $2i+1$ and $2i+2$. We wrote it ourselves, and a test checks that it gives exactly the same answer as sorting everything.
+
+This takes $O(n \log k)$ time and only $O(k)$ memory, and sorting takes $O(n \log n)$ time. Measured on a PC, finding the best 20:
 
 | Dogs | With the heap | Sorting everything |
 |---|---|---|
@@ -92,6 +112,23 @@ Looking in the 8 squares around it matters. Two dogs can be right next to each o
 
 **1. On the ground: "Is this the same dog?"** (`pkg/grid`) The world is divided into squares of about 500 m, and every post is saved with the key of its square, like `9270:37293`. The hash map is a hash index in the database. Rows of squares get shorter towards the poles, because the Earth is round, so each row has its own number of squares.
 
+The 9 squares reach further than the 300 m we want, up to about 1.4 km. So the last step measures the real distance to the few dogs that are left, with the **haversine formula** for distances on a ball. Measured with a Postgres database on a PC, with the dogs spread out over an area as big as Tbilisi:
+
+| Dogs | With the grid | Measuring every dog |
+|---|---|---|
+| 1,000 | 0.15 ms | 0.46 ms |
+| 10,000 | 0.20 ms | 3.4 ms |
+| 100,000 | 0.73 ms | 33 ms |
+
+With 100,000 dogs, the grid leaves only about 440 to measure. Both ways always found the same dogs.
+
+What can go wrong with squares on a round Earth:
+- **Degrees aren't meters.** In Tbilisi, 0.001 degrees north is 111 m, but 0.001 degrees east is only 83 m.
+- **The world has no edge.** In Fiji, two dogs can stand next to each other at longitude 180 and -180. The square after the last one is the first one.
+- **The squares can't change later.** Every post is saved with its square's key, so another size would make all saved keys wrong. That's why we could go from 500 m to 300 m easily: only the last step changed.
+
+A test tries 140,000 random places in 7 parts of the world, from Tbilisi to Norway and Fiji. Nothing within 500 m is ever missed.
+
 **2. On the map: pins that are close together** (`js/groups.js`) The map picture is divided into squares of 50 pixels, and dogs within 50 pixels of each other share one round pin with a number. The hash map is a JavaScript `Map`. The dogs are looked at one by one: each one joins the nearest group, or starts a new one.
 
 Each dog only looks at 9 squares, and only a few groups fit in a square, so grouping $n$ dogs takes $O(n)$ time. Comparing every dog with every group takes $O(n^2)$. Measured on a PC, with the dogs spread out over a big map:
@@ -104,12 +141,78 @@ Each dog only looks at 9 squares, and only a few groups fit in a square, so grou
 
 There is a ready-made library for grouping pins (Leaflet.markercluster), but ours is short and shows how it works.
 
+### Making One Post out of Two: Union-Find:
+The same dog can still get two posts. Anyone can say so with **Same dog as…**, and once **Same dog** is 3 votes ahead of **Not the same dog**, the newer post is merged into the older one (`pkg/posts/merge.go`).
+
+**The problem:** people may have shared a link to the newer post, and it still has to work. So a merged post leaves a note behind, like a shop that moved: *"We're at post A now."*
+
+Now say it happens twice. Post C moves to B, and later B moves to A. Someone with the link to C reads *"go to B"*, and there *"go to A"*. After many merges, that could be a long walk.
+
+**The solution:** when B moves to A, we also change every note that says B, so that it says A. Now every note leads straight to the right post:
+
+```
+Without changing the notes:    C → B → A
+With changing the notes:       C → A,  B → A
+```
+
+That's all a **union-find** is. It keeps track of which things belong together, here all posts about one dog, and has two operations:
+
+| Name | What it means here | In the code |
+|---|---|---|
+| **Find** | Which post does this link lead to? Read one note | `follow` |
+| **Union** | Two posts are the same dog. Move everything, and change the notes | `merge` |
+
+Changing the notes is called **path compression**. Because of it, find is always one step: $O(1)$. Usually a union-find changes the notes while finding, but we do it while merging, because people open links far more often than posts get merged. The note is the column `merged_into` in the database.
+
+**What happens to everything on the newer post:**
+- It moves to the older post, together with its votes.
+- What both posts have, like the same breed, stays there once with the votes of both. A **hash map** finds those doubles in $O(n)$ time: put everything from the older post in it, then look up everything from the newer one.
+- If someone voted on both, their vote on the older post stays. Votes that would now be on someone's own things are left out, because nobody can vote for themselves.
+- Only the older post's nickname keeps the **first** badge.
+- One merge can cause another one. If 2 people said that A is the same dog as C, and a third said that B is, then merging B into A makes 3 votes, and C moves too.
+
+A merge can't be undone. That's why it takes 3 votes, and why it happens completely or not at all.
+
+### When Two Things Happen at Once:
+Many people can use the site at the same moment, which causes bugs that are hard to find. These are the ones we prevent:
+- **Tapping Post twice**, or sending it again on a bad connection. Each form has a random id, and the database accepts every id only once.
+- **Voting twice.** One vote per person is a rule in the database itself, so it holds even for two taps at the same moment. The page also sends what your vote *is*, and not "one more like", so sending it twice changes nothing.
+- **New dogs while you scroll.** The Newest tab asks for "dogs older than this one" and not for "page 2". Otherwise every new post would push the others down, and you'd see some twice.
+- **Commenting during a merge.** A comment could end up on the old post, where nobody would see it. So merging puts a **lock** on both posts: the comment waits a moment, and then goes to the older post.
+- **Two merges at the same time.** B could move to A while C is moving to B. Merges wait for each other, so there's only one at a time.
+- **A problem in the middle.** Posting and merging each happen in one database **transaction**: all of it is saved, or nothing.
+
+We tested merging on a real Postgres, 12 times: each time with 2 merges and 8 comments and votes at the same moment. Nothing got lost or doubled. Then we took the locks out to see if the test notices, and it failed: two merges waited for each other (a **deadlock**), and Postgres had to stop one of them.
+
+### Safety and Privacy:
+**For the dogs:**
+- We only save a rough location, rounded to about 100 m. An exact one could help someone who wants to hurt the dog.
+- Phones hide the exact place in every photo. The browser draws each photo again before uploading it, and the drawing doesn't have that. It also makes a photo of 5 MB a few hundred KB.
+- We never say that an ear tag's color means a dog is friendly. Some travel blogs do, but we found no city, vet or charity that says so. What we do know, with sources, is on the [ear tags page](https://awoofle.vercel.app/ear-tags/).
+
+**For the accounts:**
+- **bcrypt** is slow on purpose. Logging in takes a fraction of a second, but guessing millions of passwords would take forever. It also mixes in random data (a **salt**), so two people with the same password have different hashes.
+- A login with an unknown username takes just as long as one with a wrong password. Otherwise the time would tell a stranger which accounts exist.
+- The database only has a hash of each session token. Someone who reads the database still can't log in as anyone.
+
+**Against people who want to cause trouble:**
+- What people write is only ever shown as text, so a "nickname" with code in it doesn't run in anyone's browser.
+- Other websites can't vote or post for someone who is logged in here.
+- An upload link only works for 10 minutes, and only for a file of the type and size it was made for. Photos go to a temporary folder first and are copied when they're posted. Unused ones are deleted after a day, and nobody can swap a photo later.
+- The card that Discord or WhatsApp shows of a shared link only has what the poster wrote. Otherwise anyone could put their own text on someone else's dog.
+- Another nickname needs 3 likes for the title, and a merge needs 3 votes. This isn't perfect: someone with three accounts can do both, because we don't check emails yet.
 ### Database and Storing Information:
 The free Vercel plan deletes any files the app saves, so everything is stored in outside services:
 - **Neon** (free Postgres) for users, sessions, posts, contributions and votes. It connects through Vercel's storage marketplace.
-- **Cloudflare R2** for photos and videos. The browser uploads them straight to R2 with a one-time upload link from the backend, because the free plan can't take big files through the server.
+- **Cloudflare R2** for photos (and videos, which aren't built yet). The browser uploads them straight to R2 with a one-time upload link from the backend, because the free plan can't take big files through the server.
 
 The backend is written in **Go** and runs as Vercel server functions. Sign-up and log in are our own code: passwords are hashed with **bcrypt**, and after logging in a random session token is saved in the database and in a browser cookie. So Awoofle can be a working app with real users, not just a presentation.
+
+Nobody edits a post. Everything on it, like a nickname, a photo or a comment, is a **contribution**: one row in the same table, with who wrote it. So voting, sorting, deleting and merging only had to be written once, and work for all of them.
+
+The pages are plain HTML, CSS and JavaScript without a framework. Only a dog's page is filled in by Go before it's sent, because Discord and WhatsApp read a link's title and photo without running JavaScript.
+
+Street names come from Nominatim, which volunteers pay for. It allows one request per second for the whole site, so we ask once for each post, save the answer, and never ask while someone is typing.
 
 # Restrictions Imposed By The Required Free Vercel Plan
 A free Vercel account works great for some apps and badly for others:
