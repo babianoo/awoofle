@@ -30,17 +30,17 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 
 ## Phase 3: Posts
 - [ ] "New post" form: nickname and rough location (both required; the location is needed for the "Is this the same dog?" check), breed, tendencies, photo/video, notes
+- [ ] ✅ **Decided:** pick the rough location by clicking on a map (Leaflet) in the "New post" form. Moved here from Phase 4, because every post needs a location
 - [ ] ✅ **Decided:** post title is **nickname + area** ("Buddy near Central Park"). The area name comes from the map pin through OpenStreetMap's free lookup service (Nominatim), looked up once when the post is created. The nickname the poster picked is marked **"first"**
 - [ ] Upload photos/videos from the browser straight to R2, using a one-time upload link from the Go backend (the free plan can't take big files through the server). The page's code uses the link in the background; the user never sees it
 - [ ] Upload UX: show a preview and a progress bar, start uploading as soon as a file is picked, let phones open the camera directly, shrink photos in the browser first, and limit videos (e.g. 30 seconds / 50 MB) with a clear message
-- [ ] ⏳ **Revisit later:** guard against accidental double-posts. Disable the Post button after the first tap, and give each "New post" form a random id (an idempotency key) so the server keeps only one post per id
+- [ ] ✅ **Decided:** guard against accidental double-posts. Disable the Post button after the first tap, and give each "New post" form a random id (an idempotency key) so the server keeps only one post per id
 - [ ] Post page that shows all of a post's information
 - [ ] Feed page that lists posts
 
 ## Phase 4: Map
 - [ ] Map with **Leaflet** + **OpenStreetMap** (free, no API key)
 - [ ] Pin for each post; clicking a pin opens the post
-- [ ] Pick the rough location by clicking on the map in the "New post" form
 
 ## Phase 5: Comments and likes
 - [ ] Comments under each post (they act as its description)
@@ -48,7 +48,7 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 
 ## Phase 6: Ranking and user moderation
 - [ ] ✅ **Decided:** duplicate posts (different users posting the same dog) are handled the two ways below
-- [ ] "Is this the same dog?" step in the "New post" form: after the pin is placed, show recent posts within ~500 m. "Yes" adds the user's photo, notes and nickname to that post as contributions; "No" creates the post. Find nearby posts with a **grid + hash map**: split the map into ~500 m squares, give each post the key of its square, and only check the user's square and the 8 around it
+- [ ] "Is this the same dog?" step in the "New post" form: after the pin is placed, show recent posts within ~500 m. "Yes" adds the user's photo, notes and nickname to that post as contributions; "No" creates the post. Find nearby posts with a **grid + hash map** (Phase 3 already saves each post's square): split the map into ~500 m squares, give each post the key of its square, and only check the user's square and the 8 around it
 - [ ] "Same dog as…" votes: at 3 votes the newer post is merged into the older one (comments, photos and votes move over, one vote per user, and the old link redirects). A "Not the same dog" vote cancels one "same dog" vote
 - [ ] ✅ **Decided:** nobody edits a post. Users add **contributions** to it (comments, nicknames, location, breed, tendencies, photos, notes), and each contribution can be liked or disliked. For one-value parts (nickname, breed, location, notes) the post shows the best-scored one, even at 0 votes; list parts (comments, tendencies, photos) are sorted by score. A contribution is hidden by default once it is **older than 3 days** and has no likes or more dislikes than likes, so new ones get a chance to be seen first; a "Show all" toggle shows everything
 - [ ] ✅ **Decided:** contributions are sorted by the **Wilson score**: from likes and dislikes, how sure we can be that most people like it. Ties go to the earliest, so the "first" nickname wins until another scores higher
