@@ -15,12 +15,12 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 - [x] Logo and exported sizes
 - [x] `index.html` with sticky header, Sign up / Log in buttons and a second section
 
-## Phase 1: Project setup
-- [ ] ✅ **Decided:** no framework. Plain HTML/CSS/JS pages (the landing page stays as it is) and a **Go** backend that runs as Vercel server functions in `/api`
-- [ ] Deploy to Vercel from the GitHub repo
-- [ ] ✅ **Decided:** database, **Neon** (free Postgres). Connect it through Vercel's storage marketplace; the Go code talks to it directly. A database file won't work, because Vercel deletes files the app writes
-- [ ] ✅ **Decided:** photo and video storage, **Cloudflare R2**. The Go backend makes one-time upload links with Go's S3 tools. Turn on CORS in R2 so the browser is allowed to upload to it
-- [ ] Write the database tables: `users`, `sessions`, `posts`, `contributions`, `votes` (likes and dislikes), `duplicate_votes`
+## Phase 1: Project setup (done)
+- [x] ✅ **Decided:** no framework. Plain HTML/CSS/JS pages (the landing page stays as it is) and a **Go** backend that runs as Vercel server functions in `/api`
+- [x] Deploy to Vercel from the GitHub repo
+- [x] ✅ **Decided:** database, **Neon** (free Postgres). Connect it through Vercel's storage marketplace; the Go code talks to it directly. A database file won't work, because Vercel deletes files the app writes
+- [x] ✅ **Decided:** photo and video storage, **Cloudflare R2**. The Go backend makes one-time upload links with Go's S3 tools. Turn on CORS in R2 so the browser is allowed to upload to it
+- [x] Write the database tables: `users`, `sessions`, `posts`, `contributions`, `votes` (likes and dislikes), `duplicate_votes`
 
 ## Phase 2: Accounts
 - [ ] ✅ **Decided:** our own login system in Go. Passwords hashed with bcrypt; after logging in, a random session token is saved in a `sessions` table and in a browser cookie

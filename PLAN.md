@@ -208,7 +208,7 @@ Notes on the design:
   curl.exe -X PUT -H "Content-Type: image/png" --upload-file logo/exported/logo-64.png "<uploadUrl>"
   ```
 
-- [ ] Add the five `R2_...` settings to Vercel too. Nothing on the live site uses them until Phase 3.
+- [x] Add the five `R2_...` settings to Vercel too. Nothing on the live site uses them until Phase 3.
 
 **Done when:** the test image opens at its `publicUrl`. (Checked locally.)
 
