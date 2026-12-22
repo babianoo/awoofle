@@ -255,7 +255,6 @@ header :focus-visible {
 
 .page {
   min-height: calc(100vh - 74px);
-  background: linear-gradient(to right, var(--cream) 5%, white 67.5%);
   padding: 3rem 1.25rem;
   font-family: var(--font);
   font-size: 1.1rem;
@@ -298,7 +297,6 @@ header :focus-visible {
 @media (max-width: 900px) {
   .page {
     min-height: calc(100svh - 74px);
-    background: linear-gradient(white 40%, var(--cream));
     padding: 2.5rem 1.25rem;
   }
 
@@ -310,7 +308,6 @@ header :focus-visible {
 .hero {
   height: calc(100vh - 74px);     /* header + this fill the first screen */
   flex-shrink: 0;
-  background: linear-gradient(to right, var(--cream) 5%, white 67.5%);
   display: grid;
   grid-template-columns: 1fr 2fr;
 }
@@ -341,7 +338,6 @@ header :focus-visible {
     height: calc(100svh - 74px);
     display: flex;
     flex-direction: column;
-    background: linear-gradient(white 40%, var(--cream));
     overflow: hidden;             /* cuts the dog off at the bottom */
   }
 

@@ -61,6 +61,6 @@ New pages should reuse the palette from `css/site.css`, defined as CSS variables
 
 Other colors in use:
 - `black` for the 4px borders between the header and sections.
-- `white` as the end of the hero's left-to-right gradient (`--cream` 5% → `white` 67.5%).
+- `white` as the end of the landing page's left-to-right gradient (`--cream` 5% → `white` 67.5%). Only the landing page has it; the other pages are plain `--cream`.
 - `rgba(0, 0, 0, 0.25)` fading to `transparent` for the soft shadows under the header and above dark sections.
 - Hover states swap `--charcoal` and `--cream` (background ↔ text).
