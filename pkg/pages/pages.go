@@ -69,7 +69,7 @@ func postCard(post *posts.Post) card {
 		return c
 	}
 
-	c.Title = post.Title
+	c.Title = post.PosterTitle
 	c.URL = fmt.Sprintf("%s/post/?id=%d", siteURL, post.ID)
 	c.Description = "Posted by " + post.Username + " on Awoofle."
 	if details := details(post); details != "" {

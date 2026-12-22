@@ -23,7 +23,7 @@ func write(t *testing.T, post *posts.Post) string {
 
 func TestWritePost(t *testing.T) {
 	page := write(t, &posts.Post{
-		ID: 12, Title: "Buddy near Vake", Username: "saba",
+		ID: 12, Title: "Not this one", PosterTitle: "Buddy near Vake", Username: "saba",
 		Contributions: []posts.Contribution{
 			text("nickname", "Buddy"),
 			text("tendency", "Sits patiently"),
@@ -51,7 +51,7 @@ func TestWritePost(t *testing.T) {
 }
 
 func TestWritePostWithoutPhotoOrDetails(t *testing.T) {
-	page := write(t, &posts.Post{ID: 1, Title: "Rex near Gldani", Username: "saba"})
+	page := write(t, &posts.Post{ID: 1, Title: "Not this one", PosterTitle: "Rex near Gldani", Username: "saba"})
 	for _, want := range []string{
 		`<meta property="og:description" content="Posted by saba on Awoofle.">`,
 		`<meta property="og:image" content="https://awoofle.vercel.app/logo/exported/logo-512.png">`,
@@ -67,7 +67,7 @@ func TestCardIgnoresWhatOthersAdded(t *testing.T) {
 	other := text("notes", "Buy cheap shoes")
 	other.Username = "rex"
 	page := write(t, &posts.Post{
-		ID: 1, Title: "Buddy near Vake", Username: "saba",
+		ID: 1, Title: "Not this one", PosterTitle: "Buddy near Vake", Username: "saba",
 		Contributions: []posts.Contribution{other, {Kind: "photo", URL: "https://photos.example/media/shoes.jpg", Username: "rex"}},
 	})
 	if strings.Contains(page, "shoes") {
@@ -85,7 +85,7 @@ func TestWritePostWithoutPost(t *testing.T) {
 func TestCodeInAPostIsOnlyText(t *testing.T) {
 	bad := `"><script>alert(1)</script></title>`
 	page := write(t, &posts.Post{
-		ID: 1, Title: bad, Username: "saba",
+		ID: 1, Title: "Not this one", PosterTitle: bad, Username: "saba",
 		Contributions: []posts.Contribution{text("notes", bad)},
 	})
 	if strings.Contains(page, "<script>alert") {

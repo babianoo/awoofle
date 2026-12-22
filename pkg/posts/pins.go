@@ -38,31 +38,35 @@ func Pins(ctx context.Context) ([]Pin, error) {
 	}
 
 	rows, err := pool.Query(ctx,
-		`SELECT posts.id, nickname.body, posts.area, posts.lat, posts.lng, photo.media_key, posts.created_at
-		 FROM posts
-		 JOIN contributions nickname ON nickname.post_id = posts.id
-		   AND nickname.kind = 'nickname' AND nickname.is_first
-		 LEFT JOIN LATERAL (
-		   SELECT media_key FROM contributions
-		   WHERE post_id = posts.id AND kind = 'photo' ORDER BY id LIMIT 1
-		 ) photo ON true
-		 WHERE posts.merged_into IS NULL
-		 ORDER BY posts.id DESC LIMIT $1`, maxPins)
+		`SELECT id, area, lat, lng, created_at FROM posts
+		 WHERE merged_into IS NULL ORDER BY id DESC LIMIT $1`, maxPins)
 	if err != nil {
 		return nil, fmt.Errorf("posts: pins: %w", err)
 	}
 	pins, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (p Pin, err error) {
-		var nickname, area string
-		var photo *string
-		err = row.Scan(&p.ID, &nickname, &area, &p.Lat, &p.Lng, &photo, &p.CreatedAt)
-		p.Title = title(nickname, area)
-		if err == nil && photo != nil {
-			p.Photo, err = storage.PublicURL(*photo)
-		}
-		return p, err
+		err = row.Scan(&p.ID, &p.Title, &p.Lat, &p.Lng, &p.CreatedAt)
+		return p, err // the title is only the area until the next step
 	})
 	if err != nil {
 		return nil, fmt.Errorf("posts: pins: %w", err)
+	}
+
+	ids := make([]int64, len(pins))
+	for i, p := range pins {
+		ids[i] = p.ID
+	}
+	bests, err := findBest(ctx, pool, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i := range pins {
+		b := bests[pins[i].ID]
+		pins[i].Title = title(b.nickname, pins[i].Title)
+		if b.photoKey != "" {
+			if pins[i].Photo, err = storage.PublicURL(b.photoKey); err != nil {
+				return nil, err
+			}
+		}
 	}
 	return pins, nil
 }

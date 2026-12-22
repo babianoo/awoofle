@@ -55,19 +55,19 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 
 ## Step 1: The score
 
-- [ ] A new package, `pkg/rank`: the Wilson score, and which of two things comes first.
-- [ ] Tests with the README's table: 40 and 10 is 0.67, 3 and 0 is 0.44, 1 and 0 is 0.21. Also that 5 dislikes come after no votes.
-- [ ] `GET /api/posts/{id}` sends everything sorted, and says what's hidden.
-- [ ] The best nickname is used in the title, the feed and on the big map. Not in the cards for shared links.
+- [x] A new package, `pkg/rank`: the Wilson score, and which of two things comes first.
+- [x] Tests with the README's table: 40 and 10 is 0.67, 3 and 0 is 0.44, 1 and 0 is 0.21. Also that 5 dislikes come after no votes.
+- [x] `GET /api/posts/{id}` sends everything sorted, and says what's hidden.
+- [x] The best nickname is used in the title, the feed and on the big map. Not in the cards for shared links.
 
 **Done when:** a nickname with more votes takes over the title, and the old one keeps its **first** badge.
 
 ## Step 2: The dog's page
 
-- [ ] The side panel with the categories. The phone's Back button works in it too: from a category to the list, and from the list to the page.
-- [ ] The page shows the best nickname, breed, ear tag and notes, and all tendencies, photos and comments, sorted by score. The first photo you see is the best one.
-- [ ] After voting, the page changes when you close the panel, and not while you're still reading in it.
-- [ ] What you add yourself always shows right away, or has a **See it** button that opens its category.
+- [x] The side panel with the categories. The phone's Back button works in it too: from a category to the list, and from the list to the page.
+- [x] The page shows the best nickname, breed, ear tag and notes, and all tendencies, photos and comments, sorted by score. The first photo you see is the best one.
+- [x] After voting, the page changes when you close the panel, and not while you're still reading in it.
+- [x] What you add yourself always shows right away, or has a **See it** button that opens its category.
 
 **Done when:** a comment with 3 dislikes is only in the panel, with the reason why.
 

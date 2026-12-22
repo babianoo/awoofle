@@ -24,14 +24,17 @@ var ErrNotFound = errors.New("posts: no such post")
 
 // Post is a dog's page: the post and everything in it.
 type Post struct {
-	ID            int64          `json:"id"`
-	Title         string         `json:"title"` // "Buddy near Vake"
+	ID    int64  `json:"id"`
+	Title string `json:"title"` // "Buddy near Vake", with the best nickname
+	// PosterTitle has the poster's own nickname. The card for shared links
+	// uses it, so that nobody else can change what's on there.
+	PosterTitle   string         `json:"-"`
 	Area          string         `json:"area"`
 	Lat           float64        `json:"lat"`
 	Lng           float64        `json:"lng"`
 	Username      string         `json:"username"` // who posted it
 	CreatedAt     time.Time      `json:"createdAt"`
-	Contributions []Contribution `json:"contributions"` // oldest first
+	Contributions []Contribution `json:"contributions"` // by kind, the best first
 	Mine          bool           `json:"mine"`          // the person who asks posted it
 	votes.Counts
 }
@@ -49,7 +52,8 @@ type Contribution struct {
 	IsFirst   bool      `json:"isFirst,omitempty"` // the poster's own nickname
 	Username  string    `json:"username"`
 	CreatedAt time.Time `json:"createdAt"`
-	Mine      bool      `json:"mine"` // the person who asks added it
+	Mine      bool      `json:"mine"`             // the person who asks added it
+	Hidden    bool      `json:"hidden,omitempty"` // too many people dislike it
 	votes.Counts
 }
 
@@ -60,7 +64,7 @@ type Summary struct {
 	Photo     string    `json:"photo,omitempty"` // empty if it has none
 	Username  string    `json:"username"`
 	CreatedAt time.Time `json:"createdAt"`
-	Likes     int       `json:"likes"`
+	Likes     int       `json:"likes"` // of the dog and everything about it
 	Dislikes  int       `json:"dislikes"`
 }
 
@@ -125,10 +129,16 @@ func Get(ctx context.Context, id, viewer int64) (Post, error) {
 		return Post{}, fmt.Errorf("posts: get contributions: %w", err)
 	}
 
-	// Until people can vote (Phase 5), the best nickname is the first one.
+	sortContributions(post.Contributions, time.Now())
 	for _, c := range post.Contributions {
-		if c.IsFirst && c.Body != nil {
+		if c.Kind != "nickname" || c.Body == nil {
+			continue
+		}
+		if post.Title == "" { // the best one comes first
 			post.Title = title(*c.Body, post.Area)
+		}
+		if c.IsFirst {
+			post.PosterTitle = title(*c.Body, post.Area)
 		}
 	}
 	return post, nil
@@ -149,37 +159,47 @@ func List(ctx context.Context, before int64) (list []Summary, more bool, err err
 
 	// Get one more than fits on the page, to see if there is a next page.
 	rows, err := pool.Query(ctx,
-		`SELECT posts.id, nickname.body, posts.area, photo.media_key, users.username, posts.created_at,
-		   (SELECT count(*) FROM votes WHERE post_id = posts.id AND value = 1),
-		   (SELECT count(*) FROM votes WHERE post_id = posts.id AND value = -1)
+		`SELECT posts.id, posts.area, users.username, posts.created_at, v.likes, v.dislikes
 		 FROM posts
 		 JOIN users ON users.id = posts.user_id
-		 JOIN contributions nickname ON nickname.post_id = posts.id
-		   AND nickname.kind = 'nickname' AND nickname.is_first
-		 LEFT JOIN LATERAL (
-		   SELECT media_key FROM contributions
-		   WHERE post_id = posts.id AND kind = 'photo' ORDER BY id LIMIT 1
-		 ) photo ON true
+		 CROSS JOIN LATERAL (
+		   SELECT count(*) FILTER (WHERE value = 1) AS likes,
+		     count(*) FILTER (WHERE value = -1) AS dislikes
+		   FROM votes WHERE post_id = posts.id
+		     OR contribution_id IN (SELECT id FROM contributions WHERE contributions.post_id = posts.id)
+		 ) v
 		 WHERE posts.merged_into IS NULL AND ($1::bigint = 0 OR posts.id < $1::bigint)
 		 ORDER BY posts.id DESC LIMIT $2`, before, pageSize+1)
 	if err != nil {
 		return nil, false, fmt.Errorf("posts: list: %w", err)
 	}
 	list, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (s Summary, err error) {
-		var nickname, area string
-		var photo *string
-		err = row.Scan(&s.ID, &nickname, &area, &photo, &s.Username, &s.CreatedAt, &s.Likes, &s.Dislikes)
-		s.Title = title(nickname, area)
-		if err == nil && photo != nil {
-			s.Photo, err = storage.PublicURL(*photo)
-		}
-		return s, err
+		err = row.Scan(&s.ID, &s.Title, &s.Username, &s.CreatedAt, &s.Likes, &s.Dislikes)
+		return s, err // the title is only the area until the next step
 	})
 	if err != nil {
 		return nil, false, fmt.Errorf("posts: list: %w", err)
 	}
 	if len(list) > pageSize {
-		return list[:pageSize], true, nil
+		list, more = list[:pageSize], true
 	}
-	return list, false, nil
+
+	ids := make([]int64, len(list))
+	for i, s := range list {
+		ids[i] = s.ID
+	}
+	bests, err := findBest(ctx, pool, ids)
+	if err != nil {
+		return nil, false, err
+	}
+	for i := range list {
+		b := bests[list[i].ID]
+		list[i].Title = title(b.nickname, list[i].Title)
+		if b.photoKey != "" {
+			if list[i].Photo, err = storage.PublicURL(b.photoKey); err != nil {
+				return nil, false, err
+			}
+		}
+	}
+	return list, more, nil
 }
