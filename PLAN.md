@@ -43,7 +43,7 @@ A page is a folder with an `index.html` in it, because both Vercel and the local
 
 ## Step 1: Database changes
 
-- [ ] Write `db/migrations/002_accounts.sql`:
+- [x] Write `db/migrations/002_accounts.sql`:
 
   ```sql
   BEGIN;
@@ -61,7 +61,7 @@ A page is a folder with an `index.html` in it, because both Vercel and the local
   COMMIT;
   ```
 
-- [ ] Run it in Neon's **SQL Editor**.
+- [x] Run it in Neon's **SQL Editor**.
 
 **Done when:** adding `Saba` and then `saba` by hand in the SQL Editor fails the second time. Delete the test row afterwards.
 
