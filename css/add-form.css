@@ -11,6 +11,10 @@
 
 .add-form .form-error { margin-bottom: 1rem; }
 
+.add-form .map { margin-top: 0.3rem; }
+
+.add-form .place-label { margin-top: 1rem; }
+
 .add-form button:focus-visible,
 .open-add-form:focus-visible {
   outline: 3px solid var(--mauve);

@@ -9,6 +9,7 @@
 
 import { isCurrent, makeBadge, makeText, ofKind } from "/js/contributions.js";
 import { makeDeleteButton } from "/js/delete-button.js";
+import { createMap, showRough } from "/js/map.js";
 import { timeAgo } from "/js/time.js";
 import { makeVoteButtons } from "/js/votes.js";
 
@@ -19,6 +20,7 @@ const CATEGORIES = {
   ear_tag: "Ear tags",
   tendency: "Tendencies",
   notes: "Notes",
+  location: "Locations",
 };
 
 // setUpPanel returns a function that opens the panel. With a kind, like
@@ -142,6 +144,7 @@ export function setUpPanel(dialog, getPost, { onVote, onDelete, onClose }) {
       if (isCurrent(post, contribution)) text.append(" ", makeBadge("current"));
       item.append(text);
     }
+    if (contribution.kind === "location") item.append(makeMapButton(contribution));
     if (contribution.hidden) {
       const why = document.createElement("p");
       why.className = "why-hidden";
@@ -155,7 +158,8 @@ export function setUpPanel(dialog, getPost, { onVote, onDelete, onClose }) {
     const actions = document.createElement("div");
     actions.className = "panel-actions";
     actions.append(makeVoteButtons(`/api/contributions/${contribution.id}`, contribution, name, onVote));
-    // The title needs the poster's own nickname, so that one stays.
+    // The dog always needs a nickname and a location, so the poster's own ones
+    // stay.
     if (contribution.mine && !contribution.isFirst) {
       actions.append(
         makeDeleteButton(contribution, name, () => {
@@ -168,4 +172,24 @@ export function setUpPanel(dialog, getPost, { onVote, onDelete, onClose }) {
     item.append(by, actions);
     return item;
   }
+}
+
+// makeMapButton returns a button that turns into a small map of a location. A
+// map for each entry right away would load many pictures that nobody looks at.
+function makeMapButton({ lat, lng, body }) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "small-button show-map";
+  button.textContent = "Show on a map";
+  button.setAttribute("aria-label", `Show ${body} on a map`);
+  button.addEventListener("click", () => {
+    const element = document.createElement("div");
+    element.className = "map";
+    element.setAttribute("role", "application");
+    element.setAttribute("aria-label", `Map of ${body}`);
+    button.replaceWith(element); // before making the map, which has to know its size
+    showRough(createMap(element).setView([lat, lng], 15), [lat, lng]);
+    element.focus(); // the button that had the focus is gone
+  });
+  return button;
 }

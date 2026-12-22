@@ -10,7 +10,7 @@ import { setUpAddForm } from "/js/add-form.js";
 import { setUpComments } from "/js/comments.js";
 import { addedBy, makeText, ofKind, onPage, totalVotes } from "/js/contributions.js";
 import { logInFirst } from "/js/log-in.js";
-import { createMap } from "/js/map.js";
+import { createMap, showRough } from "/js/map.js";
 import { setUpPanel } from "/js/panel.js";
 import { goToMerged, setUpSameVotes } from "/js/same-votes.js";
 import { timeAgo } from "/js/time.js";
@@ -53,7 +53,7 @@ function setUp() {
     dog.querySelector(".merged-message").hidden = false;
     history.replaceState(history.state, "", `/post/?id=${post.id}`);
   }
-  showMap([post.lat, post.lng]);
+  const showLocation = setUpMap();
 
   const showComments = setUpComments(dog.querySelector(".comments-part"), post.id, {
     onAdded: add,
@@ -74,7 +74,7 @@ function setUp() {
     },
   });
   dog.querySelector(".open-panel").addEventListener("click", () => openPanel());
-  setUpAddForm(dog.querySelector(".add-part"), post.id, { onAdded: add, onSee: openPanel });
+  setUpAddForm(dog.querySelector(".add-part"), () => post, { onAdded: add, onSee: openPanel });
   const showSuggestions = setUpSameVotes(dog, () => post);
 
   show();
@@ -86,6 +86,7 @@ function setUp() {
     showTotal();
     showSuggestions();
     showPhotos();
+    showLocation();
     for (const section of dog.querySelectorAll("[data-kind]")) showTexts(section);
     showComments(ofKind(post, "comment"));
   }
@@ -98,6 +99,8 @@ function setUp() {
     else post.contributions.push(contribution);
     if (contribution.kind === "photo") photo = contribution;
     show();
+    // If people dislike the old location, the new one can be the best already.
+    if (contribution.kind === "location") refresh();
     return true;
   }
 
@@ -183,12 +186,25 @@ function showTexts(section) {
   );
 }
 
-function showMap(place) {
-  const map = createMap(dog.querySelector(".map")).setView(place, 15);
-  // The circle shows that the dog is somewhere around here, not exactly at
-  // the pin: the location was rounded to about 100 meters.
-  L.circle(place, { radius: 100, color: "#23232A", weight: 2, fillColor: "#A6768E", fillOpacity: 0.35, interactive: false }).addTo(map);
-  L.marker(place, { keyboard: false, interactive: false }).addTo(map);
-  // See readAddress in js/big-map.js. 17 is close enough to tell streets apart.
-  dog.querySelector(".big-map-link").href = "/map/#" + [17, ...place].join("/");
+// setUpMap makes the map. It returns a function that shows where the dog is
+// now, for when the best location changed.
+function setUpMap() {
+  const section = dog.querySelector(".location-part");
+  let shown = [post.lat, post.lng];
+  const map = createMap(section.querySelector(".map")).setView(shown, 15);
+  const movePin = showRough(map, shown);
+
+  return () => {
+    const place = [post.lat, post.lng];
+    // Only move the map if the pin did. Someone may be looking around on it.
+    if (String(place) !== String(shown)) {
+      movePin(place);
+      map.setView(place, 15);
+      shown = place;
+    }
+    const [current] = onPage(post, "location");
+    section.querySelector(".location-by").replaceChildren(...(current ? addedBy(current, post) : []));
+    // See readAddress in js/big-map.js. 17 is close enough to tell streets apart.
+    section.querySelector(".big-map-link").href = "/map/#" + [17, ...place].join("/");
+  };
 }

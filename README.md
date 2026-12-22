@@ -77,7 +77,7 @@ Where Awoofle uses it:
 - **On a post:** the best-scored nickname, breed, location and notes are shown, and comments, tendencies and photos are sorted by score. Another nickname needs at least 3 likes to replace the first one, so that nobody can rename a dog alone. Everything else people suggested, with its votes, is in a side panel. Comments have their votes on the page.
 - **In the feed and the map's list:** posts are sorted by the score of the dog itself under **Best**. A **Newest** tab sorts them by date instead, for recent sightings.
 
-The map's list and choosing the best location are the next steps, and aren't built yet.
+The map's list is the next step, and isn't built yet.
 
 Two problems that the formula doesn't solve:
 - **Ties:** 0 likes and 5 dislikes score exactly 0, the same as no votes at all. So with the same score, fewer dislikes come first. After that it's the oldest, or the newest for comments and dogs.
@@ -105,7 +105,8 @@ Every post has a **rough location**, picked by clicking on a map in the "New pos
 
 The map uses **Leaflet** with **OpenStreetMap**, which is free and needs no API key. (The **Google Maps** JavaScript API was ruled out: it needs a key and a billing account.) The map runs in the visitor's browser, so the free Vercel plan doesn't restrict it.
 - Each post is a pin on the map. Clicking a pin opens a small card, and clicking the card opens the post.
-- The name in the title ("near Central Park") is what the poster calls the place, or else the nearest bigger street or neighborhood from OpenStreetMap's free lookup service (**Nominatim**). It's looked up once when the post is created and used in the post's title.
+- The name in the title ("near Central Park") is what the poster calls the place, or else the nearest bigger street or neighborhood from OpenStreetMap's free lookup service (**Nominatim**). It's looked up once when the location is added and used in the post's title.
+- Dogs move around, so anyone can add another place with **Seen somewhere else**. The pin, the title and the search for dogs nearby always use the location with the best score.
 
 ### Finding What's Near: Grids and Hash Maps:
 Awoofle has to find things that are close together in two places. Both work the same way: divide the space into squares, and use a **hash map** from each square to what's in it. To find what's near a place, look in its own square and the 8 around it. That's always 9 lookups, however many dogs there are.
@@ -182,9 +183,10 @@ Many people can use the site at the same moment, which causes bugs that are hard
 - **New dogs while you scroll.** The Newest tab asks for "dogs older than this one" and not for "page 2". Otherwise every new post would push the others down, and you'd see some twice.
 - **Commenting during a merge.** A comment could end up on the old post, where nobody would see it. So merging puts a **lock** on both posts: the comment waits a moment, and then goes to the older post.
 - **Two merges at the same time.** B could move to A while C is moving to B. Merges wait for each other, so there's only one at a time.
+- **Two votes on a dog's locations.** The pin is saved with the post, so that finding dogs nearby doesn't have to count votes. If two people vote at the same moment, the slower one could put the pin back to where it was before the other vote. So only one at a time can move a dog's pin, and it always counts all votes again.
 - **A problem in the middle.** Posting and merging each happen in one database **transaction**: all of it is saved, or nothing.
 
-We tested merging on a real Postgres, 12 times: each time with 2 merges and 8 comments and votes at the same moment. Nothing got lost or doubled. Then we took the locks out to see if the test notices, and it failed: two merges waited for each other (a **deadlock**), and Postgres had to stop one of them.
+We tested merging on a real Postgres, 12 times: each time with 2 merges and 8 comments and votes at the same moment. Nothing got lost or doubled. Then we took the locks out to see if the test notices, and it failed: two merges waited for each other (a **deadlock**), and Postgres had to stop one of them. The pin got the same test, with 3 votes right after each other, 80 times: always right with the lock, and wrong 8 times without it.
 
 ### Safety and Privacy:
 Someone determined to do harm will go out of their way to do it. What we call "security" and "safety" here is just extra steps for them: it slows them down, but it won't stop them.
@@ -216,7 +218,7 @@ Nobody edits a post. Everything on it, like a nickname, a photo or a comment, is
 
 The pages are plain HTML, CSS and JavaScript without a framework. Only a dog's page is sent by Go, which first checks if you're logged in.
 
-Street names come from Nominatim, which volunteers pay for. It allows one request per second for the whole site, so we ask once for each post, save the answer, and never ask while someone is typing.
+Street names come from Nominatim, which volunteers pay for. It allows one request per second for the whole site, so we ask at most once for each location, save the answer, and never ask while someone is typing.
 
 # Restrictions Imposed By The Required Free Vercel Plan
 A free Vercel account works great for some apps and badly for others:

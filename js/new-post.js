@@ -4,8 +4,9 @@
 
 import { user } from "/js/header.js";
 import { addEarTagChoices } from "/js/ear-tags.js";
-import { createMap, findMe, TBILISI } from "/js/map.js";
+import { TBILISI } from "/js/map.js";
 import { makePhotoPicker, makeRemoveButton } from "/js/photo-picker.js";
+import { makePlacePicker } from "/js/place-picker.js";
 import { setUpSameDog } from "/js/same-dog.js";
 
 const MAX_PHOTOS = 6;
@@ -28,50 +29,21 @@ form.addEventListener("keydown", (event) => {
 
 /* ---- Location ---- */
 
-const mapElement = form.querySelector(".map");
-const locationMessage = form.querySelector(".location-message");
-const locationButton = form.querySelector(".use-location");
-
-const map = createMap(mapElement).setView(TBILISI, 12);
-let pin = null;
-
-function placePin(place) {
-  locationMessage.textContent = "";
-  if (pin) pin.setLatLng(place);
-  else pin = L.marker(place, { keyboard: false, interactive: false }).addTo(map);
-  askSameDog(pin.getLatLng());
-}
-
-map.on("click", (event) => placePin(event.latlng));
-map.on("keydown", ({ originalEvent }) => {
-  if (originalEvent.key === "Enter" && originalEvent.target === mapElement) placePin(map.getCenter());
-});
-
-// This only moves the map and doesn't place the pin. Otherwise people who post
-// from home would put their home on the map without noticing.
-locationButton.addEventListener("click", async () => {
-  locationMessage.textContent = "";
-  locationButton.disabled = true;
-  try {
-    await findMe(map);
-    locationMessage.textContent = "Now tap the map where you saw the dog.";
-  } catch (error) {
-    console.error(error);
-    locationMessage.textContent = "We couldn't get your location. You can find the place on the map yourself.";
-  }
-  locationButton.disabled = false;
+const placePicker = makePlacePicker(form.querySelector(".location"), {
+  center: TBILISI,
+  zoom: 12,
+  onPlace: (place) => askSameDog(place),
 });
 
 /* ---- Is this the same dog? ---- */
 
 let sameAs = null; // the dog that this is, if it's there already
 
-// Then the form only adds to that dog, which has a nickname and a place.
+// Then the form only adds to that dog, which has a nickname already.
 const askSameDog = setUpSameDog(form.querySelector(".same-dog"), (dog) => {
   sameAs = dog;
   form.elements.nickname.required = dog === null;
   form.querySelector(".nickname-optional").hidden = dog === null;
-  form.querySelector(".place-group").hidden = dog !== null;
   errorBox.textContent = "";
   refresh();
 });
@@ -147,18 +119,14 @@ function refresh() {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   errorBox.textContent = "";
-  if (!pin) {
-    locationMessage.textContent = "Tap the map where you saw the dog.";
-    mapElement.scrollIntoView({ block: "center" });
-    return;
-  }
+  const place = placePicker.place();
+  if (!place) return placePicker.ask();
   if (picker.failed()) {
     errorBox.textContent = "One of the photos didn't upload. Try it again or remove it.";
     return;
   }
   addTendency(); // in case they typed one and didn't press Add
 
-  const { lat, lng } = pin.getLatLng();
   sending = true;
   refresh();
   try {
@@ -169,8 +137,8 @@ form.addEventListener("submit", async (event) => {
         formId,
         sameAs: sameAs?.id ?? 0,
         nickname: form.elements.nickname.value,
-        lat,
-        lng,
+        lat: place.lat,
+        lng: place.lng,
         place: form.elements.place.value,
         breed: form.elements.breed.value,
         earTag: form.elements.earTag.value,

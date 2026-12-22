@@ -44,6 +44,8 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 |---|---|
 | Can others add a location | Yes: **Seen somewhere else**, with a map, like in the "New post" form |
 | Does the pin move | Yes, to the best-scored location. The title, the big map and the search for dogs nearby follow. This answers the open question from Phase 3 |
+| Which location can't be the pin | One with more dislikes than likes, right away and not after 3 days. The pin only moves when someone does something, so it would miss the moment when the 3 days are over. The poster's own one is always allowed, and can't be deleted |
+| Cards for shared links | Keep the name of the poster's own place, like the nickname |
 
 ## The algorithms in this phase
 
@@ -87,7 +89,7 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 - [x] `GET /api/posts/near?lat=&lng=`: looks up the 9 squares, then keeps only what's really within 300 m, the nearest first. At most 12.
 - [x] In the "New post" form, the dogs nearby show up under the map as soon as the pin is placed, with their photos.
 - [x] **Yes, that's the dog** turns the form into adding: the nickname isn't required anymore, and the button says "Add to Leonard".
-- [x] The backend adds all of it in one go and skips what's already there. The new location isn't added yet; that comes in Step 6.
+- [x] The backend adds all of it in one go and skips what's already there. The new location came with Step 6.
 
 **Done when:** posting Leonard again adds a photo to the old Leonard, and there's still one Leonard on the map.
 
@@ -103,9 +105,11 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 
 ## Step 6: Locations
 
-- [ ] A small migration, `005_locations.sql`, that you run in Neon: each location also remembers the name of its place. Until now only the post knows it. For a location that came from a merged post, the name is on that old post: it has the same user and the same `created_at`. Also add an index on `duplicate_votes`, for finding the suggestions of one dog.
-- [ ] **Seen somewhere else** in the **Add something** form, with a map and the name of the place.
-- [ ] When the best location changes, the post's pin, square and place name change with it. That happens when someone votes, adds or deletes, so finding dogs nearby stays as fast as it is.
+- [x] A small migration, `005_locations.sql`, that you run in Neon: each location also remembers the name of its place. Until now only the post knows it. For a location that came from a merged post, the name is on that old post: it has the same user and the same `created_at`. Also add an index on `duplicate_votes`, for finding the suggestions of one dog.
+- [x] **Seen somewhere else** in the **Add something** form, with a map and the name of the place.
+- [x] When the best location changes, the post's pin, square and place name change with it. That happens when someone votes, adds or deletes, so finding dogs nearby stays as fast as it is.
+- [x] **Yes, that's the dog** in the "New post" form adds the location too, unless that spot is already there.
+- [x] Run `005_locations.sql` in Neon, then push. If someone posted a dog in between, run it once more.
 
 **Done when:** a location with a like moves Leonard's pin on the big map.
 

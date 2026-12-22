@@ -110,6 +110,7 @@
               <label><input type="radio" name="kind" value="ear_tag">Ear tag</label>
               <label><input type="radio" name="kind" value="tendency">Tendency</label>
               <label><input type="radio" name="kind" value="notes">Notes</label>
+              <label><input type="radio" name="kind" value="location">Seen somewhere else</label>
             </fieldset>
           </div>
 
@@ -145,6 +146,18 @@
             <label for="add-notes">Notes</label>
             <textarea class="field" id="add-notes" name="notes" maxlength="2000"></textarea>
           </div>
+          <div class="field-group" data-for="location" hidden>
+            <p>Where did you see this dog?</p>
+            <div class="map" role="application" aria-label="Map. Move it with the arrow keys and press Enter to put the pin in the middle."></div>
+            <p class="hint">Tap the map to place the pin. The circle is where the dog's pin is now. We only save the rough location, to about 100 meters.</p>
+            <p class="group-message location-message" role="status"></p>
+            <div class="button-row">
+              <button type="button" class="small-button use-location">Use my location</button>
+            </div>
+            <label class="place-label" for="add-place">What do people call this place? <span class="optional">(optional)</span></label>
+            <input class="field" id="add-place" name="place" maxlength="60" autocomplete="off" placeholder="Turtle Lake" aria-describedby="add-place-hint">
+            <p class="hint" id="add-place-hint">If you leave this empty, we use the nearest bigger street or the neighborhood.</p>
+          </div>
 
           <p class="form-error" role="alert"></p>
           <div class="add-button-row">
@@ -165,9 +178,10 @@
         </div>
       </section>
 
-      <section>
+      <section class="location-part">
         <h2>Location</h2>
         <div class="map" role="application" aria-label="Map of where the dog was seen"></div>
+        <p class="location-by"></p>
         <p class="rough">This is a rough location, to about 100 meters. <a class="big-map-link" href="/map/">See it on the big map</a></p>
       </section>
 

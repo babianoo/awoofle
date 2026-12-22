@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/babianoo/awoofle/pkg/db"
+	"github.com/babianoo/awoofle/pkg/posts"
 	"github.com/babianoo/awoofle/pkg/votes"
 )
 
@@ -49,7 +50,7 @@ func build() http.Handler {
 
 	m.HandleFunc("PUT /api/posts/{id}/vote", voteOn(votes.OnPost))
 	m.HandleFunc("PUT /api/posts/{id}/same-dog", requireUser(voteSameDog))
-	m.HandleFunc("PUT /api/contributions/{id}/vote", voteOn(votes.OnContribution))
+	m.HandleFunc("PUT /api/contributions/{id}/vote", voteOn(posts.VoteOnContribution))
 	m.HandleFunc("DELETE /api/contributions/{id}", requireUser(removeFromPost))
 
 	// Without the second one, Go would send /post to /post/ with a redirect.

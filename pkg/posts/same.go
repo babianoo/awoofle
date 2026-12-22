@@ -16,8 +16,6 @@ import (
 // there already, because they said it's the same one. What the dog has
 // already is skipped. It returns the dog's id, and all of the form is added or
 // nothing.
-//
-// The location isn't added: the dog keeps the one it has.
 func addForm(ctx context.Context, userID int64, form Form) (id int64, err error) {
 	pool, err := db.Pool()
 	if err != nil {
@@ -57,6 +55,11 @@ func addForm(ctx context.Context, userID int64, form Form) (id int64, err error)
 		return 0, err
 	}
 
+	for i := range additions {
+		if err := additions[i].nameLocation(ctx); err != nil {
+			return 0, err
+		}
+	}
 	photos, err := keepFiles(ctx, userID, form.Files)
 	if err != nil {
 		return 0, err
@@ -69,8 +72,8 @@ func addForm(ctx context.Context, userID int64, form Form) (id int64, err error)
 
 	batch := &pgx.Batch{} // sends all of them to the database in one go
 	for _, a := range additions {
-		batch.Queue(`INSERT INTO contributions (post_id, user_id, kind, body) VALUES ($1, $2, $3, $4)`,
-			postID, userID, a.Kind, a.Body)
+		batch.Queue(`INSERT INTO contributions (post_id, user_id, kind, body, lat, lng) VALUES ($1, $2, $3, $4, $5, $6)`,
+			postID, userID, a.Kind, a.Body, a.Lat, a.Lng)
 	}
 	for _, key := range photos {
 		batch.Queue(`INSERT INTO contributions (post_id, user_id, kind, media_key) VALUES ($1, $2, 'photo', $3)`,
@@ -81,13 +84,16 @@ func addForm(ctx context.Context, userID int64, form Form) (id int64, err error)
 			return 0, fmt.Errorf("posts: add form: %w", err)
 		}
 	}
+	if err := movePin(ctx, tx, postID); err != nil {
+		return 0, err
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return 0, fmt.Errorf("posts: commit: %w", err)
 	}
 	return postID, nil
 }
 
-// additions returns everything in the form except the photos and the location.
+// additions returns everything in the form except the photos.
 func (f *Form) additions() []Addition {
 	all := []Addition{
 		{Kind: "nickname", Body: f.Nickname},
@@ -98,5 +104,7 @@ func (f *Form) additions() []Addition {
 	for _, tendency := range f.Tendencies {
 		all = append(all, Addition{Kind: "tendency", Body: tendency})
 	}
-	return slices.DeleteFunc(all, func(a Addition) bool { return a.Body == "" })
+	all = slices.DeleteFunc(all, func(a Addition) bool { return a.Body == "" })
+	// The name of the place may be empty: it's looked up if we need it.
+	return append(all, Addition{Kind: "location", Body: f.Place, Lat: f.Lat, Lng: f.Lng})
 }

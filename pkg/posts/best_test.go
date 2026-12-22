@@ -115,7 +115,9 @@ func TestShouldHide(t *testing.T) {
 		{"new, 3 dislikes", entry(1, "photo", "", 0, 3), true},
 		{"new, 3 dislikes but 3 likes", entry(1, "photo", "", 3, 3), false},
 		{"the poster's nickname", first(old(entry(1, "nickname", "", 0, 9))), false},
-		{"the location", old(entry(1, "location", "", 0, 9)), false},
+		{"the poster's location", first(old(entry(1, "location", "", 0, 9))), false},
+		{"a new location with 1 dislike", entry(1, "location", "", 0, 1), true},
+		{"a new location with as many likes", entry(1, "location", "", 1, 1), false},
 	} {
 		if got := shouldHide(tt.c, now); got != tt.want {
 			t.Errorf("%s: got %v", tt.name, got)

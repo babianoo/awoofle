@@ -26,11 +26,15 @@ var ErrAddedTooMuch = errors.New("posts: too many additions today")
 
 // Addition is something a user adds to a post, which can be someone else's.
 type Addition struct {
-	// Kind is "comment", "nickname", "breed", "ear_tag", "tendency", "notes"
-	// or "photo". Not "location": first decide if the pin should move then.
+	// Kind is "comment", "nickname", "breed", "ear_tag", "tendency", "notes",
+	// "location" or "photo".
 	Kind string `json:"kind"`
-	Body string `json:"body"` // for everything except a photo
-	File string `json:"file"` // for a photo: the key that POST /api/uploads gave out
+	// Body is the text, for everything except a photo. For a location, it's
+	// what people call the place, or empty to look that up.
+	Body string   `json:"body"`
+	File string   `json:"file"` // for a photo: the key that POST /api/uploads gave out
+	Lat  *float64 `json:"lat"`  // for a location; see Form
+	Lng  *float64 `json:"lng"`
 }
 
 var manyEmptyLines = regexp.MustCompile(`\n\s*\n\s*\n`)
@@ -38,7 +42,10 @@ var manyEmptyLines = regexp.MustCompile(`\n\s*\n\s*\n`)
 // clean tidies up the addition and checks it against the rules, which are the
 // same as in the "New post" form. It returns an InputError for the first rule
 // that's broken.
-func (a *Addition) clean() error {
+func (a *Addition) clean() (err error) {
+	if a.Kind != "location" {
+		a.Lat, a.Lng = nil, nil
+	}
 	if a.Kind == "photo" {
 		a.Body = ""
 		if a.File == "" {
@@ -60,6 +67,9 @@ func (a *Addition) clean() error {
 			return InputError("Pick one of the ear tag colors.")
 		}
 		return nil
+	case "location":
+		a.Lat, a.Lng, a.Body, err = cleanLocation(a.Lat, a.Lng, a.Body)
+		return err
 	case "notes":
 		return a.cleanText("Write some notes first.", "The notes", maxNotes)
 	case "comment":
@@ -88,7 +98,8 @@ func (a *Addition) cleanText(ifEmpty InputError, what string, most int) error {
 }
 
 // Add adds something to a post and returns it. It returns an InputError if it
-// breaks a rule, ErrNotFound if there is no such post, or ErrAddedTooMuch.
+// breaks a rule, ErrNotFound if there is no such post, ErrAddedTooMuch, or
+// ErrNoAreaName for a location.
 //
 // If the user added the same thing to this post before, it returns that one,
 // and isNew is false. That catches double taps, and sending again after the
@@ -148,20 +159,39 @@ func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribut
 			return Contribution{}, false, err
 		}
 	} else {
-		added.Body = &a.Body
+		if err := a.nameLocation(ctx); err != nil {
+			return Contribution{}, false, err
+		}
+		added.Body, added.Lat, added.Lng = &a.Body, a.Lat, a.Lng
 	}
 
 	err = tx.QueryRow(ctx,
-		`INSERT INTO contributions (post_id, user_id, kind, body, media_key) VALUES ($1, $2, $3, $4, $5)
+		`INSERT INTO contributions (post_id, user_id, kind, body, lat, lng, media_key) VALUES ($1, $2, $3, $4, $5, $6, $7)
 		 RETURNING id, created_at`,
-		postID, userID, a.Kind, added.Body, mediaKey).Scan(&added.ID, &added.CreatedAt)
+		postID, userID, a.Kind, added.Body, a.Lat, a.Lng, mediaKey).Scan(&added.ID, &added.CreatedAt)
 	if err != nil {
 		return Contribution{}, false, fmt.Errorf("posts: add: %w", err)
+	}
+	if a.Kind == "location" {
+		// Usually the pin only moves once someone likes the new location. But if
+		// people dislike the old one, a new one without votes is better already.
+		if err := movePin(ctx, tx, postID); err != nil {
+			return Contribution{}, false, err
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return Contribution{}, false, fmt.Errorf("posts: commit: %w", err)
 	}
 	return added, true, nil
+}
+
+// nameLocation looks up the name of a location, if the user didn't write one.
+// It does nothing for other additions.
+func (a *Addition) nameLocation(ctx context.Context) (err error) {
+	if a.Kind == "location" && a.Body == "" {
+		a.Body, err = lookUpArea(ctx, *a.Lat, *a.Lng)
+	}
+	return err
 }
 
 // lockUser returns the user's name, and makes their other additions wait until
@@ -206,16 +236,20 @@ func lockPost(ctx context.Context, tx pgx.Tx, postID int64) (int64, error) {
 // once: others can like it.
 //
 // Notes and comments are only compared with the user's own. Two people can
-// both write "So cute!".
+// both write "So cute!". Locations are the same if they're at the same spot,
+// whatever people call it.
 func findSame(ctx context.Context, tx pgx.Tx, userID, postID int64, a Addition, added *Contribution) (bool, error) {
 	onlyOwn := a.Kind == "notes" || a.Kind == "comment"
 	var owner int64
 	err := tx.QueryRow(ctx,
-		`SELECT id, body, created_at, user_id FROM contributions
+		`SELECT id, body, lat, lng, is_first, created_at, user_id FROM contributions
 		 WHERE post_id = $1 AND kind = $2
-		   AND CASE WHEN $5 THEN user_id = $4 AND body = $3 ELSE lower(body) = lower($3) END
+		   AND CASE WHEN kind = 'location' THEN lat = $6 AND lng = $7
+		     WHEN $5 THEN user_id = $4 AND body = $3
+		     ELSE lower(body) = lower($3) END
 		 ORDER BY user_id = $4 DESC LIMIT 1`,
-		postID, a.Kind, a.Body, userID, onlyOwn).Scan(&added.ID, &added.Body, &added.CreatedAt, &owner)
+		postID, a.Kind, a.Body, userID, onlyOwn, a.Lat, a.Lng).
+		Scan(&added.ID, &added.Body, &added.Lat, &added.Lng, &added.IsFirst, &added.CreatedAt, &owner)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
 	}

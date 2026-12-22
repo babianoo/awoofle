@@ -23,10 +23,10 @@ var ErrNotFound = errors.New("posts: no such post")
 type Post struct {
 	ID    int64  `json:"id"`
 	Title string `json:"title"` // "Buddy near Vake", with the best nickname
-	// PosterTitle has the poster's own nickname. The card for shared links
-	// uses it, so that nobody else can change what's on there.
+	// PosterTitle has the poster's own nickname and place. The card for shared
+	// links uses it, so that nobody else can change what's on there.
 	PosterTitle   string         `json:"-"`
-	Area          string         `json:"area"`
+	Area          string         `json:"area"` // of the best location, like Lat and Lng
 	Lat           float64        `json:"lat"`
 	Lng           float64        `json:"lng"`
 	Username      string         `json:"username"` // who posted it
@@ -40,8 +40,8 @@ type Post struct {
 }
 
 // Contribution is one thing somebody added to a post. Which fields it has
-// depends on its kind: a location has Lat and Lng, a photo or video has a
-// URL, and everything else has a Body.
+// depends on its kind: a photo or video has a URL, and everything else has a
+// Body. A location has Lat and Lng too, and its Body is the name of the place.
 type Contribution struct {
 	ID        int64     `json:"id"`
 	Kind      string    `json:"kind"`
@@ -49,7 +49,7 @@ type Contribution struct {
 	Lat       *float64  `json:"lat,omitempty"`
 	Lng       *float64  `json:"lng,omitempty"`
 	URL       string    `json:"url,omitempty"`
-	IsFirst   bool      `json:"isFirst,omitempty"` // the poster's own nickname
+	IsFirst   bool      `json:"isFirst,omitempty"` // the poster's own nickname or location
 	Username  string    `json:"username"`
 	CreatedAt time.Time `json:"createdAt"`
 	Mine      bool      `json:"mine"`             // the person who asks added it
@@ -125,16 +125,21 @@ func Get(ctx context.Context, id, viewer int64) (Post, error) {
 	}
 
 	sortContributions(post.Contributions, time.Now())
+	posterNickname, posterArea := "", post.Area
 	for _, c := range post.Contributions {
-		if c.Kind != "nickname" || c.Body == nil {
-			continue
-		}
-		if post.Title == "" { // the best one comes first
-			post.Title = title(*c.Body, post.Area)
-		}
-		if c.IsFirst {
-			post.PosterTitle = title(*c.Body, post.Area)
+		switch {
+		case c.Body == nil:
+		case c.Kind == "nickname":
+			if post.Title == "" { // the best one comes first
+				post.Title = title(*c.Body, post.Area)
+			}
+			if c.IsFirst {
+				posterNickname = *c.Body
+			}
+		case c.Kind == "location" && c.IsFirst:
+			posterArea = *c.Body
 		}
 	}
+	post.PosterTitle = title(posterNickname, posterArea)
 	return post, nil
 }

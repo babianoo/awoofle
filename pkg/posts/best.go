@@ -62,10 +62,16 @@ func compareAge(a, b Contribution) int {
 
 // shouldHide says if more people dislike something than like it. New things
 // get some time first, unless many people dislike them. The page can't do
-// without the poster's own nickname and the location.
+// without the poster's own nickname and location.
 func shouldHide(c Contribution, now time.Time) bool {
-	if c.IsFirst || c.Kind == "location" || c.Dislikes <= c.Likes {
+	if c.IsFirst || c.Dislikes <= c.Likes {
 		return false
+	}
+	if c.Kind == "location" {
+		// These don't get more time. The pin is saved with the post and only
+		// moves when someone does something (see movePin), so it would miss the
+		// moment when the time is up.
+		return true
 	}
 	return c.Dislikes >= hideDislikes || now.Sub(c.CreatedAt) > hideAfter
 }

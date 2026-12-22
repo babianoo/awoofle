@@ -61,7 +61,6 @@ func TestCleanAccepts(t *testing.T) {
 }
 
 func TestCleanRefuses(t *testing.T) {
-	number := func(n float64) *float64 { return &n }
 	for name, change := range map[string]func(*Form){
 		"no form id":             func(f *Form) { f.ID = "" },
 		"a bad form id":          func(f *Form) { f.ID = "1234" },
@@ -98,3 +97,5 @@ func TestRoughLocationAroundTheWorld(t *testing.T) {
 func make10(text string) []string {
 	return slices.Repeat([]string{text}, 10)
 }
+
+func number(n float64) *float64 { return &n }

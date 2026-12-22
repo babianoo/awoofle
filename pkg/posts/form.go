@@ -74,20 +74,8 @@ func (f *Form) clean() error {
 		return err
 	}
 
-	if f.Lat == nil || f.Lng == nil {
-		return InputError("Pick the dog's location on the map.")
-	}
-	if !onMap(*f.Lat, *f.Lng) {
-		return InputError("That location isn't on the map.")
-	}
-	lat, lng := roughLocation(*f.Lat, *f.Lng)
-	f.Lat, f.Lng = &lat, &lng
-
-	f.Place = oneLine(f.Place)
-	if !hasVisibleText(f.Place) {
-		f.Place = "" // look it up instead
-	}
-	if err := checkLength("The name of the place", f.Place, maxPlace); err != nil {
+	var err error
+	if f.Lat, f.Lng, f.Place, err = cleanLocation(f.Lat, f.Lng, f.Place); err != nil {
 		return err
 	}
 
@@ -124,6 +112,25 @@ func (f *Form) clean() error {
 		return InputError(fmt.Sprintf("A post can have up to %d photos.", maxFiles))
 	}
 	return nil
+}
+
+// cleanLocation checks a location and makes it rough, and tidies up what the
+// user calls the place. If they didn't say, the name is empty, and has to be
+// looked up.
+func cleanLocation(lat, lng *float64, place string) (*float64, *float64, string, error) {
+	if lat == nil || lng == nil {
+		return nil, nil, "", InputError("Pick the dog's location on the map.")
+	}
+	if !onMap(*lat, *lng) {
+		return nil, nil, "", InputError("That location isn't on the map.")
+	}
+	roughLat, roughLng := roughLocation(*lat, *lng)
+
+	place = oneLine(place)
+	if !hasVisibleText(place) {
+		place = ""
+	}
+	return &roughLat, &roughLng, place, checkLength("The name of the place", place, maxPlace)
 }
 
 // roughLocation rounds a location to 3 decimals, which is about 100 meters.

@@ -30,14 +30,19 @@ func createPost(w http.ResponseWriter, r *http.Request, user auth.User) {
 	case errors.Is(err, posts.ErrNotFound): // the dog it's the same as
 		writeError(w, http.StatusNotFound, "That dog isn't there anymore. Please choose again.")
 	case errors.Is(err, posts.ErrNoAreaName):
-		// Not the user's fault, but trying again usually helps, so say that.
-		log.Printf("%s %s: %v", r.Method, r.URL.Path, err)
-		writeError(w, http.StatusServiceUnavailable, "We couldn't look up that place right now. Please try again in a moment.")
+		noAreaName(w, r, err)
 	case err != nil:
 		serverError(w, r, err)
 	default:
 		writeJSON(w, http.StatusCreated, map[string]any{"id": id})
 	}
+}
+
+// noAreaName answers when the service that names areas has trouble. That isn't
+// the user's fault, but trying again usually helps, so say that.
+func noAreaName(w http.ResponseWriter, r *http.Request, err error) {
+	log.Printf("%s %s: %v", r.Method, r.URL.Path, err)
+	writeError(w, http.StatusServiceUnavailable, "We couldn't look up that place right now. Please try again in a moment, or write what people call it.")
 }
 
 // addToPost adds something to a post, like a comment or a photo, and answers
@@ -62,6 +67,8 @@ func addToPost(w http.ResponseWriter, r *http.Request, user auth.User) {
 		writeError(w, http.StatusNotFound, "This dog isn't there anymore.")
 	case errors.Is(err, posts.ErrAddedTooMuch):
 		writeError(w, http.StatusTooManyRequests, "You've added a lot today. Please come back tomorrow.")
+	case errors.Is(err, posts.ErrNoAreaName):
+		noAreaName(w, r, err)
 	case err != nil:
 		serverError(w, r, err)
 	case isNew:
@@ -85,7 +92,7 @@ func removeFromPost(w http.ResponseWriter, r *http.Request, user auth.User) {
 	case errors.Is(err, posts.ErrNotYours):
 		writeError(w, http.StatusForbidden, "Only the person who added this can delete it.")
 	case errors.Is(err, posts.ErrNeeded):
-		writeError(w, http.StatusForbidden, "The dog's first nickname and its location can't be deleted.")
+		writeError(w, http.StatusForbidden, "The dog's first nickname and first location can't be deleted.")
 	case err != nil:
 		serverError(w, r, err)
 	default:

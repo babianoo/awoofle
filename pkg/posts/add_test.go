@@ -42,6 +42,21 @@ func TestCleanAddition(t *testing.T) {
 	}
 }
 
+func TestCleanLocation(t *testing.T) {
+	a := Addition{Kind: "location", Body: "  Turtle \n Lake ", Lat: number(41.70049), Lng: number(404.75251)}
+	if err := a.clean(); err != nil || a.Body != "Turtle Lake" || *a.Lat != 41.7 || *a.Lng != 44.753 {
+		t.Errorf("got %q at %v, %v, %v", a.Body, *a.Lat, *a.Lng, err)
+	}
+	unnamed := Addition{Kind: "location", Body: " \u200b ", Lat: number(41.7), Lng: number(44.8)}
+	if err := unnamed.clean(); err != nil || unnamed.Body != "" {
+		t.Errorf("without a name: got %q, %v, so it won't be looked up", unnamed.Body, err)
+	}
+	nickname := Addition{Kind: "nickname", Body: "Leo", Lat: number(41.7), Lng: number(44.8)}
+	if err := nickname.clean(); err != nil || nickname.Lat != nil || nickname.Lng != nil {
+		t.Errorf("a nickname has a location: %+v, %v", nickname, err)
+	}
+}
+
 func TestCleanAdditionRefuses(t *testing.T) {
 	for name, a := range map[string]Addition{
 		"an empty comment":       {Kind: "comment"},
@@ -58,7 +73,10 @@ func TestCleanAdditionRefuses(t *testing.T) {
 		"a photo without a file": {Kind: "photo", Body: "x"},
 		"an unknown kind":        {Kind: "hat", Body: "red"},
 		"no kind":                {Body: "hello"},
-		"a location, not yet":    {Kind: "location", Body: "41.7, 44.8"},
+		"a location as text":     {Kind: "location", Body: "41.7, 44.8"},
+		"half a location":        {Kind: "location", Lat: number(41.7)},
+		"a location off the map": {Kind: "location", Lat: number(91), Lng: number(44.8)},
+		"a long name of a place": {Kind: "location", Lat: number(41.7), Lng: number(44.8), Body: strings.Repeat("a", 61)},
 	} {
 		var inputErr InputError
 		if err := a.clean(); !errors.As(err, &inputErr) {

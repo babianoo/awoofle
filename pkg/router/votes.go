@@ -13,7 +13,7 @@ import (
 
 // voteOn makes a route that saves a vote on the thing with the id in the
 // address, and answers with the new counts. save is votes.OnPost or
-// votes.OnContribution.
+// posts.VoteOnContribution.
 func voteOn(save func(ctx context.Context, userID, id int64, vote votes.Vote) (votes.Counts, error)) http.HandlerFunc {
 	return requireUser(func(w http.ResponseWriter, r *http.Request, user auth.User) {
 		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)

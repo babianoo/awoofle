@@ -14,7 +14,7 @@ func TestFindDoubles(t *testing.T) {
 		{4, ann, "notes", "Lives here"},
 		{5, bob, "comment", "So cute!"},
 		{6, ann, "photo", ""},
-		{7, ann, "location", ""},
+		{7, ann, "location", "41.7 44.8"},
 		{8, ann, "nickname", "ლეო"},
 	}
 	newer := []part{
@@ -26,15 +26,16 @@ func TestFindDoubles(t *testing.T) {
 		{16, bob, "comment", "So cute!"},       // one person wrote it on both
 		{17, ann, "comment", "So cute!"},       // someone else did
 		{18, ann, "photo", ""},                 // photos have no text, but aren't the same
-		{19, ann, "location", ""},
+		{19, ann, "location", "41.701 44.8"}, // 100 meters away
 		{20, bob, "nickname", "ლეო"},
+		{21, bob, "location", "41.7 44.8"}, // the same spot
 	}
 
 	extra, kept := findDoubles(older, newer)
-	if want := []int64{11, 13, 16, 20}; !slices.Equal(extra, want) {
+	if want := []int64{11, 13, 16, 20, 21}; !slices.Equal(extra, want) {
 		t.Errorf("extra = %v, want %v", extra, want)
 	}
-	if want := []int64{1, 2, 5, 8}; !slices.Equal(kept, want) {
+	if want := []int64{1, 2, 5, 8, 7}; !slices.Equal(kept, want) {
 		t.Errorf("kept = %v, want %v", kept, want)
 	}
 

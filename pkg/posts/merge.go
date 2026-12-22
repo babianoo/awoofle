@@ -118,7 +118,7 @@ func merge(ctx context.Context, tx pgx.Tx, older, newer int64) error {
 	}
 
 	// Everything else moves over, and takes its votes along. A post has only
-	// one "first" nickname, and that's the one of the older post.
+	// one "first" nickname and location, and those are the older post's.
 	err = exec("move contributions",
 		`UPDATE contributions SET post_id = $1, is_first = false WHERE post_id = $2`, older, newer)
 	if err != nil {
@@ -157,6 +157,11 @@ func merge(ctx context.Context, tx pgx.Tx, older, newer int64) error {
 		return err
 	}
 
+	// The best location may be one from the newer post now.
+	if err := movePin(ctx, tx, older); err != nil {
+		return err
+	}
+
 	// The second half is the path compression.
 	return exec("point to the older post",
 		`UPDATE posts SET merged_into = $1 WHERE id = $2 OR merged_into = $2`, older, newer)
@@ -165,14 +170,16 @@ func merge(ctx context.Context, tx pgx.Tx, older, newer int64) error {
 // part is what merge needs to know about a contribution.
 type part struct {
 	id, userID int64
-	kind, body string
+	kind, body string // for a location, body is the spot and not its name
 }
 
 // lockParts returns a post's contributions. Nobody can delete them or vote on
 // them until the merge is done.
 func lockParts(ctx context.Context, tx pgx.Tx, postID int64) ([]part, error) {
 	rows, err := tx.Query(ctx,
-		`SELECT id, user_id, kind, coalesce(body, '') FROM contributions WHERE post_id = $1 ORDER BY id FOR UPDATE`, postID)
+		`SELECT id, user_id, kind,
+		   CASE WHEN kind = 'location' THEN concat(lat, ' ', lng) ELSE coalesce(body, '') END
+		 FROM contributions WHERE post_id = $1 ORDER BY id FOR UPDATE`, postID)
 	if err != nil {
 		return nil, fmt.Errorf("posts: merge: lock contributions: %w", err)
 	}
@@ -212,11 +219,11 @@ func findDoubles(older, newer []part) (extra, kept []int64) {
 }
 
 // key returns what two contributions have in common if they're the same thing.
-// ok is false for photos and locations, which never are. The rules are the ones
-// of findSame: notes and comments are only the same if one person wrote both.
+// ok is false for photos, which never are. The rules are the ones of findSame:
+// notes and comments are only the same if one person wrote both.
 func (p part) key() (key part, ok bool) {
 	switch p.kind {
-	case "nickname", "breed", "ear_tag", "tendency":
+	case "nickname", "breed", "ear_tag", "tendency", "location":
 		return part{kind: p.kind, body: strings.ToLower(p.body)}, true
 	case "notes", "comment":
 		return part{kind: p.kind, body: p.body, userID: p.userID}, true

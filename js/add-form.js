@@ -1,18 +1,20 @@
 // "Add something" on a dog's page: choose what you know about the dog, like
-// another nickname or a photo, and add it. The backend checks the rules and
-// writes the error messages.
+// another nickname, a photo or another place, and add it. The backend checks
+// the rules and writes the error messages.
 
 import { user } from "/js/header.js";
 import { addEarTagChoices } from "/js/ear-tags.js";
+import { makeCircle } from "/js/map.js";
 import { makePhotoPicker } from "/js/photo-picker.js";
+import { makePlacePicker } from "/js/place-picker.js";
 
 const MAX_PHOTOS = 6;
 
-// setUpAddForm makes the form work. onAdded gets each new contribution, to
-// show it on the page. It returns false if it's there already. onSee opens the
-// panel with everything of one kind: a new nickname, for example, isn't on the
-// page itself until it's the best one.
-export function setUpAddForm(section, postId, { onAdded, onSee }) {
+// setUpAddForm makes the form work. getPost returns the post as it is now.
+// onAdded gets each new contribution, to show it on the page. It returns false
+// if it's there already. onSee opens the panel with everything of one kind: a
+// new nickname, for example, isn't on the page itself until it's the best one.
+export function setUpAddForm(section, getPost, { onAdded, onSee }) {
   const openButton = section.querySelector(".open-add-form");
   const form = section.querySelector("form");
   const errorBox = form.querySelector(".form-error");
@@ -21,6 +23,8 @@ export function setUpAddForm(section, postId, { onAdded, onSee }) {
   const addButton = form.querySelector(".add-button");
   const groups = form.querySelectorAll("[data-for]"); // the field for each kind
   let sending = false;
+  let placePicker = null;
+  let circle = null; // where the dog's pin is now, on the map for a new one
 
   addEarTagChoices(form.querySelector(".ear-tag-choices"));
   const picker = makePhotoPicker(form.querySelector('[data-for="photo"]'), {
@@ -36,6 +40,7 @@ export function setUpAddForm(section, postId, { onAdded, onSee }) {
     }
     form.hidden = false;
     openButton.hidden = true;
+    refresh(); // the browser may remember a choice from before a reload
     form.querySelector("[name=kind]:checked").focus();
   });
 
@@ -55,6 +60,7 @@ export function setUpAddForm(section, postId, { onAdded, onSee }) {
     try {
       const kind = form.elements.kind.value;
       if (kind === "photo") await addPhotos();
+      else if (kind === "location") await addLocation();
       else await addText(kind);
       doneMessage.textContent = "Added. Thank you!";
       seeButton.hidden = false;
@@ -80,6 +86,29 @@ export function setUpAddForm(section, postId, { onAdded, onSee }) {
     field.value = "";
   }
 
+  async function addLocation() {
+    const place = placePicker.place();
+    if (!place) throw new AddError("Tap the map where you saw the dog.");
+    const name = form.elements.place;
+    const added = await send({ kind: "location", body: name.value, lat: place.lat, lng: place.lng });
+    if (!onAdded(added)) throw new AddError("That spot is already there.");
+    placePicker.clear();
+    name.value = "";
+  }
+
+  // The map is only made when someone wants it. A hidden one doesn't know its
+  // size, and would load map pictures that nobody looks at.
+  function showPlacePicker() {
+    const { lat, lng } = getPost();
+    if (placePicker) return circle.setLatLng([lat, lng]);
+    placePicker = makePlacePicker(form.querySelector('[data-for="location"]'), {
+      center: [lat, lng],
+      zoom: 15,
+      onPlace: clearMessages,
+    });
+    circle = makeCircle([lat, lng]).addTo(placePicker.map);
+  }
+
   // One request for each photo. If one fails, the ones before it are on the
   // page already, and the rest stay in the form.
   async function addPhotos() {
@@ -92,7 +121,7 @@ export function setUpAddForm(section, postId, { onAdded, onSee }) {
   }
 
   async function send(addition) {
-    const response = await fetch(`/api/posts/${postId}/contributions`, {
+    const response = await fetch(`/api/posts/${getPost().id}/contributions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(addition),
@@ -105,6 +134,7 @@ export function setUpAddForm(section, postId, { onAdded, onSee }) {
   function refresh() {
     const kind = form.elements.kind.value;
     for (const group of groups) group.hidden = group.dataset.for !== kind;
+    if (kind === "location" && !form.hidden) showPlacePicker();
     const uploading = kind === "photo" && picker.busy();
     addButton.disabled = sending || uploading;
     addButton.textContent = sending ? "Adding…" : uploading ? "Waiting for the photos…" : "Add";

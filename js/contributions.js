@@ -7,7 +7,7 @@ import { earTagLabel } from "/js/ear-tags.js";
 
 // Of these, the dog's page only shows the best one. The others are in the
 // panel. Tendencies, photos and comments all show.
-const ONLY_THE_BEST = new Set(["nickname", "breed", "ear_tag", "notes"]);
+const ONLY_THE_BEST = new Set(["nickname", "breed", "ear_tag", "notes", "location"]);
 
 // ofKind returns the contributions of one kind, the best first. The backend
 // sorts them.
@@ -21,7 +21,7 @@ export function onPage(post, kind) {
   return ONLY_THE_BEST.has(kind) ? good.slice(0, 1) : good;
 }
 
-// isCurrent is true for the nickname, breed, ear tag or notes that the dog's
+// isCurrent is true for the nickname, breed, ear tag, notes or location that the dog's
 // page shows, out of all that people suggested.
 export function isCurrent(post, contribution) {
   return ONLY_THE_BEST.has(contribution.kind) && onPage(post, contribution.kind)[0] === contribution;

@@ -30,6 +30,22 @@ export function createMap(element, { wheelZoom = false } = {}) {
   return map;
 }
 
+// showRough puts a rough location on a map: a pin, and a circle that shows that
+// the dog is somewhere around here and not exactly at the pin. Locations are
+// rounded to about 100 meters. It returns a function that moves both.
+export function showRough(map, place) {
+  const circle = makeCircle(place).addTo(map);
+  const pin = L.marker(place, { keyboard: false, interactive: false }).addTo(map);
+  return (place) => {
+    circle.setLatLng(place);
+    pin.setLatLng(place);
+  };
+}
+
+export function makeCircle(place) {
+  return L.circle(place, { radius: 100, color: "#23232A", weight: 2, fillColor: "#A6768E", fillOpacity: 0.35, interactive: false });
+}
+
 // findMe moves a map to where the visitor is. It fails if they don't allow
 // that, or if their device doesn't know.
 export function findMe(map) {

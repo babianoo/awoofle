@@ -32,7 +32,8 @@
   outline-offset: 2px;
 }
 
-.photo-by:not(:empty) { margin-top: 0.6rem; }
+.photo-by:not(:empty),
+.location-by:not(:empty) { margin-top: 0.6rem; }
 
 /* "by Rexy", for what someone other than the poster added. */
 .added-by {

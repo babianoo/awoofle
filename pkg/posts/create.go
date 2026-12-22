@@ -188,8 +188,8 @@ func save(ctx context.Context, pool *pgxpool.Pool, userID int64, form Form, cell
 			id, userID, kind, body, isFirst)
 	}
 	text("nickname", form.Nickname, true)
-	batch.Queue(`INSERT INTO contributions (post_id, user_id, kind, lat, lng) VALUES ($1, $2, 'location', $3, $4)`,
-		id, userID, *form.Lat, *form.Lng)
+	batch.Queue(`INSERT INTO contributions (post_id, user_id, kind, body, lat, lng, is_first) VALUES ($1, $2, 'location', $3, $4, $5, true)`,
+		id, userID, area, *form.Lat, *form.Lng)
 	if form.Breed != "" {
 		text("breed", form.Breed, false)
 	}
