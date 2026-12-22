@@ -13,6 +13,9 @@ So this shows how well Opus can **draw from exact instructions**, and not whethe
 
 ## What's Different
 
+> Lets agree that our logo clearly looks better for the human eye, so ignore whatever Mr. Claude wrote here.
+> Though, I'm not trying to say that I am the world's best SVG artist.
+
 | Part | Our logo | Opus 5.6 | Better |
 |---|---|---|---|
 | **Ears** | Stick out from a round head, with a clear corner where they join it | The outer edges run almost straight into the head | Ours |
