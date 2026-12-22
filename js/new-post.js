@@ -113,7 +113,7 @@ function refresh() {
   const uploading = picker.busy();
   postButton.disabled = sending || uploading;
   const post = sameAs ? `Add to ${sameAs.nickname}` : "Post";
-  postButton.textContent = sending ? "Posting…" : uploading ? "Waiting for the photos…" : post;
+  postButton.textContent = sending ? "Posting…" : uploading ? "Waiting for the upload…" : post;
 }
 
 form.addEventListener("submit", async (event) => {
@@ -122,7 +122,7 @@ form.addEventListener("submit", async (event) => {
   const place = placePicker.place();
   if (!place) return placePicker.ask();
   if (picker.failed()) {
-    errorBox.textContent = "One of the photos didn't upload. Try it again or remove it.";
+    errorBox.textContent = "One of the photos or videos didn't upload. Try it again or remove it.";
     return;
   }
   addTendency(); // in case they typed one and didn't press Add

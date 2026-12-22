@@ -19,7 +19,7 @@ var (
 )
 
 // Remove deletes something a user added to a post, with the votes on it and
-// its photo. It returns ErrNotFound, ErrNotYours or ErrNeeded if it can't.
+// its file. It returns ErrNotFound, ErrNotYours or ErrNeeded if it can't.
 func Remove(ctx context.Context, userID, contributionID int64) error {
 	pool, err := db.Pool()
 	if err != nil {
@@ -68,8 +68,8 @@ func Remove(ctx context.Context, userID, contributionID int64) error {
 		return fmt.Errorf("posts: commit: %w", err)
 	}
 
-	// Delete the photo last. The other way around, a problem with the
-	// database would leave a post with a broken photo.
+	// Delete the file last. The other way around, a problem with the database
+	// would leave a post with a broken photo or video.
 	if mediaKey != nil {
 		deleteFiles(ctx, []string{*mediaKey})
 	}

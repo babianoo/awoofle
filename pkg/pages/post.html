@@ -104,7 +104,7 @@
           <div class="field-group">
             <fieldset class="tag-choices">
               <legend>What do you want to add?</legend>
-              <label><input type="radio" name="kind" value="photo" checked>Photos</label>
+              <label><input type="radio" name="kind" value="photo" checked>Photos and videos</label>
               <label><input type="radio" name="kind" value="nickname">Nickname</label>
               <label><input type="radio" name="kind" value="breed">Breed</label>
               <label><input type="radio" name="kind" value="ear_tag">Ear tag</label>
@@ -119,11 +119,14 @@
             <div class="button-row">
               <button type="button" class="small-button take-photo">Take a photo</button>
               <input type="file" accept="image/*" capture="environment" hidden>
+              <button type="button" class="small-button take-photo">Record a video</button>
+              <input type="file" accept="video/*" capture="environment" hidden>
               <button type="button" class="small-button choose-files">Choose files</button>
-              <input type="file" accept="image/*" multiple hidden>
+              <input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple hidden>
             </div>
             <ul class="photos"></ul>
             <p class="group-message photo-message" role="status"></p>
+            <p class="hint">One of them can be a video, up to 30 seconds and 50 MB. Phones save the exact place in a video. We remove that where phones usually put it, but we can't promise that nothing is left.</p>
           </div>
           <div class="field-group" data-for="nickname" hidden>
             <label for="add-nickname">Another nickname</label>

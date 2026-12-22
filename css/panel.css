@@ -136,7 +136,8 @@
 .panel-entry { padding: 1rem; }
 
 /* Only the photo itself, and not the pictures that a map is made of. */
-.panel-entry > img {
+.panel-entry > img,
+.panel-entry .player {
   display: block;
   width: 100%;
   height: 14rem;

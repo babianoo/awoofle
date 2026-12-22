@@ -57,7 +57,35 @@
 }
 
 /* "No photo yet" doesn't need that much space. */
-.big-photo:has(img[hidden]) { height: 9rem; }
+.big-photo:has(.no-photo:not([hidden])) { height: 9rem; }
+
+/* A video, or a text that this browser can't play it (js/video.js). */
+.player {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.player video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  background: var(--charcoal);
+}
+
+.player video[hidden] { display: none; }
+
+.cant-play {
+  padding: 1rem;
+  text-align: center;
+}
+
+.cant-play a { color: inherit; }
 
 .big-photo img {
   width: 100%;
@@ -93,6 +121,25 @@
   outline-offset: 1px;
 }
 
+/* A triangle on top, so that you see which one is a video. */
+.video-thumbnail {
+  position: relative;
+  background: var(--charcoal);
+}
+
+.video-thumbnail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.7rem;
+  height: 1.7rem;
+  background: var(--cream);
+  clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+  filter: drop-shadow(0 0 3px black);
+}
+
+.thumbnails video,
 .thumbnails img {
   display: block;
   width: 100%;

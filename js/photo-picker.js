@@ -1,4 +1,4 @@
-// Picks and uploads photos, with a tile for each one that shows how far it is.
+// Picks and uploads photos and videos, with a tile for each one that shows how far it is.
 // The "New post" form and "Add something" on a dog's page use it.
 //
 //   const picker = makePhotoPicker(element, { max: 6, onChange: refresh });
@@ -6,18 +6,23 @@
 //
 // The element needs these parts:
 //
-//   <button class="take-photo">, <input type="file">
+//   <button class="take-photo">, <input type="file"> (as many as you like)
 //   <button class="choose-files">, <input type="file">
 //   <ul class="photos">, <p class="photo-message">
 //
 // Each button opens the file field that comes right after it.
 
 import { shrinkPhoto, uploadFile, UploadError } from "/js/upload.js";
+import { isVideo, makeStill, prepareVideo } from "/js/video.js";
+
+const MAX_VIDEOS = 1;
 
 // Shrink one photo at a time: an open photo takes about 50 MB of memory, and
 // six at once can crash the page on a phone.
 let lastShrink = Promise.resolve();
 
+// In here, "photo" also means a video.
+//
 // onChange is called when a photo is added, removed, uploaded or failed. onFix
 // is called when someone removes a photo or tries it again, to clear old error
 // messages.
@@ -56,12 +61,15 @@ export function makePhotoPicker(element, { max, onChange = () => {}, onFix = () 
 
   function addPhotos(files) {
     const room = max - photos.length;
-    message.textContent = files.length > room ? `You can add up to ${max} photos.` : "";
-    for (const file of files.slice(0, room)) addPhoto(file);
+    let videos = photos.filter((photo) => photo.video).length;
+    const good = files.filter((file) => !isVideo(file) || ++videos <= MAX_VIDEOS);
+    message.textContent =
+      good.length < files.length ? "You can add only one video." : files.length > room ? `You can add up to ${max} photos and videos.` : "";
+    for (const file of good.slice(0, room)) addPhoto(file);
   }
 
   async function addPhoto(file) {
-    const photo = { state: "busy", stop: new AbortController(), ...makeTile() };
+    const photo = { state: "busy", video: isVideo(file), stop: new AbortController(), ...makeTile() };
     photo.removeButton.addEventListener("click", () => {
       removePhoto(photo);
       onFix();
@@ -75,7 +83,8 @@ export function makePhotoPicker(element, { max, onChange = () => {}, onFix = () 
     list.append(photo.tile);
     changed();
 
-    const shrink = lastShrink.then(() => (photo.stop.signal.aborted ? null : shrinkPhoto(file)));
+    const prepare = photo.video ? prepareVideo : shrinkPhoto;
+    const shrink = lastShrink.then(() => (photo.stop.signal.aborted ? null : prepare(file)));
     lastShrink = shrink.catch(() => {});
     try {
       photo.file = await shrink;
@@ -86,7 +95,9 @@ export function makePhotoPicker(element, { max, onChange = () => {}, onFix = () 
       return;
     }
     if (photo.stop.signal.aborted) return;
-    photo.image.src = URL.createObjectURL(photo.file);
+    photo.url = URL.createObjectURL(photo.file);
+    if (photo.video) photo.image.replaceWith(makeStill(photo.url));
+    else photo.image.src = photo.url;
     await upload(photo);
   }
 
@@ -112,7 +123,7 @@ export function makePhotoPicker(element, { max, onChange = () => {}, onFix = () 
     photo.stop.abort();
     photos.splice(photos.indexOf(photo), 1);
     photo.tile.remove();
-    URL.revokeObjectURL(photo.image.src);
+    if (photo.url) URL.revokeObjectURL(photo.url);
     message.textContent = "";
     changed();
   }
@@ -120,7 +131,7 @@ export function makePhotoPicker(element, { max, onChange = () => {}, onFix = () 
   function showError(error) {
     console.error(error);
     message.textContent =
-      error instanceof UploadError ? error.message : "Something went wrong with that photo. Please try another one.";
+      error instanceof UploadError ? error.message : "Something went wrong with that file. Please try another one.";
   }
 }
 
@@ -141,7 +152,7 @@ function makeTile() {
   retryButton.className = "small-button retry";
   retryButton.textContent = "Try again";
 
-  const removeButton = makeRemoveButton("Remove this photo");
+  const removeButton = makeRemoveButton("Remove this photo or video");
   tile.append(image, progress, retryButton, removeButton);
   return { tile, image, progress, retryButton, removeButton };
 }

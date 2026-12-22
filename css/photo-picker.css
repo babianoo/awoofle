@@ -44,6 +44,7 @@
   overflow: hidden;
 }
 
+.photo video,
 .photo img {
   display: block;
   width: 100%;
@@ -53,8 +54,8 @@
 
 .photo img:not([src]) { visibility: hidden; }
 
-.photo[data-state="busy"] img,
-.photo[data-state="failed"] img { opacity: 0.45; }
+.photo[data-state="busy"] :is(img, video),
+.photo[data-state="failed"] :is(img, video) { opacity: 0.45; }
 
 .photo progress {
   position: absolute;

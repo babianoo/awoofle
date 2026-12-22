@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/url"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -59,10 +60,27 @@ func TestNewUploadRefuses(t *testing.T) {
 		{"image/jpeg", 0, ErrFileSize},
 		{"image/jpeg", -1, ErrFileSize},
 		{"image/jpeg", 5<<20 + 1, ErrFileSize},
+		{"video/mp4", 50<<20 + 1, ErrFileSize},
+		{"video/x-msvideo", 100, ErrFileType},
 	} {
 		if _, err := NewUpload(t.Context(), 7, tt.contentType, tt.size); !errors.Is(err, tt.want) {
 			t.Errorf("%q with %d bytes: got %v, want %v", tt.contentType, tt.size, err, tt.want)
 		}
+	}
+}
+
+func TestNewUploadOfVideos(t *testing.T) {
+	setFakeSettings(t)
+	for contentType, extension := range map[string]string{
+		"video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov",
+	} {
+		upload, err := NewUpload(t.Context(), 7, contentType, 50<<20)
+		if err != nil || !strings.HasSuffix(upload.Key, "."+extension) || !IsVideo(upload.Key) {
+			t.Errorf("%s: got %q, %v", contentType, upload.Key, err)
+		}
+	}
+	if IsVideo("media/abc.jpg") {
+		t.Error("a photo is a video")
 	}
 }
 

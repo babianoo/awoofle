@@ -11,10 +11,12 @@ import { isCurrent, makeBadge, makeText, ofKind } from "/js/contributions.js";
 import { makeDeleteButton } from "/js/delete-button.js";
 import { createMap, showRough } from "/js/map.js";
 import { timeAgo } from "/js/time.js";
+import { makePlayer } from "/js/video.js";
 import { makeVoteButtons } from "/js/votes.js";
 
 const CATEGORIES = {
   photo: "Photos",
+  video: "Videos",
   nickname: "Nicknames",
   breed: "Breeds",
   ear_tag: "Ear tags",
@@ -138,6 +140,9 @@ export function setUpPanel(dialog, getPost, { onVote, onDelete, onClose }) {
       image.loading = "lazy";
       item.append(image);
       name = `the photo by ${contribution.username}`;
+    } else if (contribution.kind === "video") {
+      name = `the video by ${contribution.username}`;
+      item.append(makePlayer(contribution.url, name));
     } else {
       const text = makeText(contribution);
       name = contribution.kind === "notes" ? `the notes by ${contribution.username}` : contribution.body;

@@ -1,4 +1,4 @@
-// Uploads photos. The file goes straight from the browser to Cloudflare R2:
+// Uploads photos and videos. The file goes straight from the browser to Cloudflare R2:
 // the backend only hands out a link for it, because Vercel doesn't let big
 // files through.
 //

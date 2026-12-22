@@ -194,6 +194,7 @@ Someone determined to do harm will go out of their way to do it. What we call "s
 - We only save a rough location, rounded to about 100 m. An exact one could help someone who wants to hurt the dog.
 - Only people who are logged in can see the dogs: the feed, the map and each dog's page. A link to a dog shows nothing about it in Discord or WhatsApp either.
 - Phones hide the exact place in every photo. The browser draws each photo again before uploading it, and the drawing doesn't have that. It also makes a photo of 5 MB a few hundred KB.
+- Phones do the same in videos, but those are too big to draw again. An MP4 or MOV is made of labelled boxes, with boxes inside boxes, so it's a **tree**. The browser walks through it and fills the boxes that can have the place with zeros (`js/video.js`). They keep their size, so nothing else in the file moves. This doesn't work for WebM, and a camera can hide the place somewhere else, so the form warns about it.
 - We never say that an ear tag's color means a dog is friendly. Some travel blogs do, but we found no city, vet or charity that says so. What we do know, with sources, is on the [ear tags page](https://awoofle.vercel.app/ear-tags/).
 
 **For the accounts:**
@@ -209,7 +210,7 @@ Someone determined to do harm will go out of their way to do it. What we call "s
 ### Database and Storing Information:
 The free Vercel plan deletes any files the app saves, so everything is stored in outside services:
 - **Neon** (free Postgres) for users, sessions, posts, contributions and votes. It connects through Vercel's storage marketplace.
-- **Cloudflare R2** for photos (and videos, which aren't built yet). The browser uploads them straight to R2 with a one-time upload link from the backend, because the free plan can't take big files through the server.
+- **Cloudflare R2** for photos and videos. The browser uploads them straight to R2 with a one-time upload link from the backend, because the free plan can't take big files through the server.
 
 The backend is written in **Go** and runs as Vercel server functions. Sign-up and log in are our own code: passwords are hashed with **bcrypt**, and after logging in a random session token is saved in the database and in a browser cookie. So Awoofle can be a working app with real users, not just a presentation.
 

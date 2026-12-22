@@ -23,6 +23,7 @@ export function setUpAddForm(section, getPost, { onAdded, onSee }) {
   const addButton = form.querySelector(".add-button");
   const groups = form.querySelectorAll("[data-for]"); // the field for each kind
   let sending = false;
+  let lastKind = "photo"; // of what you added last, for "See it"
   let placePicker = null;
   let circle = null; // where the dog's pin is now, on the map for a new one
 
@@ -44,7 +45,7 @@ export function setUpAddForm(section, getPost, { onAdded, onSee }) {
     form.querySelector("[name=kind]:checked").focus();
   });
 
-  seeButton.addEventListener("click", () => onSee(form.elements.kind.value));
+  seeButton.addEventListener("click", () => onSee(lastKind));
 
   form.addEventListener("change", (event) => {
     if (event.target.name !== "kind") return;
@@ -109,11 +110,11 @@ export function setUpAddForm(section, getPost, { onAdded, onSee }) {
     circle = makeCircle([lat, lng]).addTo(placePicker.map);
   }
 
-  // One request for each photo. If one fails, the ones before it are on the
+  // One request for each photo or video. If one fails, the ones before it are on the
   // page already, and the rest stay in the form.
   async function addPhotos() {
-    if (picker.failed()) throw new AddError("One of the photos didn't upload. Try it again or remove it.");
-    if (picker.keys().length === 0) throw new AddError("Add a photo first.");
+    if (picker.failed()) throw new AddError("One of the photos or videos didn't upload. Try it again or remove it.");
+    if (picker.keys().length === 0) throw new AddError("Add a photo or video first.");
     for (const key of picker.keys()) {
       onAdded(await send({ kind: "photo", file: key }));
       picker.remove(key);
@@ -128,6 +129,7 @@ export function setUpAddForm(section, getPost, { onAdded, onSee }) {
     });
     const answer = await response.json();
     if (!response.ok) throw new AddError(answer.error);
+    lastKind = answer.contribution.kind; // the backend tells videos from photos
     return answer.contribution;
   }
 
@@ -137,7 +139,7 @@ export function setUpAddForm(section, getPost, { onAdded, onSee }) {
     if (kind === "location" && !form.hidden) showPlacePicker();
     const uploading = kind === "photo" && picker.busy();
     addButton.disabled = sending || uploading;
-    addButton.textContent = sending ? "Adding…" : uploading ? "Waiting for the photos…" : "Add";
+    addButton.textContent = sending ? "Adding…" : uploading ? "Waiting for the upload…" : "Add";
   }
 }
 

@@ -14,6 +14,7 @@ import { createMap, showRough } from "/js/map.js";
 import { setUpPanel } from "/js/panel.js";
 import { goToMerged, setUpSameVotes } from "/js/same-votes.js";
 import { timeAgo } from "/js/time.js";
+import { makePlayer, makeStill } from "/js/video.js";
 
 const statusText = document.querySelector(".status");
 const dog = document.querySelector(".dog");
@@ -21,7 +22,8 @@ const address = new URLSearchParams(location.search);
 const id = address.get("id") ?? "";
 
 let post; // the dog, as the backend sent it, with what you added since then
-let photo; // the photo that's shown big
+let photo; // the photo or video that's shown big
+let player; // what plays it, if it's a video
 
 try {
   post = await getPost(id);
@@ -97,7 +99,7 @@ function setUp() {
     // Comments show the newest first, and everything else the oldest first.
     if (contribution.kind === "comment") post.contributions.unshift(contribution);
     else post.contributions.push(contribution);
-    if (contribution.kind === "photo") photo = contribution;
+    if (contribution.kind === "photo" || contribution.kind === "video") photo = contribution;
     show();
     // If people dislike the old location, the new one can be the best already.
     if (contribution.kind === "location") refresh();
@@ -132,21 +134,27 @@ function showTotal() {
   dog.querySelector(".open-panel").setAttribute("aria-label", `All votes: ${likes} likes, ${dislikes} dislikes`);
 }
 
-// showPhotos shows one photo big. With more than one, small ones below it
-// choose which one that is.
+// showPhotos shows one photo or video big. With more than one, small ones below
+// it choose which one that is. The videos come after the photos.
 function showPhotos() {
-  const photos = onPage(post, "photo");
+  const photos = [...onPage(post, "photo"), ...onPage(post, "video")];
   photo = photos.find(({ id }) => id === photo?.id) ?? photos[0];
 
   const list = dog.querySelector(".thumbnails"); // hidden while there's only one
   list.replaceChildren(
     ...photos.map((other, i) => {
-      const image = document.createElement("img");
-      image.src = other.url;
-      image.alt = `Show photo ${i + 1}`;
       const button = document.createElement("button");
       button.type = "button";
-      button.append(image);
+      if (other.kind === "video") {
+        button.className = "video-thumbnail";
+        button.setAttribute("aria-label", `Show video, number ${i + 1}`);
+        button.append(makeStill(other.url));
+      } else {
+        const image = document.createElement("img");
+        image.src = other.url;
+        image.alt = `Show photo ${i + 1}`;
+        button.append(image);
+      }
       button.addEventListener("click", () => {
         photo = other;
         showBigPhoto(photos, list);
@@ -161,14 +169,27 @@ function showPhotos() {
 
 function showBigPhoto(photos, list) {
   const image = dog.querySelector(".big-photo img");
-  image.hidden = !photo;
+  const isVideo = photo?.kind === "video";
+  image.hidden = !photo || isVideo;
+  // Keep the player if it's still the same video. Someone may be watching it
+  // while the page changes, for example after a vote.
+  if (player && player.dataset.id !== String(photo?.id)) {
+    player.remove();
+    player = null;
+  }
   dog.querySelector(".no-photo").hidden = Boolean(photo);
   dog.querySelector(".photo-by").replaceChildren(...(photo ? addedBy(photo, post) : []));
   if (!photo) return;
 
   const number = photos.indexOf(photo);
-  image.src = photo.url;
-  image.alt = `Photo ${number + 1} of ${photos.length}`;
+  if (!isVideo) {
+    image.src = photo.url;
+    image.alt = `Photo ${number + 1} of ${photos.length}`;
+  } else if (!player) {
+    player = makePlayer(photo.url, `Video by ${photo.username}`);
+    player.dataset.id = photo.id;
+    dog.querySelector(".big-photo").append(player);
+  }
   list.querySelectorAll("button").forEach((button, i) => button.setAttribute("aria-pressed", i === number));
 }
 

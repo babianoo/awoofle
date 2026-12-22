@@ -47,11 +47,29 @@ var (
 // Photos are always JPEG, whatever the phone or computer had: js/upload.js
 // shrinks them and saves them again. That makes them far smaller than this
 // limit, which is only here to stop someone who skips the page.
+//
+// Videos stay as they are, because changing them takes too long in a browser.
+// js/video.js checks their length and removes the place from MP4 and MOV.
 var fileTypes = map[string]struct {
 	extension string
 	maxBytes  int64
 }{
-	"image/jpeg": {".jpg", 5 << 20}, // 5 MB
+	"image/jpeg":      {".jpg", 5 << 20}, // 5 MB
+	"video/mp4":       {".mp4", maxVideo},
+	"video/webm":      {".webm", maxVideo},
+	"video/quicktime": {".mov", maxVideo}, // what iPhones record
+}
+
+const maxVideo = 50 << 20 // 50 MB; js/video.js has the same limit
+
+// IsVideo says if a key made by NewUpload or Keep is a video's. If not, it's a
+// photo's. The upload link only worked for a file of that type.
+func IsVideo(key string) bool {
+	switch path.Ext(key) {
+	case ".mp4", ".webm", ".mov":
+		return true
+	}
+	return false
 }
 
 // Upload is what the browser needs to upload one file.

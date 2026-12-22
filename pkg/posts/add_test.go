@@ -42,6 +42,19 @@ func TestCleanAddition(t *testing.T) {
 	}
 }
 
+func TestCleanFile(t *testing.T) {
+	for file, want := range map[string]string{
+		"tmp/1/a.jpg": "photo", "tmp/1/a.mp4": "video", "tmp/1/a.mov": "video", "tmp/1/a.webm": "video",
+	} {
+		for _, kind := range []string{"photo", "video"} { // what the page calls it doesn't matter
+			a := Addition{Kind: kind, File: file}
+			if err := a.clean(); err != nil || a.Kind != want {
+				t.Errorf("%s as a %s: got a %s, %v", file, kind, a.Kind, err)
+			}
+		}
+	}
+}
+
 func TestCleanLocation(t *testing.T) {
 	a := Addition{Kind: "location", Body: "  Turtle \n Lake ", Lat: number(41.70049), Lng: number(404.75251)}
 	if err := a.clean(); err != nil || a.Body != "Turtle Lake" || *a.Lat != 41.7 || *a.Lng != 44.753 {

@@ -51,7 +51,7 @@ func addForm(ctx context.Context, userID int64, form Form) (id int64, err error)
 		}
 		additions = append(additions, a)
 	}
-	if err := checkLimits(ctx, tx, userID, postID, len(additions), len(form.Files)); err != nil {
+	if err := checkLimits(ctx, tx, userID, postID, len(additions), form.Files); err != nil {
 		return 0, err
 	}
 
@@ -76,8 +76,8 @@ func addForm(ctx context.Context, userID int64, form Form) (id int64, err error)
 			postID, userID, a.Kind, a.Body, a.Lat, a.Lng)
 	}
 	for _, key := range photos {
-		batch.Queue(`INSERT INTO contributions (post_id, user_id, kind, media_key) VALUES ($1, $2, 'photo', $3)`,
-			postID, userID, key)
+		batch.Queue(`INSERT INTO contributions (post_id, user_id, kind, media_key) VALUES ($1, $2, $3, $4)`,
+			postID, userID, mediaKind(key), key)
 	}
 	if batch.Len() > 0 {
 		if err := tx.SendBatch(ctx, batch).Close(); err != nil {
@@ -93,7 +93,7 @@ func addForm(ctx context.Context, userID int64, form Form) (id int64, err error)
 	return postID, nil
 }
 
-// additions returns everything in the form except the photos.
+// additions returns everything in the form except the files.
 func (f *Form) additions() []Addition {
 	all := []Addition{
 		{Kind: "nickname", Body: f.Nickname},

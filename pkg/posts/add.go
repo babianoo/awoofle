@@ -27,12 +27,12 @@ var ErrAddedTooMuch = errors.New("posts: too many additions today")
 // Addition is something a user adds to a post, which can be someone else's.
 type Addition struct {
 	// Kind is "comment", "nickname", "breed", "ear_tag", "tendency", "notes",
-	// "location" or "photo".
+	// "location", "photo" or "video".
 	Kind string `json:"kind"`
-	// Body is the text, for everything except a photo. For a location, it's
+	// Body is the text, for everything except a photo or video. For a location, it's
 	// what people call the place, or empty to look that up.
 	Body string   `json:"body"`
-	File string   `json:"file"` // for a photo: the key that POST /api/uploads gave out
+	File string   `json:"file"` // for a photo or video: the key that POST /api/uploads gave out
 	Lat  *float64 `json:"lat"`  // for a location; see Form
 	Lng  *float64 `json:"lng"`
 }
@@ -46,11 +46,12 @@ func (a *Addition) clean() (err error) {
 	if a.Kind != "location" {
 		a.Lat, a.Lng = nil, nil
 	}
-	if a.Kind == "photo" {
+	if a.Kind == "photo" || a.Kind == "video" {
 		a.Body = ""
 		if a.File == "" {
-			return InputError("Add a photo first.")
+			return InputError("Add a photo or video first.")
 		}
+		a.Kind = mediaKind(a.File) // only the file itself knows for sure
 		return nil
 	}
 	a.File = ""
@@ -126,25 +127,25 @@ func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribut
 		return Contribution{}, false, err
 	}
 
-	if a.Kind != "photo" {
+	if a.File == "" {
 		found, err := findSame(ctx, tx, userID, postID, a, &added)
 		if err != nil || found {
 			return added, false, err
 		}
 	}
-	photos := 0
-	if a.Kind == "photo" {
-		photos = 1
+	var files []string
+	if a.File != "" {
+		files = []string{a.File}
 	}
-	if err := checkLimits(ctx, tx, userID, postID, 1-photos, photos); err != nil {
+	if err := checkLimits(ctx, tx, userID, postID, 1-len(files), files); err != nil {
 		return Contribution{}, false, err
 	}
 
 	var mediaKey *string
-	if a.Kind == "photo" {
+	if a.File != "" {
 		key, err := storage.Keep(ctx, userID, a.File)
 		if errors.Is(err, storage.ErrNoUpload) {
-			return Contribution{}, false, InputError("That photo is gone. Please add it again.")
+			return Contribution{}, false, InputError("That file is gone. Please add it again.")
 		}
 		if err != nil {
 			return Contribution{}, false, err
@@ -262,9 +263,9 @@ func findSame(ctx context.Context, tx pgx.Tx, userID, postID int64, a Addition, 
 	return true, nil
 }
 
-// checkLimits checks if the user can still add this many texts and photos to
-// a post.
-func checkLimits(ctx context.Context, tx pgx.Tx, userID, postID int64, texts, photos int) error {
+// checkLimits checks if the user can still add this many texts and these files
+// to a post.
+func checkLimits(ctx context.Context, tx pgx.Tx, userID, postID int64, texts int, files []string) error {
 	// Making a post adds contributions too, all at the same moment as the
 	// post. Those have their own limit (maxPerDay). After a merge they're on
 	// another post, so look at all of the user's posts.
@@ -277,21 +278,20 @@ func checkLimits(ctx context.Context, tx pgx.Tx, userID, postID int64, texts, ph
 	if err != nil {
 		return fmt.Errorf("posts: count today's additions: %w", err)
 	}
-	if today+texts+photos > maxAddedPerDay {
+	if today+texts+len(files) > maxAddedPerDay {
 		return ErrAddedTooMuch
 	}
 
-	if photos > 0 {
-		var there int
-		err := tx.QueryRow(ctx,
-			`SELECT count(*) FROM contributions WHERE post_id = $1 AND user_id = $2 AND kind = 'photo'`,
-			postID, userID).Scan(&there)
-		if err != nil {
-			return fmt.Errorf("posts: count photos: %w", err)
-		}
-		if there+photos > maxFiles {
-			return InputError(fmt.Sprintf("You can add up to %d photos to a dog.", maxFiles))
-		}
+	if len(files) == 0 {
+		return nil
 	}
-	return nil
+	var there, videos int
+	err = tx.QueryRow(ctx,
+		`SELECT count(*), count(*) FILTER (WHERE kind = 'video') FROM contributions
+		 WHERE post_id = $1 AND user_id = $2 AND kind IN ('photo', 'video')`,
+		postID, userID).Scan(&there, &videos)
+	if err != nil {
+		return fmt.Errorf("posts: count files: %w", err)
+	}
+	return checkFiles(there+len(files), videos+countVideos(files))
 }

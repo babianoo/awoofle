@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/babianoo/awoofle/pkg/storage"
 )
 
 // InputError is a broken rule about something the user typed or picked. Its
@@ -23,7 +25,8 @@ const (
 	maxTendency   = 80
 	maxTendencies = 10
 	maxNotes      = 2000
-	maxFiles      = 6
+	maxFiles      = 6 // photos and videos together
+	maxVideos     = 1 // one can be as big as a hundred photos
 )
 
 // earTags are the ear tags a dog can have. Dogs in Georgia get one when they
@@ -108,10 +111,36 @@ func (f *Form) clean() error {
 		return err
 	}
 
-	if len(f.Files) > maxFiles {
-		return InputError(fmt.Sprintf("A post can have up to %d photos.", maxFiles))
+	return checkFiles(len(f.Files), countVideos(f.Files))
+}
+
+// checkFiles checks how many files one person adds to a dog. videos is how many
+// of them are videos.
+func checkFiles(files, videos int) error {
+	if files > maxFiles {
+		return InputError(fmt.Sprintf("You can add up to %d photos and videos to a dog.", maxFiles))
+	}
+	if videos > maxVideos {
+		return InputError("You can add only one video to a dog.")
 	}
 	return nil
+}
+
+func countVideos(files []string) (videos int) {
+	for _, key := range files {
+		if storage.IsVideo(key) {
+			videos++
+		}
+	}
+	return videos
+}
+
+// mediaKind returns the kind of contribution that a file makes.
+func mediaKind(key string) string {
+	if storage.IsVideo(key) {
+		return "video"
+	}
+	return "photo"
 }
 
 // cleanLocation checks a location and makes it rough, and tidies up what the

@@ -134,10 +134,12 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 - [ ] **Map:** try it on your phone. Dragging with one finger, opening a dog and going back, and the menu.
 - [ ] **Uploads:** check in Cloudflare that `tmp/` empties itself after a day.
 - [ ] **Link previews:** share a dog's link in Discord and check that the card says nothing about the dog, because only logged-in users can see dogs. Discord remembers old cards for a while; adding `&v=2` to the link makes it look again.
-- [ ] **Videos,** up to 30 seconds and 50 MB. They come after Phase 6, because they're a lot of work and the ranking matters more for this course.
+- [x] **Videos,** up to 30 seconds and 50 MB.
   - Check the length and size before uploading, with a clear message.
-  - Allow MP4, WebM and MOV. Some iPhone videos don't play in every browser; show a download link when that happens.
-  - Say in the form that a video can contain the place where it was recorded. Unlike photos, we can't remove that in the browser.
+  - Allow MP4, WebM and MOV. Some iPhone videos don't play in every browser; a download link shows when that happens.
+  - Phones save the exact place in a video. We thought we couldn't remove that in the browser, but for MP4 and MOV we can (`js/video.js`). WebM stays as it is, and a camera can put the place somewhere unusual, so the form still warns about it.
+  - One video per person and dog, because one can be as big as a hundred photos and R2 has 10 GB for free.
+- [ ] **Videos on real phones:** record one in the form with an iPhone and with an Android phone, and watch each on the other one and on a computer.
 
 ## Waiting for the group's answers
 
@@ -163,7 +165,8 @@ The limits on what people can type and add:
 | Tendencies | 80 characters each, up to 10 in the "New post" form |
 | Notes | 2000 characters |
 | Comments | 1000 characters |
-| Photos | 6 per person and dog, shrunk to 1600 pixels |
+| Photos and videos | 6 per person and dog. Photos are shrunk to 1600 pixels |
+| Videos | 1 of those 6, up to 30 seconds and 50 MB |
 
 One person can post 20 dogs and add 100 other things a day.
 

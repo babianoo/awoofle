@@ -219,7 +219,7 @@ func findDoubles(older, newer []part) (extra, kept []int64) {
 }
 
 // key returns what two contributions have in common if they're the same thing.
-// ok is false for photos, which never are. The rules are the ones of findSame:
+// ok is false for photos and videos, which never are. The rules are the ones of findSame:
 // notes and comments are only the same if one person wrote both.
 func (p part) key() (key part, ok bool) {
 	switch p.kind {

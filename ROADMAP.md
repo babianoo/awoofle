@@ -37,7 +37,7 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 - [x] ✅ **Decided:** guard against accidental double-posts. Disable the Post button after the first tap, and give each "New post" form a random id (an idempotency key) so the server keeps only one post per id
 - [x] Post page that shows all of a post's information
 - [x] Feed page that lists posts
-- [ ] Videos (30 seconds / 50 MB). Everything above works for photos; videos moved to after Phase 6, because the ranking matters more
+- [x] Videos (30 seconds / 50 MB). They came after Phase 6, because the ranking matters more
 
 ## Phase 4: Map (done)
 - [x] Map with **Leaflet** + **OpenStreetMap** (free, no API key)
@@ -59,6 +59,6 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 
 ## Phase 7: Polish and presentation
 - [ ] Works on phones
-- [ ] Fill the app with sample posts for the demo
+- [ ] ✅ **Decided:** no sample posts for the demo. The group posts real dogs, with photos we took ourselves during the week
 - [ ] 💡 **Optional:** "Seen together" links between posts, so a group of dogs shows up as a group ("Usually with: Buddy, Rex, Luna")
 - [ ] Explain the data structures and the ranking algorithm in the presentation

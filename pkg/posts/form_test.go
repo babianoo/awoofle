@@ -69,6 +69,7 @@ func TestCleanRefuses(t *testing.T) {
 		"a long nickname":        func(f *Form) { f.Nickname = strings.Repeat("a", 41) },
 		"no location":            func(f *Form) { f.Lat = nil },
 		"a location off the map": func(f *Form) { f.Lat = number(91) },
+		"two videos":             func(f *Form) { f.Files = []string{"tmp/1/a.mp4", "tmp/1/b.mov"} },
 		"a long place":           func(f *Form) { f.Place = strings.Repeat("a", 61) },
 		"a long breed":           func(f *Form) { f.Breed = strings.Repeat("a", 61) },
 		"an unknown ear tag":     func(f *Form) { f.EarTag = "purple" },

@@ -134,7 +134,7 @@ func keepFiles(ctx context.Context, userID int64, uploads []string) ([]string, e
 	if err := errors.Join(errs...); err != nil {
 		deleteFiles(ctx, kept)
 		if errors.Is(err, storage.ErrNoUpload) {
-			return nil, InputError("One of the photos is gone. Please add it again.")
+			return nil, InputError("One of the photos or videos is gone. Please add it again.")
 		}
 		return nil, err
 	}
@@ -203,8 +203,8 @@ func save(ctx context.Context, pool *pgxpool.Pool, userID int64, form Form, cell
 		text("notes", form.Notes, false)
 	}
 	for _, key := range photos {
-		batch.Queue(`INSERT INTO contributions (post_id, user_id, kind, media_key) VALUES ($1, $2, 'photo', $3)`,
-			id, userID, key)
+		batch.Queue(`INSERT INTO contributions (post_id, user_id, kind, media_key) VALUES ($1, $2, $3, $4)`,
+			id, userID, mediaKind(key), key)
 	}
 	if err := tx.SendBatch(ctx, batch).Close(); err != nil {
 		return 0, fmt.Errorf("posts: save contributions: %w", err)

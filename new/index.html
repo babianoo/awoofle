@@ -66,16 +66,19 @@
       </div>
 
       <div class="field-group photo-picker">
-        <p class="group-name">Photos <span class="optional">(optional, up to 6)</span></p>
+        <p class="group-name">Photos and videos <span class="optional">(optional, up to 6)</span></p>
         <!-- The buttons open the file field that comes right after them. -->
         <div class="button-row">
           <button type="button" class="small-button take-photo">Take a photo</button>
           <input type="file" accept="image/*" capture="environment" hidden>
+          <button type="button" class="small-button take-photo">Record a video</button>
+          <input type="file" accept="video/*" capture="environment" hidden>
           <button type="button" class="small-button choose-files">Choose files</button>
-          <input type="file" accept="image/*" multiple hidden>
+          <input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple hidden>
         </div>
         <ul class="photos"></ul>
         <p class="group-message photo-message" role="status"></p>
+        <p class="hint">One of them can be a video, up to 30 seconds and 50 MB. Phones save the exact place in a video. We remove that where phones usually put it, but we can't promise that nothing is left.</p>
       </div>
 
       <div class="field-group">
