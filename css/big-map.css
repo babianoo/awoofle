@@ -1,0 +1,127 @@
+/* The big map. It fills the screen under the header. */
+
+.big-map {
+  position: relative;
+  flex-shrink: 0;
+  height: calc(100vh - 74px);
+  height: calc(100dvh - 74px);           /* follows a phone's address bar */
+  font-family: var(--font);
+}
+
+.big-map h1 {                            /* only for screen readers */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.big-map .map {
+  height: 100%;
+  border: none;
+  border-radius: 0;
+}
+
+.big-map .map:focus-visible { outline-offset: -3px; }
+
+/* Above the credits, which have to stay readable. */
+.big-map .use-location {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 2rem;
+}
+
+.map-message {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 7.5rem);        /* keeps clear of the zoom buttons */
+  padding: 0.6rem 1rem;
+  text-align: center;
+  background: var(--cream);
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+}
+
+.map-message:empty { display: none; }
+
+/* ---- The card that a pin opens (Leaflet calls it a popup) ---- */
+
+.dog-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  overflow: hidden;
+  color: var(--charcoal);
+  background: white;
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+  box-shadow: none;
+}
+
+.dog-popup .leaflet-popup-content {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.dog-popup .leaflet-popup-tip {
+  background: var(--charcoal);
+  box-shadow: none;
+}
+
+.leaflet-container .dog-popup a.leaflet-popup-close-button {
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  line-height: 1.75rem;
+  color: var(--cream);
+  background: var(--charcoal);
+  border-radius: 50%;
+}
+
+.leaflet-container .dog-popup a.leaflet-popup-close-button:hover {
+  color: var(--charcoal);
+  background: var(--cream);
+}
+
+.leaflet-container .map-card {
+  display: block;
+  padding: 0.7rem 0.9rem 0.8rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.leaflet-container .map-card:hover { background: var(--cream-light); }
+
+.leaflet-container .map-card:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: -3px;
+}
+
+/* The size is fixed, so the card doesn't grow when the photo loads. */
+.leaflet-container .map-card img {
+  display: block;
+  width: calc(100% + 1.8rem);
+  max-width: none !important;            /* Leaflet sets its own */
+  height: 9rem;
+  margin: -0.7rem -0.9rem 0.6rem;
+  object-fit: cover;
+  background: var(--cream);
+  border-bottom: 2px solid var(--charcoal);
+}
+
+.map-card strong {
+  display: block;
+  padding-right: 0;
+  font-size: 1.15rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+/* Without a photo, the × would cover the title. */
+.map-card strong:first-child { padding-right: 1.8rem; }
+
+.map-card time { opacity: 0.8; }

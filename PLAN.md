@@ -223,10 +223,10 @@ There is a ready-made library for this (Leaflet.markercluster), but ours is abou
 
 ### Step 2: The map page
 
-- [ ] `/map/`: the map fills the screen under the header. It uses `js/map.js`, so it has the same pictures and credits as the other maps.
-- [ ] A pin for every dog, and the card. The photo in a card only loads when the card opens.
-- [ ] Put what people wrote on the page only with `textContent`, never `innerHTML`. Leaflet's cards take HTML by default, so give them an element and not a text.
-- [ ] Clear messages for no dogs yet and for no internet.
+- [x] `/map/`: the map fills the screen under the header. It uses `js/map.js`, so it has the same pictures and credits as the other maps.
+- [x] A pin for every dog, and the card. The photo in a card only loads when the card opens.
+- [x] Put what people wrote on the page only with `textContent`, never `innerHTML`. Leaflet's cards take HTML by default, so give them an element and not a text.
+- [x] Clear messages for no dogs yet and for no internet.
 
 **Done when:** you can open Leonard from the map, on a computer and on a phone-sized window.
 

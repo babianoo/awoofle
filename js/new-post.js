@@ -4,7 +4,7 @@
 
 import { user } from "/js/header.js";
 import { earTagLabel, earTags } from "/js/ear-tags.js";
-import { createMap, TBILISI } from "/js/map.js";
+import { createMap, findMe, TBILISI } from "/js/map.js";
 import { shrinkPhoto, uploadFile, UploadError } from "/js/upload.js";
 
 const MAX_PHOTOS = 6;
@@ -47,24 +47,17 @@ map.on("keydown", ({ originalEvent }) => {
 
 // This only moves the map and doesn't place the pin. Otherwise people who post
 // from home would put their home on the map without noticing.
-locationButton.addEventListener("click", () => {
+locationButton.addEventListener("click", async () => {
   locationMessage.textContent = "";
   locationButton.disabled = true;
-  const done = (message) => {
-    locationMessage.textContent = message;
-    locationButton.disabled = false;
-  };
-  navigator.geolocation.getCurrentPosition(
-    ({ coords }) => {
-      map.setView([coords.latitude, coords.longitude], 16);
-      done("Now tap the map where you saw the dog.");
-    },
-    (error) => {
-      console.error(error);
-      done("We couldn't get your location. You can find the place on the map yourself.");
-    },
-    { timeout: 10_000, maximumAge: 60_000 },
-  );
+  try {
+    await findMe(map);
+    locationMessage.textContent = "Now tap the map where you saw the dog.";
+  } catch (error) {
+    console.error(error);
+    locationMessage.textContent = "We couldn't get your location. You can find the place on the map yourself.";
+  }
+  locationButton.disabled = false;
 });
 
 /* ---- Photos ---- */
