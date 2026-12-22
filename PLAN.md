@@ -31,10 +31,11 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 |---|---|
 | When posting | After placing the pin, the form shows the dogs within 300 m: "Is it one of these?" |
 | If it is | What you typed is added to that dog, and you land on its page. What's already there is skipped |
-| Later | On a dog's page, **Same dog as…** suggests one of the dogs nearby. Everyone then sees the suggestion on both pages and can vote **Same dog** or **Not the same dog** |
+| Later | On a dog's page, **Same dog as…** suggests one of the dogs within 300 m. Everyone then sees the suggestion on both pages and can vote **Same dog** or **Not the same dog**. With 3 more votes against it, it disappears |
 | Merging | As soon as there are 3 more votes for "same" than for "not the same". The newer post is merged into the older one |
 | What moves over | Photos, comments, nicknames and everything else, with their votes. If both have the same breed or nickname, their votes are added together. Nobody ends up with two votes on one thing |
 | Old links | Lead to the older post, in the browser and in shared links |
+| Someone voted on both | Their vote on the older post stays. Votes that would then be on their own dog, or on something they wrote, are left out |
 | Undoing it | Not possible. That's why it takes 3 votes, and why a merge happens completely or not at all |
 
 ### Locations
@@ -92,17 +93,17 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 
 ## Step 5: Merging
 
-- [ ] **Same dog as…** on a dog's page, with the dogs nearby to choose from.
-- [ ] The suggestion on both pages, with its two buttons and counts. One vote per person, which can be changed. The `duplicate_votes` table from Phase 1 is ready for it.
-- [ ] The merge, in **one transaction**, so a problem halfway leaves both posts as they were.
-- [ ] Old links lead to the older post, also for a post that was merged twice.
-- [ ] Tests on a throwaway database: the votes add up, nobody votes twice, only one nickname is "first", chains of merges, and two merges at the same moment.
+- [x] **Same dog as…** on a dog's page, with the dogs nearby to choose from.
+- [x] The suggestion on both pages, with its two buttons and counts. One vote per person, which can be changed. The `duplicate_votes` table from Phase 1 is ready for it.
+- [x] The merge, in **one transaction**, so a problem halfway leaves both posts as they were.
+- [x] Old links lead to the older post, also for a post that was merged twice.
+- [x] Tests on a throwaway database: the votes add up, nobody votes twice, only one nickname is "first", chains of merges, and two merges at the same moment.
 
 **Done when:** three accounts can merge two Leonards, and every photo, comment and vote is still there once.
 
 ## Step 6: Locations
 
-- [ ] A small migration, `005_locations.sql`, that you run in Neon: each location also remembers the name of its place. Until now only the post knows it.
+- [ ] A small migration, `005_locations.sql`, that you run in Neon: each location also remembers the name of its place. Until now only the post knows it. For a location that came from a merged post, the name is on that old post: it has the same user and the same `created_at`. Also add an index on `duplicate_votes`, for finding the suggestions of one dog.
 - [ ] **Seen somewhere else** in the **Add something** form, with a map and the name of the place.
 - [ ] When the best location changes, the post's pin, square and place name change with it. That happens when someone votes, adds or deletes, so finding dogs nearby stays as fast as it is.
 

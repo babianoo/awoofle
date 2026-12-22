@@ -33,6 +33,9 @@ type Post struct {
 	CreatedAt     time.Time      `json:"createdAt"`
 	Contributions []Contribution `json:"contributions"` // by kind, the best first
 	Mine          bool           `json:"mine"`          // the person who asks posted it
+	// SameDog has the posts that people say are about the same dog. Get
+	// leaves it empty; it comes from Suggestions.
+	SameDog []Suggestion `json:"sameDog"`
 	votes.Counts
 }
 
@@ -61,12 +64,18 @@ func title(nickname, area string) string {
 // Get returns one post with everything in it, or ErrNotFound. viewer is the id
 // of the user who asks, to tell which votes and contributions are theirs, or 0
 // for a visitor.
+//
+// If the post was merged into another one, it returns that one, so its ID can
+// be different from the one you asked for.
 func Get(ctx context.Context, id, viewer int64) (Post, error) {
 	pool, err := db.Pool()
 	if err != nil {
 		return Post{}, err
 	}
 
+	if id, err = follow(ctx, pool, id); err != nil {
+		return Post{}, err
+	}
 	post := Post{ID: id}
 	err = pool.QueryRow(ctx,
 		`SELECT posts.area, posts.lat, posts.lng, users.username, posts.created_at,

@@ -106,6 +106,6 @@ export function makeVoteButtons(address, counts, name, onSaved = () => {}) {
 class VoteError extends Error {}
 
 // logIn sends a visitor to log in, and then back to this page.
-function logIn() {
+export function logIn() {
   location.href = "/login/?next=" + encodeURIComponent(location.pathname + location.search);
 }

@@ -190,6 +190,9 @@ func getPost(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "There is no such post.")
 		return
 	}
+	if err == nil {
+		post.SameDog, err = posts.Suggestions(r.Context(), post.ID, user.ID)
+	}
 	if err != nil {
 		serverError(w, r, err)
 		return

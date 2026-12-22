@@ -44,23 +44,42 @@ type Counts struct {
 	MyVote   Vote `json:"myVote"` // of the person who asks; None for visitors
 }
 
+// target is a kind of thing to vote on. Its parts go straight into the SQL, so
+// they must never come from a request.
+type target struct {
+	column string // of the votes table
+	find   string // gets the id and the owner of the thing with id $1
+	lock   string // where that thing is, as long as you can vote on it; its id is $2
+}
+
+var (
+	post = target{
+		column: "post_id",
+		// A post that was merged leads to the one it's in now.
+		find: `SELECT id, user_id FROM posts WHERE id = (SELECT coalesce(merged_into, id) FROM posts WHERE id = $1)`,
+		lock: `posts WHERE id = $2 AND merged_into IS NULL`,
+	}
+	contribution = target{
+		column: "contribution_id",
+		find:   `SELECT id, user_id FROM contributions WHERE id = $1`,
+		lock:   `contributions WHERE id = $2`,
+	}
+)
+
 // OnPost saves a user's vote on a post and returns the new counts. It can
 // return any of the errors above.
 func OnPost(ctx context.Context, userID, postID int64, vote Vote) (Counts, error) {
-	return save(ctx, "posts", "post_id", userID, postID, vote)
+	return save(ctx, post, userID, postID, vote)
 }
 
 // OnContribution does the same for a contribution.
 func OnContribution(ctx context.Context, userID, contributionID int64, vote Vote) (Counts, error) {
-	return save(ctx, "contributions", "contribution_id", userID, contributionID, vote)
+	return save(ctx, contribution, userID, contributionID, vote)
 }
 
 // save says what the user's vote is from now on, and not "one more like". So
 // saving the same vote twice changes nothing.
-//
-// table and column go straight into the SQL, so they must never come from a
-// request. The functions above pass fixed names.
-func save(ctx context.Context, table, column string, userID, id int64, vote Vote) (Counts, error) {
+func save(ctx context.Context, on target, userID, id int64, vote Vote) (Counts, error) {
 	if vote != Like && vote != Dislike && vote != None {
 		return Counts{}, ErrBadVote
 	}
@@ -70,7 +89,7 @@ func save(ctx context.Context, table, column string, userID, id int64, vote Vote
 	}
 
 	var owner int64
-	err = pool.QueryRow(ctx, `SELECT user_id FROM `+table+` WHERE id = $1`, id).Scan(&owner)
+	err = pool.QueryRow(ctx, on.find, id).Scan(&id, &owner)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Counts{}, ErrNotFound
 	}
@@ -82,16 +101,19 @@ func save(ctx context.Context, table, column string, userID, id int64, vote Vote
 	}
 
 	if vote == None {
-		_, err = pool.Exec(ctx, `DELETE FROM votes WHERE user_id = $1 AND `+column+` = $2`, userID, id)
+		_, err = pool.Exec(ctx, `DELETE FROM votes WHERE user_id = $1 AND `+on.column+` = $2`, userID, id)
 	} else {
-		_, err = pool.Exec(ctx,
-			`INSERT INTO votes (user_id, `+column+`, value) VALUES ($1, $2, $3)
-			 ON CONFLICT (user_id, `+column+`) DO UPDATE SET value = EXCLUDED.value`,
+		// FOR KEY SHARE waits if two posts are being merged right now. Merging
+		// moves the votes, and would miss one that arrives in the middle.
+		var saved pgconn.CommandTag
+		saved, err = pool.Exec(ctx,
+			`INSERT INTO votes (user_id, `+on.column+`, value)
+			 SELECT $1::bigint, id, $3::smallint FROM `+on.lock+` FOR KEY SHARE
+			 ON CONFLICT (user_id, `+on.column+`) DO UPDATE SET value = EXCLUDED.value`,
 			userID, id, int(vote))
-	}
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == "23503" { // foreign_key_violation
-		return Counts{}, ErrNotFound // it was deleted a moment ago
+		if err == nil && saved.RowsAffected() == 0 {
+			return Counts{}, ErrNotFound // it was deleted or merged a moment ago
+		}
 	}
 	if err != nil {
 		return Counts{}, fmt.Errorf("votes: save: %w", err)
@@ -100,7 +122,7 @@ func save(ctx context.Context, table, column string, userID, id int64, vote Vote
 	counts := Counts{MyVote: vote}
 	err = pool.QueryRow(ctx,
 		`SELECT count(*) FILTER (WHERE value = 1), count(*) FILTER (WHERE value = -1)
-		 FROM votes WHERE `+column+` = $1`, id).Scan(&counts.Likes, &counts.Dislikes)
+		 FROM votes WHERE `+on.column+` = $1`, id).Scan(&counts.Likes, &counts.Dislikes)
 	if err != nil {
 		return Counts{}, fmt.Errorf("votes: count: %w", err)
 	}

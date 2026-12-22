@@ -53,31 +53,37 @@ export function setUpSameDog(section, onChoose) {
   }
 
   function makeItem(dog) {
-    const photo = document.createElement("div");
-    photo.className = "same-photo";
-    if (dog.photo) {
-      const image = document.createElement("img");
-      image.src = dog.photo;
-      image.alt = "";
-      image.loading = "lazy";
-      photo.append(image);
-    }
-
-    const link = document.createElement("a");
-    link.href = `/post/?id=${dog.id}`;
-    link.target = "_blank"; // leaving the page would throw away the form
-    link.textContent = dog.title;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "small-button";
     button.addEventListener("click", () => choose(dog.id === chosen?.id ? null : dog));
-
-    const text = document.createElement("div");
-    text.className = "same-text";
-    text.append(link, button);
-    const item = document.createElement("li");
-    item.dataset.id = dog.id;
-    item.append(photo, text);
-    return item;
+    return makeDogItem(dog, button);
   }
+}
+
+// makeDogItem returns a list item with a dog's photo, a link to its page, and
+// some buttons.
+export function makeDogItem(dog, ...buttons) {
+  const photo = document.createElement("div");
+  photo.className = "same-photo";
+  if (dog.photo) {
+    const image = document.createElement("img");
+    image.src = dog.photo;
+    image.alt = "";
+    image.loading = "lazy";
+    photo.append(image);
+  }
+
+  const link = document.createElement("a");
+  link.href = `/post/?id=${dog.id}`;
+  link.target = "_blank"; // to compare them, and to not lose what's in a form
+  link.textContent = dog.title;
+
+  const text = document.createElement("div");
+  text.className = "same-text";
+  text.append(link, ...buttons);
+  const item = document.createElement("li");
+  item.dataset.id = dog.id;
+  item.append(photo, text);
+  return item;
 }

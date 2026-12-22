@@ -19,7 +19,6 @@ import (
 //
 // The location isn't added: the dog keeps the one it has.
 func addForm(ctx context.Context, userID int64, form Form) (id int64, err error) {
-	postID := form.SameAs
 	pool, err := db.Pool()
 	if err != nil {
 		return 0, err
@@ -32,7 +31,8 @@ func addForm(ctx context.Context, userID int64, form Form) (id int64, err error)
 	if _, err := lockUser(ctx, tx, userID); err != nil {
 		return 0, err
 	}
-	if err := checkExists(ctx, tx, postID); err != nil {
+	postID, err := lockPost(ctx, tx, form.SameAs)
+	if err != nil {
 		return 0, err
 	}
 

@@ -11,11 +11,13 @@ import { setUpComments } from "/js/comments.js";
 import { addedBy, makeText, ofKind, onPage, totalVotes } from "/js/contributions.js";
 import { createMap } from "/js/map.js";
 import { setUpPanel } from "/js/panel.js";
+import { goToMerged, setUpSameVotes } from "/js/same-votes.js";
 import { timeAgo } from "/js/time.js";
 
 const statusText = document.querySelector(".status");
 const dog = document.querySelector(".dog");
-const id = new URLSearchParams(location.search).get("id") ?? "";
+const address = new URLSearchParams(location.search);
+const id = address.get("id") ?? "";
 
 let post; // the dog, as the backend sent it, with what you added since then
 let photo; // the photo that's shown big
@@ -29,7 +31,8 @@ try {
   statusText.textContent = "We couldn't load this post. Check your internet and reload the page.";
 }
 
-// getPost returns null if there is no such post.
+// getPost returns null if there is no such post. If it was merged into another
+// one, it returns that one.
 async function getPost(id) {
   if (!/^\d+$/.test(id)) return null;
   const response = await fetch(`/api/posts/${id}`);
@@ -41,6 +44,12 @@ async function getPost(id) {
 function setUp() {
   statusText.hidden = true;
   dog.hidden = false; // before making the map, which has to know its size
+  // Vercel keeps pages for a few minutes, so an old link doesn't always get
+  // sent to the right address (see postPage in pkg/router).
+  if (address.has("from") || post.id !== Number(id)) {
+    dog.querySelector(".merged-message").hidden = false;
+    history.replaceState(history.state, "", `/post/?id=${post.id}`);
+  }
   showMap([post.lat, post.lng]);
 
   const showComments = setUpComments(dog.querySelector(".comments-part"), post.id, {
@@ -63,6 +72,7 @@ function setUp() {
   });
   dog.querySelector(".open-panel").addEventListener("click", () => openPanel());
   setUpAddForm(dog.querySelector(".add-part"), post.id, { onAdded: add, onSee: openPanel });
+  const showSuggestions = setUpSameVotes(dog, () => post);
 
   show();
 
@@ -71,6 +81,7 @@ function setUp() {
     dog.querySelector("h1").textContent = post.title;
     dog.querySelector(".byline").replaceChildren(`Posted by ${post.username}, `, timeAgo(post.createdAt));
     showTotal();
+    showSuggestions();
     showPhotos();
     for (const section of dog.querySelectorAll("[data-kind]")) showTexts(section);
     showComments(ofKind(post, "comment"));
@@ -97,8 +108,9 @@ function setUp() {
   // it only misses the newest order.
   async function refresh() {
     try {
-      const newest = await getPost(id);
+      const newest = await getPost(post.id);
       if (!newest) return;
+      if (newest.id !== post.id) return goToMerged(newest.id, post.id);
       post = newest;
       show();
     } catch (error) {

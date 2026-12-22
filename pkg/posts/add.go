@@ -111,7 +111,7 @@ func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribut
 	if added.Username, err = lockUser(ctx, tx, userID); err != nil {
 		return Contribution{}, false, err
 	}
-	if err := checkExists(ctx, tx, postID); err != nil {
+	if postID, err = lockPost(ctx, tx, postID); err != nil {
 		return Contribution{}, false, err
 	}
 
@@ -176,19 +176,28 @@ func lockUser(ctx context.Context, tx pgx.Tx, userID int64) (username string, er
 	return username, nil
 }
 
-// checkExists returns ErrNotFound if there is no such post, or if it was
-// merged into another one.
-func checkExists(ctx context.Context, tx pgx.Tx, postID int64) error {
-	var exists bool
-	err := tx.QueryRow(ctx,
-		`SELECT EXISTS (SELECT 1 FROM posts WHERE id = $1 AND merged_into IS NULL)`, postID).Scan(&exists)
-	if err != nil {
-		return fmt.Errorf("posts: find post: %w", err)
+// lockPost returns the id of the post to add to, which is another one if this
+// post was merged, or ErrNotFound. The post can't be merged until this
+// transaction is done. Otherwise a comment could end up on a post that nobody
+// sees anymore.
+func lockPost(ctx context.Context, tx pgx.Tx, postID int64) (int64, error) {
+	for {
+		id, err := follow(ctx, tx, postID)
+		if err != nil {
+			return 0, err
+		}
+		// If the post is being merged right now, this waits for that, and then
+		// finds nothing.
+		err = tx.QueryRow(ctx,
+			`SELECT id FROM posts WHERE id = $1 AND merged_into IS NULL FOR KEY SHARE`, id).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			continue // it was merged a moment ago, so follow it again
+		}
+		if err != nil {
+			return 0, fmt.Errorf("posts: lock post: %w", err)
+		}
+		return id, nil
 	}
-	if !exists {
-		return ErrNotFound
-	}
-	return nil
 }
 
 // findSame looks for the same thing on the same post. If the user added it
@@ -223,12 +232,14 @@ func findSame(ctx context.Context, tx pgx.Tx, userID, postID int64, a Addition, 
 // a post.
 func checkLimits(ctx context.Context, tx pgx.Tx, userID, postID int64, texts, photos int) error {
 	// Making a post adds contributions too, all at the same moment as the
-	// post. Those have their own limit (maxPerDay).
+	// post. Those have their own limit (maxPerDay). After a merge they're on
+	// another post, so look at all of the user's posts.
 	var today int
 	err := tx.QueryRow(ctx,
-		`SELECT count(*) FROM contributions c JOIN posts ON posts.id = c.post_id
+		`SELECT count(*) FROM contributions c
 		 WHERE c.user_id = $1 AND c.created_at > now() - interval '24 hours'
-		   AND c.created_at <> posts.created_at`, userID).Scan(&today)
+		   AND NOT EXISTS (SELECT 1 FROM posts WHERE posts.user_id = $1 AND posts.created_at = c.created_at)`,
+		userID).Scan(&today)
 	if err != nil {
 		return fmt.Errorf("posts: count today's additions: %w", err)
 	}

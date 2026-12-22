@@ -16,65 +16,6 @@
   overflow-wrap: anywhere;
 }
 
-/* ---- Is this the same dog? ---- */
-
-.same-dog {
-  padding: 1rem;
-  background: var(--cream-light);
-  border: 2px solid var(--charcoal);
-  border-radius: 1rem;
-}
-
-.same-question { overflow-wrap: anywhere; }
-
-.same-dog ul {
-  list-style: none;
-  max-height: 22rem;
-  margin-top: 0.8rem;
-  overflow-y: auto;
-}
-
-.same-dog li {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.7rem 0.2rem;
-}
-
-.same-dog li[hidden] { display: none; }
-
-.same-dog li + li { border-top: 2px solid var(--charcoal); }
-
-.same-photo {
-  flex-shrink: 0;
-  width: 5rem;
-  height: 5rem;
-  background: var(--cream);
-  border: 2px solid var(--charcoal);
-  border-radius: 0.8rem;
-  overflow: hidden;
-}
-
-.same-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.same-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.same-text a {
-  color: inherit;
-  overflow-wrap: anywhere;
-}
-
 /* ---- Tendencies ---- */
 
 .add-row {

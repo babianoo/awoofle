@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
@@ -24,6 +25,17 @@ func postPage(w http.ResponseWriter, r *http.Request) {
 		status = http.StatusNotFound
 	} else if err != nil {
 		log.Printf("%s %s: %v", r.Method, r.URL.Path, err)
+	}
+
+	// The post was merged into an older one, so go there. js/post.js uses
+	// "from" to say why this is another dog than in the link. The apps that
+	// make cards follow this too.
+	if asked, _ := strconv.ParseInt(r.URL.Query().Get("id"), 10, 64); post != nil && asked != post.ID {
+		w.Header().Set("Vercel-CDN-Cache-Control", "max-age=300")
+		w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
+		address := fmt.Sprintf("/post/?id=%d&from=%d", post.ID, asked)
+		http.Redirect(w, r, address, http.StatusMovedPermanently)
+		return
 	}
 
 	var page bytes.Buffer

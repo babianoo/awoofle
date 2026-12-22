@@ -1,0 +1,90 @@
+/* Lists of dogs that may be the same one: in the "New post" form
+   (js/same-dog.js) and on a dog's page (js/same-votes.js). */
+
+.same-dog {
+  padding: 1rem;
+  background: var(--cream-light);
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+}
+
+.same-question { overflow-wrap: anywhere; }
+
+.same-dog ul {
+  list-style: none;
+  max-height: 22rem;
+  margin-top: 0.8rem;
+  overflow-y: auto;
+}
+
+.same-dog li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 0.2rem;
+}
+
+.same-dog li[hidden] { display: none; }
+
+.same-dog li + li { border-top: 2px solid var(--charcoal); }
+
+.same-photo {
+  flex-shrink: 0;
+  width: 5rem;
+  height: 5rem;
+  background: var(--cream);
+  border: 2px solid var(--charcoal);
+  border-radius: 0.8rem;
+  overflow: hidden;
+}
+
+.same-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.same-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.same-text a {
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+/* ---- On a dog's page ---- */
+
+.dog .suggestions { margin-top: 1.5rem; }
+
+/* On narrow phones, "Not the same dog" needs two lines. */
+.suggestions .vote {
+  white-space: normal;
+  text-align: left;
+}
+
+.suggestions .form-error,
+.choose-same .form-error { margin: 0.8rem 0 0; }
+
+.dog .same-part { margin-top: 0.8rem; }
+
+.same-part :focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}
+
+.close-same { margin-top: 0.8rem; }
+
+/* "This dog had two posts", after a merge. */
+.merged-message {
+  margin-bottom: 1.25rem;
+  padding: 0.7rem 1rem;
+  background: var(--cream-light);
+  border: 2px solid var(--mauve);
+  border-radius: 1rem;
+}
