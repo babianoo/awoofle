@@ -33,7 +33,7 @@ The design brief asks the group about these. Until there are answers, we use the
 
 | Question in the brief | For now |
 |---|---|
-| 1 and 3. Getting around, and the header when logged in | A **Feed** link in the header. **New post** is a big button on the feed |
+| 1 and 3. Getting around, and the header when logged in | A menu that drops down from three bars, with **Feed** and **Log in**, or your username and **Log out**. Visitors also get a **Sign up** button in the header. **New post** is a big button on the feed |
 | 2. Feed and map together or separate | Separate pages |
 | 4. A post without a photo | A plain cream box that says "No photo yet" |
 | 5. The font for long text | The device's normal font for notes, Sniglet for everything else |
@@ -133,12 +133,12 @@ The map pictures and Nominatim are free because volunteers pay for them, and the
 
 ## Step 5: The post page and the feed
 
-- [ ] `/post/?id=12`: the title, photos, nickname with its **first** badge, breed, tendencies, notes, a small map, who posted it and when.
-- [ ] After posting, go to the new post's page. For now `/new/` only says that it worked (`showPosted` in `js/new-post.js`).
-- [ ] `/feed/`: cards with a photo and the title, newest first, with a **Show more** button.
-- [ ] A **Feed** link in the header, and a big **New post** button on the feed.
-- [ ] A clear message for a post that doesn't exist, and for a feed with no posts yet.
-- [ ] Put what people wrote on the page only with `textContent`, never `innerHTML`. Otherwise a "nickname" with code in it would run in every visitor's browser.
+- [x] `/post/?id=12`: the title, photos, nickname with its **first** badge, breed, tendencies, notes, a small map, who posted it and when.
+- [x] After posting, go to the new post's page.
+- [x] `/feed/`: cards with a photo and the title, newest first, with a **Show more** button.
+- [x] A **Feed** link in the header's menu, and a big **New post** button on the feed.
+- [x] A clear message for a post that doesn't exist, and for a feed with no posts yet.
+- [x] Put what people wrote on the page only with `textContent`, never `innerHTML`. Otherwise a "nickname" with code in it would run in every visitor's browser.
 
 **Done when:** everything works by clicking, on a computer and on a phone-sized window.
 

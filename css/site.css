@@ -20,6 +20,9 @@ html {
   background: var(--charcoal);
   scrollbar-color: var(--charcoal) var(--cream);  /* thumb  track */
   scrollbar-width: thin;
+  /* Show the scrollbar on short pages too. Otherwise those pages are a bit
+     wider, and the dog grows when you go from the landing page to log in. */
+  overflow-y: scroll;
 }
 
 body {
@@ -57,13 +60,14 @@ button:hover,
   color: var(--charcoal);
 }
 
-.log-in-button {
+/* The filled buttons on dark backgrounds, like "Sign up" in the header. */
+.cream-button {
   color: var(--charcoal);
   background: var(--cream);
   border: 1px solid var(--cream);
 }
 
-.log-in-button:hover {
+.cream-button:hover {
   color: var(--cream);
   background: var(--charcoal);
 }
@@ -80,7 +84,6 @@ header {
   z-index: 10;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   padding: 0 1.5rem;
 }
 
@@ -95,6 +98,11 @@ header::after {
   pointer-events: none;           /* clicks pass through to the page */
 }
 
+header :focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}
+
 .navbar-brand-name {
   position: absolute;
   left: 50%;                      /* left edge at the header's middle */
@@ -102,35 +110,113 @@ header::after {
   font-size: 1.75rem;
 }
 
-/* "Sign up" and "Log in", or your username and "Log out" (js/header.js). */
-.account {
+/* Only visitors see this one. */
+.sign-up-button { margin-left: auto; }
+
+/* The three bars that open the menu. They turn into an × while it's open. */
+.menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;                    /* big enough for a finger */
+  height: 44px;
+  margin-left: -11px;             /* lines up the bars, not the button */
+  padding: 0;
+}
+
+.bars,
+.bars::before,
+.bars::after {
+  display: block;
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.bars { position: relative; }
+
+.bars::before,
+.bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.bars::before { top: -7px; }
+.bars::after { top: 7px; }
+
+.menu-button[aria-expanded="true"] .bars { background: transparent; }
+.menu-button[aria-expanded="true"] .bars::before { transform: translateY(7px) rotate(45deg); }
+.menu-button[aria-expanded="true"] .bars::after { transform: translateY(-7px) rotate(-45deg); }
+
+/* Touch screens keep showing the hover colors after a tap, until you tap
+   something else. */
+@media (hover: none) {
+  .menu-button:hover {
+    color: var(--cream);
+    background: none;
+  }
+}
+
+/* The panel that drops down under the bars. */
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);          /* below the header's border */
+  left: 0;
+  z-index: 1;                     /* above the header's shadow */
+  width: 20rem;
+  padding: 0.5rem 0;
+  font-family: var(--font);
+  font-size: 1.3rem;
+  color: var(--cream);
+  background: var(--charcoal);
+  border: solid black;
+  border-width: 0 4px 4px 0;
+  border-radius: 0 0 1rem 0;
+}
+
+.menu a {
+  display: block;
+  padding: 0.7rem 1.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu a:hover {
+  color: var(--charcoal);
+  background: var(--cream);
+}
+
+.menu a:focus-visible { outline-offset: -3px; }  /* the panel's edge would cut it off */
+
+/* Your username and "Log out" (js/header.js). */
+.menu .logged-in {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  min-width: 0;                   /* lets a long username shrink */
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  padding: 0.9rem 1.5rem 0.5rem;
+  border-top: 2px solid black;
 }
 
 .username {
-  font-family: var(--font);
-  font-size: 1.5rem;
-  color: var(--cream);
-  max-width: 25vw;
+  min-width: 0;                   /* lets a long username shrink */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* On small screens the name can't stay in the middle, because the buttons
-   need that space. */
+.menu button { font-size: 1.15rem; }
+
 @media (max-width: 900px) {
   header { padding: 0 1rem; }
 
   .navbar-brand-name {
     position: static;
     transform: none;
-    margin-right: auto;
-    padding-left: 0;
-    padding-right: 0.75rem;
+    padding: 0 0.5rem;
     font-size: 1.5rem;
   }
 
@@ -139,23 +225,77 @@ header::after {
     color: var(--cream);
   }
 
-  .account { gap: 0.25rem; }
-
-  .account button,
-  .account .button,
-  .username {
+  .sign-up-button {
     font-size: 1.15rem;
-  }
-
-  .account button,
-  .account .button {
     padding: 0.35rem 0.9rem;
   }
 
-  .username {
-    max-width: none;
-    margin-right: 0.5rem;
+  .menu a { padding: 0.7rem 1rem; }
+
+  .menu .logged-in { padding: 0.9rem 1rem 0.5rem; }
+}
+
+/* Phones: the menu is as wide as the screen. */
+@media (max-width: 600px) {
+  .menu {
+    width: 100%;
+    border-width: 0 0 4px;
+    border-radius: 0;
   }
+}
+
+/* ---- Pages with content under the header, like the feed ---- */
+
+.page {
+  min-height: calc(100vh - 74px);
+  background: linear-gradient(to right, var(--cream) 5%, white 67.5%);
+  padding: 3rem 1.25rem;
+  font-family: var(--font);
+  font-size: 1.1rem;
+}
+
+.page h1 {
+  font-weight: 400;
+  font-size: 3.5rem;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 1.5rem;
+  overflow-wrap: anywhere;        /* a nickname can be one long word */
+}
+
+/* One column in the middle, for forms and text. */
+.column {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.small-button {
+  font-size: 1.1rem;
+  color: var(--charcoal);
+  background: white;
+  border: 2px solid var(--charcoal);
+}
+
+.small-button:hover {
+  color: var(--cream);
+  background: var(--charcoal);
+}
+
+.small-button:disabled {
+  color: var(--charcoal);
+  background: white;
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .page {
+    min-height: calc(100svh - 74px);
+    background: linear-gradient(white 40%, var(--cream));
+    padding: 2.5rem 1.25rem;
+  }
+
+  .page h1 { font-size: 2.75rem; }
 }
 
 /* ---- The first screen: the dog on the left, content on the right ---- */

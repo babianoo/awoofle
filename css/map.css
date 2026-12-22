@@ -1,0 +1,19 @@
+/* Maps made with js/map.js. Load lib/leaflet/leaflet.css too. */
+
+.map {
+  height: 22rem;
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+  /* Leaflet gives its parts a z-index of up to 1000. This keeps those inside
+     the map, so that it slides under the header and not over it. */
+  isolation: isolate;
+}
+
+.map:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 1px;
+}
+
+@media (max-width: 900px) {
+  .map { height: 18rem; }                /* leaves room to scroll past it */
+}

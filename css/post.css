@@ -1,0 +1,116 @@
+/* One dog's page. */
+
+.dog h1 { margin-bottom: 0.6rem; }
+
+.byline,
+.rough { opacity: 0.8; }
+
+.byline { overflow-wrap: anywhere; }
+
+.rough {
+  font-size: 0.95rem;
+  margin-top: 0.3rem;
+}
+
+/* ---- Photos ---- */
+
+/* The height is fixed, so the page doesn't jump when the photo loads. */
+.big-photo {
+  display: grid;
+  place-items: center;
+  height: min(28rem, 70vh, 100vw);
+  margin-top: 1.5rem;
+  background: var(--cream);
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+/* "No photo yet" doesn't need that much space. */
+.big-photo:has(p) { height: 9rem; }
+
+.big-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;                   /* the whole dog, never cut off */
+}
+
+.thumbnails {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.thumbnails:empty { display: none; }
+
+.thumbnails button {
+  display: block;
+  width: 4.5rem;
+  height: 4.5rem;
+  padding: 0;
+  border: 2px solid var(--charcoal);
+  border-radius: 0.8rem;
+  overflow: hidden;
+}
+
+.thumbnails button[aria-pressed="true"],
+.thumbnails button:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 1px;
+}
+
+.thumbnails img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- The parts with text ---- */
+
+.dog section { margin-top: 1.75rem; }
+
+.dog h2 {
+  font-weight: 400;
+  font-size: 1.6rem;
+  margin-bottom: 0.3rem;
+}
+
+.dog section ul { list-style: none; }
+
+.dog section li { overflow-wrap: anywhere; }
+
+.badge {
+  display: inline-block;
+  font-size: 0.9rem;
+  color: var(--cream);
+  background: var(--charcoal);
+  border-radius: 999px;
+  padding: 0.05rem 0.6rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chips li {
+  max-width: 100%;
+  padding: 0.25rem 0.9rem;
+  background: var(--cream);
+  border: 2px solid var(--charcoal);
+  border-radius: 1.25rem;
+}
+
+/* Long text is easier to read in the device's normal font. */
+.long-text {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.long-text li { white-space: pre-line; } /* keeps the poster's line breaks */

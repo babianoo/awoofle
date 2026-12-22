@@ -1,5 +1,6 @@
-// Shows the right things in the header: "Sign up" and "Log in" for visitors,
-// or the username and a "Log out" button.
+// The header: opens the menu, and shows the right things in it. Visitors get
+// a "Sign up" button, and "Log in" in the menu. People who are logged in get
+// their username and a "Log out" button in the menu instead.
 //
 // The page can't read the login cookie itself (see setSessionCookie in
 // pkg/router), so it asks the backend. Waiting for that answer would make the
@@ -7,13 +8,39 @@
 // username in localStorage and show it right away. That copy is only for
 // looks: the backend checks the cookie on every request.
 
-const account = document.querySelector(".account");
+const header = document.querySelector("header");
+const menuButton = header.querySelector(".menu-button");
+const menu = header.querySelector(".menu");
+
+function setOpen(open) {
+  menu.hidden = !open;
+  menuButton.setAttribute("aria-expanded", open);
+}
+
+menuButton.addEventListener("click", () => setOpen(menu.hidden));
+
+// Close it by clicking anywhere else, or on a link: the Back button can show
+// the page exactly as it was left.
+document.addEventListener("click", (event) => {
+  if (event.target.closest(".menu a") || !event.target.closest(".menu, .menu-button")) setOpen(false);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || menu.hidden) return;
+  setOpen(false);
+  menuButton.focus();
+});
+
+const signUpButton = header.querySelector(".sign-up-button");
+const account = menu.querySelector(".account");
 const visitorLinks = [...account.children];
-let shown = null; // the username in the header, or null for a visitor
+let shown = null; // the username in the menu, or null for a visitor
 
 function show(username) {
   if (username === shown) return;
   shown = username;
+  signUpButton.hidden = username !== null;
+  account.classList.toggle("logged-in", username !== null);
 
   if (username === null) {
     localStorage.removeItem("username");
@@ -28,7 +55,7 @@ function show(username) {
 
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "log-in-button";
+  button.className = "cream-button";
   button.textContent = "Log out";
   button.addEventListener("click", () => logOut(button));
 

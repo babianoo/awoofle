@@ -262,7 +262,6 @@ form.addEventListener("submit", async (event) => {
   addTendency(); // in case they typed one and didn't press Add
 
   const { lat, lng } = pin.getLatLng();
-  const nickname = form.elements.nickname.value;
   sending = true;
   refresh();
   try {
@@ -271,7 +270,7 @@ form.addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         formId,
-        nickname,
+        nickname: form.elements.nickname.value,
         lat,
         lng,
         breed: form.elements.breed.value,
@@ -282,8 +281,9 @@ form.addEventListener("submit", async (event) => {
     });
     const answer = await response.json();
     if (response.ok) {
-      showPosted(nickname);
-      return;
+      // replace: the Back button shouldn't lead to a form that's already sent.
+      location.replace("/post/?id=" + answer.id);
+      return; // leave the button off while the next page loads
     }
     errorBox.textContent = answer.error;
   } catch (error) {
@@ -293,14 +293,5 @@ form.addEventListener("submit", async (event) => {
   sending = false;
   refresh();
 });
-
-// Until posts have their own page (Step 5 in PLAN.md), say that it worked.
-function showPosted(nickname) {
-  const posted = document.querySelector(".posted");
-  posted.querySelector("h1").textContent = `${nickname.trim()} is posted!`;
-  form.hidden = true;
-  posted.hidden = false;
-  scrollTo(0, 0);
-}
 
 refresh();

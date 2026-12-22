@@ -1,55 +1,11 @@
 /* The "New post" page. */
 
-.new-post {
-  min-height: calc(100vh - 74px);
-  background: linear-gradient(to right, var(--cream) 5%, white 67.5%);
-  padding: 3rem 1.25rem;
-}
-
-.post-form,
-.posted {
-  font-family: var(--font);
-  font-size: 1.1rem;
-  max-width: 40rem;
-  margin: 0 auto;
-}
-
-.new-post h1 {
-  font-weight: 400;
-  font-size: 3.5rem;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  margin-bottom: 1.5rem;
-  overflow-wrap: anywhere;               /* a nickname can be one long word */
-}
-
 .post-form .field-group { margin-bottom: 1.75rem; }
 
 /* The names of the parts that aren't a single field, like the photos. */
 .group-name { margin-bottom: 0.3rem; }
 
 .optional { opacity: 0.7; }
-
-/* ---- Smaller buttons inside the form ---- */
-
-.small-button {
-  font-size: 1.1rem;
-  color: var(--charcoal);
-  background: white;
-  border: 2px solid var(--charcoal);
-}
-
-.small-button:hover {
-  color: var(--cream);
-  background: var(--charcoal);
-}
-
-.small-button:disabled {
-  color: var(--charcoal);
-  background: white;
-  opacity: 0.5;
-  cursor: default;
-}
 
 .post-form button:focus-visible {
   outline: 3px solid var(--mauve);
@@ -79,22 +35,6 @@
 }
 
 .group-message:empty { display: none; }
-
-/* ---- Map ---- */
-
-.map {
-  height: 22rem;
-  border: 2px solid var(--charcoal);
-  border-radius: 1rem;
-  /* Leaflet gives its parts a z-index of up to 1000. This keeps those inside
-     the map, so that it slides under the header and not over it. */
-  isolation: isolate;
-}
-
-.map:focus-visible {
-  outline: 3px solid var(--mauve);
-  outline-offset: 1px;
-}
 
 /* ---- Photos ---- */
 
@@ -206,18 +146,4 @@
   line-height: 1.45;
   min-height: 8rem;
   resize: vertical;
-}
-
-.posted .small-button { display: inline-block; }
-
-@media (max-width: 900px) {
-  .new-post {
-    min-height: calc(100svh - 74px);
-    background: linear-gradient(white 40%, var(--cream));
-    padding: 2.5rem 1.25rem;
-  }
-
-  .new-post h1 { font-size: 2.75rem; }
-
-  .map { height: 18rem; }                /* leaves room to scroll past it */
 }

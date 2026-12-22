@@ -16,10 +16,12 @@
 </head>
 <body>
   <header>
+    <button type="button" class="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span class="bars"></span></button>
     <a class="button navbar-brand-name" href="/">Awoofle</a>
-    <nav class="account">
-      <a class="button" href="/signup/">Sign up</a>
-      <a class="button log-in-button" href="/login/">Log in</a>
+    <a class="button cream-button sign-up-button" href="/signup/">Sign up</a>
+    <nav class="menu" id="menu" hidden>
+      <a href="/feed/">Feed</a>
+      <div class="account"><a href="/login/">Log in</a></div>
     </nav>
   </header>
   <main class="hero account-page">

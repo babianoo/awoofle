@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/lib/leaflet/leaflet.css">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/form.css">
+  <link rel="stylesheet" href="/css/map.css">
   <link rel="stylesheet" href="/css/new-post.css">
   <!-- defer keeps the order: Leaflet runs before the scripts that need it. -->
   <script defer src="/lib/leaflet/leaflet.js"></script>
@@ -19,14 +20,16 @@
 </head>
 <body>
   <header>
+    <button type="button" class="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span class="bars"></span></button>
     <a class="button navbar-brand-name" href="/">Awoofle</a>
-    <nav class="account">
-      <a class="button" href="/signup/">Sign up</a>
-      <a class="button log-in-button" href="/login/">Log in</a>
+    <a class="button cream-button sign-up-button" href="/signup/">Sign up</a>
+    <nav class="menu" id="menu" hidden>
+      <a href="/feed/">Feed</a>
+      <div class="account"><a href="/login/">Log in</a></div>
     </nav>
   </header>
-  <main class="new-post">
-    <form class="post-form" action="/api/posts" method="post">
+  <main class="page">
+    <form class="post-form column" action="/api/posts" method="post">
       <h1>New post</h1>
 
       <div class="field-group">
@@ -82,11 +85,6 @@
       <p class="form-error" role="alert"></p>
       <button class="submit-button">Post</button>
     </form>
-
-    <div class="posted" hidden>
-      <h1></h1>
-      <a class="button small-button" href="/new/">Post another dog</a>
-    </div>
   </main>
 
   <!-- Vercel Web Analytics: counts visits, no cookies -->

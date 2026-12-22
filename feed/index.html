@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feed – Awoofle</title>
+  <link rel="icon" href="/logo/exported/logo-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/feed.css">
+  <script type="module" src="/js/header.js"></script>
+  <script type="module" src="/js/feed.js"></script>
+</head>
+<body>
+  <header>
+    <button type="button" class="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span class="bars"></span></button>
+    <a class="button navbar-brand-name" href="/">Awoofle</a>
+    <a class="button cream-button sign-up-button" href="/signup/">Sign up</a>
+    <nav class="menu" id="menu" hidden>
+      <a href="/feed/">Feed</a>
+      <div class="account"><a href="/login/">Log in</a></div>
+    </nav>
+  </header>
+  <main class="page">
+    <div class="feed">
+      <div class="feed-top">
+        <h1>Dogs</h1>
+        <a class="button new-post-button" href="/new/">New post</a>
+      </div>
+      <ul class="cards"></ul>
+      <p class="status" role="status"></p>
+      <button type="button" class="small-button show-more" hidden>Show more</button>
+    </div>
+  </main>
+
+  <!-- Vercel Web Analytics: counts visits, no cookies -->
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
