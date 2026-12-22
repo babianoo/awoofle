@@ -5,6 +5,8 @@
 <p align="center">For shelterless dogs.</p>
 
 # Group Project for Introduction to Algorithms & Data Structures
+**Awoofle is only a group project.** It won't become an actual service, and it's only meant for our class.
+
 ### Project Idea:
 - Website where people publish **statistics**, **location**, **etc**. about **shelterless** dogs. Offering people to take them into their **care**. New problem, might include brawling with the government. I like this one.
 
@@ -185,6 +187,8 @@ Many people can use the site at the same moment, which causes bugs that are hard
 We tested merging on a real Postgres, 12 times: each time with 2 merges and 8 comments and votes at the same moment. Nothing got lost or doubled. Then we took the locks out to see if the test notices, and it failed: two merges waited for each other (a **deadlock**), and Postgres had to stop one of them.
 
 ### Safety and Privacy:
+Someone determined to do harm will go out of their way to do it. What we call "security" and "safety" here is just extra steps for them: it slows them down, but it won't stop them.
+
 **For the dogs:**
 - We only save a rough location, rounded to about 100 m. An exact one could help someone who wants to hurt the dog.
 - Only people who are logged in can see the dogs: the feed, the map and each dog's page. A link to a dog shows nothing about it in Discord or WhatsApp either.
