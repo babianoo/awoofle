@@ -17,7 +17,7 @@ Planning docs, read these before starting new work:
 go run ./cmd/dev        # local server on http://localhost:3000 (landing page + /api/...); reads .env.local
 go build ./...
 go vet ./...
-go test ./...           # no tests yet; single test: go test ./pkg/router -run TestName
+go test ./...           # single test: go test ./pkg/auth -run TestName
 ```
 
 There is no frontend build step: pages are plain HTML/CSS/JS served from the repo root.
@@ -33,7 +33,7 @@ Don't raise the `go` line in `go.mod` casually: it forces both machines (and Ver
 ## Architecture
 
 - **One Vercel function.** `vercel.json` rewrites every `/api/(.*)` to `api/index.go`, whose `Handler` passes the request to `router.Mux()` (`pkg/router`). Add new endpoints as routes in `pkg/router` (Go 1.22+ `"METHOD /path"` patterns), never as new files in `api/`: Vercel turns each `.go` file in `api/` into a separate function. After the rewrite, Go still sees the original path (e.g. `/api/health`).
-- **`pkg/`, not `internal/`.** Vercel builds the function from outside this module, so it can't import `internal/` packages. All shared Go code goes under `pkg/` (`pkg/db` for Neon via pgxpool, `pkg/storage` for R2 presigned uploads).
+- **`pkg/`, not `internal/`.** Vercel builds the function from outside this module, so it can't import `internal/` packages. All shared Go code goes under `pkg/` (`pkg/db` for Neon via pgxpool, `pkg/storage` for R2 presigned uploads, `pkg/auth` for passwords and sessions).
 - **Local dev mirrors Vercel.** `cmd/dev` mounts the same router at `/api/` and serves static files from the repo root, refusing any dot-file path so `.env.local` and `.git` are never served. Run it from the repo root.
 - **Don't** create `cmd/server/main.go`, `cmd/api/main.go` or a root `main.go`: Vercel treats those as "run the whole program as a server", a different deployment mode.
 - **Free-plan constraints:** no background work, no persistent files, no websockets, 4.5 MB request/response limit. So all data lives in Neon Postgres, and photos/videos upload from the browser straight to Cloudflare R2 via one-time presigned PUT links from the backend.

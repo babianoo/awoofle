@@ -67,13 +67,13 @@ A page is a folder with an `index.html` in it, because both Vercel and the local
 
 ## Step 2: Passwords and sessions (`pkg/auth`)
 
-- [ ] Hash and check passwords with [bcrypt](https://pkg.go.dev/golang.org/x/crypto/bcrypt).
-- [ ] Check usernames, emails and passwords against the rules above, with a clear message for each.
-- [ ] Sessions:
+- [x] Hash and check passwords with [bcrypt](https://pkg.go.dev/golang.org/x/crypto/bcrypt).
+- [x] Check usernames, emails and passwords against the rules above, with a clear message for each.
+- [x] Sessions:
   - **Create:** make a random token, save its SHA-256 hash with an end date 30 days away, and return the token for the cookie. Also delete that user's expired sessions, because the free plan has no background jobs to do it.
   - **Look up:** find the user for a token, if the session hasn't expired.
   - **Delete:** for logging out.
-- [ ] Tests for the parts that don't need a database: the rules, and that a password matches its own hash and no other. These are the project's first tests.
+- [x] Tests for the parts that don't need a database: the rules, and that a password matches its own hash and no other. These are the project's first tests.
 
 **Done when:** `go test ./...` passes.
 
