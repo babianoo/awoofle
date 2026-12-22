@@ -55,6 +55,26 @@
       letter-spacing: -0.02em;
       line-height: 0.8;
     }
+
+    /* Small screens: see .hero in css/site.css. The dog is bigger here than
+       on the other pages, because there's no form that needs the space. */
+    @media (max-width: 900px) {
+      .brand {
+        flex: 1;
+        padding-left: 0;
+      }
+
+      /* The svh parts keep it small enough on a phone held sideways. */
+      h1 { font-size: clamp(3rem, min(19vw, 18svh), 7rem); }
+
+      .moto { font-size: clamp(1.25rem, min(5.5vw, 6svh), 2rem); }
+
+      /* Always a bit less than the image's height (it's as tall as it is
+         wide), so its bottom edge never shows. */
+      .logo { height: min(45svh, 84vw); }
+
+      .logo img { width: min(92vw, 52svh); }
+    }
   </style>
 </head>
 <body>

@@ -185,3 +185,32 @@ header::after {
   transform: translate(var(--logo-shift, 0), var(--logo-shift-y, 0)) scale(var(--logo-scale, 1));
   transform-origin: left bottom;  /* grows up and to the right */
 }
+
+/* On small screens the content comes first and the dog looks up from below.
+   svh is the height that's left when the phone's address bar is showing, so
+   the bar doesn't cover the dog. */
+@media (max-width: 900px) {
+  .hero {
+    height: calc(100svh - 74px);
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(white 40%, var(--cream));
+    overflow: hidden;             /* cuts the dog off at the bottom */
+  }
+
+  .logo {
+    order: 1;
+    align-self: center;
+    flex-shrink: 0;
+    margin-top: auto;
+    height: 11rem;
+    padding: 0;
+  }
+
+  .logo img {
+    width: 17rem;
+    height: auto;
+    align-self: flex-start;       /* show the head, cut the rest */
+    transform: none;
+  }
+}
