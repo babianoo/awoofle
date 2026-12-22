@@ -86,14 +86,14 @@ How the squares work: a row is 0.0045° of latitude, which is 500 m everywhere. 
 
 ## Step 2: Photo uploads
 
-- [ ] `POST /api/uploads` (logged in only): takes the file's type and size, checks the limits, and answers with an upload link. The exact size is part of the link, so nobody can ask for 1 MB and send 1 GB. **Check that R2 really refuses a different size.**
-- [ ] New files go to `tmp/<user id>/<random name>`. When the post is made, the backend checks that the file is there and belongs to the poster, then has R2 copy it to `media/<random name>`. This solves three things:
+- [x] `POST /api/uploads` (logged in only): takes the file's type and size, checks the limits, and answers with an upload link. The exact size is part of the link, so nobody can ask for 1 MB and send 1 GB. (Checked: R2 refuses a different size or type.)
+- [x] New files go to `tmp/<user id>/<random name>`. Making the post copies them to `media/` (Step 3). This solves three things:
   - Files that were picked but never posted don't pile up.
   - Nobody can attach someone else's upload.
   - An upload link works for 10 minutes and can be used again, so without the copy people could swap a photo after posting it.
-- [ ] In Cloudflare: add a **lifecycle rule** to the bucket that deletes everything under `tmp/` after 1 day.
-- [ ] `js/upload.js`: shrinks the photo to 1600 pixels, saves it as JPEG and uploads it with a progress bar. Saving it again also removes the hidden GPS location that phones put in photos.
-- [ ] Remove the old test route (`cmd/dev/uploadtest.go`).
+- [x] In Cloudflare: add a **lifecycle rule** to the bucket that deletes everything under `tmp/` after 1 day.
+- [x] `js/upload.js`: shrinks the photo to 1600 pixels, saves it as JPEG and uploads it with a progress bar. Saving it again also removes the hidden GPS location that phones put in photos.
+- [x] Remove the old test route (`cmd/dev/uploadtest.go`).
 
 **Done when:** a phone photo with GPS data uploads, and the file in R2 has none.
 
@@ -106,6 +106,7 @@ How the squares work: a row is 0.0045° of latitude, which is 500 m everywhere. 
 | `GET /api/posts/{id}` | everyone | One post with everything in it |
 
 - [ ] `pkg/posts`: checks the limits above, then saves the post and its contributions in **one transaction**, so there's never half a post.
+- [ ] Before saving, check that each file is there and belongs to the poster, then have R2 copy it from `tmp/` to `media/<random name>`.
 - [ ] The same `form_id` a second time answers with the post that already exists.
 - [ ] `pkg/geocode`: gets the area name from Nominatim, once, when the post is made. First look for a post in the same grid square and use its area name, so Nominatim gets asked less. If it doesn't answer in 5 seconds, say "try again"; the form keeps what was typed.
 - [ ] Posts that were merged into another one (`merged_into`) don't show up in the list.
@@ -191,8 +192,6 @@ These live in Cloudflare, not in our code, so they're written down here in case 
     }
   ]
   ```
-
-> ⚠️ Until Step 2 removes it, the upload test route, `POST /api/uploads/test`, exists only in the local server (`cmd/dev/uploadtest.go`). Never move it into `pkg/router`: it has no login, so anyone who found it could fill the bucket.
 
 ## Vercel Hobby limits that matter
 

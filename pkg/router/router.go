@@ -33,6 +33,8 @@ func build() http.Handler {
 	m.HandleFunc("POST /api/logout", logout)
 	m.HandleFunc("GET /api/me", me)
 
+	m.HandleFunc("POST /api/uploads", requireUser(newUpload))
+
 	// Anything under /api/ that no route above matched.
 	m.HandleFunc("/api/", notFound)
 

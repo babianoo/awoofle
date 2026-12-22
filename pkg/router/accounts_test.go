@@ -38,6 +38,8 @@ func TestAccountRoutes(t *testing.T) {
 		{"our own problems stay in the logs", "POST", "/api/login",
 			`{"login":"saba","password":"good dog 123"}`, 500, "Something went wrong on our side"},
 		{"logging in by opening a link", "GET", "/api/login", "", 404, "not found"},
+		{"upload link without logging in", "POST", "/api/uploads",
+			`{"type":"image/jpeg","size":1000}`, 401, "log in first"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
