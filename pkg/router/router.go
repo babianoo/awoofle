@@ -46,6 +46,7 @@ func build() http.Handler {
 
 	m.HandleFunc("PUT /api/posts/{id}/vote", voteOn(votes.OnPost))
 	m.HandleFunc("PUT /api/contributions/{id}/vote", voteOn(votes.OnContribution))
+	m.HandleFunc("DELETE /api/contributions/{id}", requireUser(removeFromPost))
 
 	// Without the second one, Go would send /post to /post/ with a redirect.
 	// Vercel opens pages both ways, so do the same.

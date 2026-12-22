@@ -3,6 +3,7 @@
 //
 // People wrote them, so only use textContent, never innerHTML. See js/post.js.
 
+import { makeDeleteButton } from "/js/delete-button.js";
 import { user } from "/js/header.js";
 import { timeAgo } from "/js/time.js";
 import { makeVoteButtons } from "/js/votes.js";
@@ -69,12 +70,20 @@ export function showComments(section, postId, comments) {
     text.className = "comment-text";
     text.textContent = comment.body;
 
+    const actions = document.createElement("div");
+    actions.className = "comment-actions";
+    actions.append(makeVoteButtons(`/api/contributions/${comment.id}`, comment, `the comment by ${comment.username}`));
     const item = document.createElement("li");
-    item.append(
-      byline,
-      text,
-      makeVoteButtons(`/api/contributions/${comment.id}`, comment, `the comment by ${comment.username}`),
-    );
+    item.append(byline, text, actions);
+    if (comment.mine) {
+      actions.append(
+        makeDeleteButton(comment, "your comment", () => {
+          item.remove();
+          shown.delete(comment.id);
+          updateCount();
+        }),
+      );
+    }
     list.prepend(item);
   }
 

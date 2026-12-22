@@ -6,6 +6,7 @@
 
 import { setUpAddForm } from "/js/add-form.js";
 import { showComments } from "/js/comments.js";
+import { makeDeleteButton } from "/js/delete-button.js";
 import { earTagLabel } from "/js/ear-tags.js";
 import { createMap } from "/js/map.js";
 import { timeAgo } from "/js/time.js";
@@ -70,14 +71,18 @@ function show(post) {
 // are for that one. Without photos, the page says "No photo yet".
 function setUpPhotos(post) {
   const big = document.createElement("img");
+  const bigPhoto = dog.querySelector(".big-photo");
+  const noPhoto = [...bigPhoto.children];
   const list = dog.querySelector(".thumbnails"); // hidden while there's only one
   const details = dog.querySelector(".photo-details");
+  let number = 0;
 
   return (photo) => {
-    const number = list.children.length + 1;
+    number++;
+    const name = `photo ${number}`; // number itself changes with the next photo
     const image = document.createElement("img");
     image.src = photo.url;
-    image.alt = `Show photo ${number}`;
+    image.alt = `Show ${name}`;
     const button = document.createElement("button");
     button.type = "button";
     button.append(image);
@@ -85,15 +90,24 @@ function setUpPhotos(post) {
     item.append(button);
     list.append(item);
 
-    const about = [votesOn(photo, `photo ${number}`), ...addedBy(photo, post)];
+    const about = [votesOn(photo, name), ...addedBy(photo, post)];
+    if (photo.mine) about.push(makeDeleteButton(photo, name, remove));
     button.addEventListener("click", () => {
-      if (!big.isConnected) dog.querySelector(".big-photo").replaceChildren(big);
+      if (!big.isConnected) bigPhoto.replaceChildren(big);
       big.src = photo.url;
-      big.alt = `Photo ${number}`;
+      big.alt = `This is ${name}`;
       for (const other of list.querySelectorAll("button")) other.setAttribute("aria-pressed", other === button);
       details.replaceChildren(...about);
     });
     button.click();
+
+    function remove() {
+      item.remove();
+      const other = list.querySelector("button");
+      if (other) return other.click();
+      bigPhoto.replaceChildren(...noPhoto);
+      details.replaceChildren();
+    }
   };
 }
 
@@ -123,6 +137,15 @@ function showText(contribution, post) {
   const item = document.createElement("li");
   item.className = "entry";
   item.append(main, votesOn(contribution, name));
+  // The title needs the poster's own nickname, so that one stays.
+  if (contribution.mine && !contribution.isFirst) {
+    main.append(
+      makeDeleteButton(contribution, name, () => {
+        item.remove();
+        section.hidden = section.querySelectorAll("li").length === 0;
+      }),
+    );
+  }
   section.querySelector("ul").append(item);
 }
 

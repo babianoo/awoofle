@@ -91,10 +91,10 @@ The limits on what people can type and add:
 
 ## Step 5: Delete your own additions
 
-- [ ] `DELETE /api/contributions/{id}`: only for who added it, and never for the poster's own nickname and location. The votes on it go too; the database does that by itself.
-- [ ] Delete a photo's file from R2 as well, after the database is done. The other way around, a failed request would leave a dog with a broken photo.
-- [ ] A small **Delete** button that asks once more before deleting.
-- [ ] Test adding a photo with the real bucket, and delete it again. Step 4 only tested that with a pretend bucket, because nothing could clean up the test photos yet.
+- [x] `DELETE /api/contributions/{id}`: only for who added it, and never for the poster's own nickname and location. The votes on it go too; the database does that by itself.
+- [x] Delete a photo's file from R2 as well, after the database is done. The other way around, a failed request would leave a dog with a broken photo.
+- [x] A small **Delete** button that asks once more before deleting.
+- [x] Test adding a photo with the real bucket, and delete it again.
 
 **Done when:** a deleted photo can't be opened anymore, not even with its old link.
 

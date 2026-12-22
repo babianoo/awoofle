@@ -66,6 +66,28 @@ func addToPost(w http.ResponseWriter, r *http.Request, user auth.User) {
 	}
 }
 
+// removeFromPost deletes something the user added to a post.
+func removeFromPost(w http.ResponseWriter, r *http.Request, user auth.User) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "This isn't there anymore.")
+		return
+	}
+	err = posts.Remove(r.Context(), user.ID, id)
+	switch {
+	case errors.Is(err, posts.ErrNotFound):
+		writeError(w, http.StatusNotFound, "This isn't there anymore.")
+	case errors.Is(err, posts.ErrNotYours):
+		writeError(w, http.StatusForbidden, "Only the person who added this can delete it.")
+	case errors.Is(err, posts.ErrNeeded):
+		writeError(w, http.StatusForbidden, "The dog's first nickname and its location can't be deleted.")
+	case err != nil:
+		serverError(w, r, err)
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
 // listPosts answers with the newest posts. ?before=<id> gets the ones after
 // the post with that id.
 func listPosts(w http.ResponseWriter, r *http.Request) {

@@ -146,3 +146,39 @@
   line-height: 1.5;
   white-space: pre-line;                 /* keeps the poster's line breaks */
 }
+
+/* ---- Deleting your own things (js/delete-button.js) ---- */
+
+.delete {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  font-size: 0.95rem;
+}
+
+/* Looks like a link, but is tall enough for a finger. */
+.delete button {
+  padding: 0.5rem 0;
+  font-size: 0.95rem;
+  color: var(--charcoal);
+  text-decoration: underline;
+  border-radius: 0.3rem;
+}
+
+.delete button:hover {
+  background: none;
+  text-decoration-thickness: 2px;
+}
+
+.delete button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.delete button:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}
+
+.entry-main .delete { display: flex; }
