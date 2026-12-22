@@ -32,6 +32,13 @@ body {
   color: var(--charcoal);
 }
 
+/* Browsers leave out the scrollbar's dark bar when there is nothing to scroll.
+   One pixel is enough to show it on short pages too, so that the scrollbar
+   looks the same everywhere. Phones have no scrollbar strip, so not there. */
+@media (hover: hover) {
+  body { min-height: calc(100vh + 1px); }
+}
+
 ::selection {
   background: var(--mauve);
   color: var(--cream);
@@ -131,7 +138,6 @@ header :focus-visible {
   height: 3px;
   border-radius: 2px;
   background: currentColor;
-  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .bars { position: relative; }
