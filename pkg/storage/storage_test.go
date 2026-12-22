@@ -81,3 +81,19 @@ func TestMissingSettings(t *testing.T) {
 		t.Errorf("got %v, want ErrNotConfigured", err)
 	}
 }
+
+// Keep must refuse these before it asks R2 for anything.
+func TestKeepRefusesOtherPeoplesFiles(t *testing.T) {
+	setFakeSettings(t)
+	for _, key := range []string{
+		"tmp/8/abc.jpg",      // another user's upload
+		"tmp/77/abc.jpg",     // starts with the right number
+		"media/abc.jpg",      // a photo from someone's post
+		"tmp/7/../8/abc.jpg", // tricks
+		"tmp/7/abc.jpg?x=1", "", "tmp/7/",
+	} {
+		if _, err := Keep(t.Context(), 7, key); !errors.Is(err, ErrNoUpload) {
+			t.Errorf("%q: got %v, want ErrNoUpload", key, err)
+		}
+	}
+}

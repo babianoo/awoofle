@@ -1,0 +1,140 @@
+package posts
+
+import (
+	"fmt"
+	"math"
+	"regexp"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+)
+
+// InputError is a broken rule about something the user typed or picked. Its
+// text is a sentence written for the user, so it's safe to show on the page.
+type InputError string
+
+func (e InputError) Error() string { return string(e) }
+
+const (
+	maxNickname   = 40
+	maxBreed      = 60
+	maxTendency   = 80
+	maxTendencies = 10
+	maxNotes      = 2000
+	maxFiles      = 6
+)
+
+// Form is what the "New post" page sends.
+type Form struct {
+	// ID is a random UUID that the page makes once per form. Sending the
+	// same form twice makes only one post.
+	ID       string `json:"formId"`
+	Nickname string `json:"nickname"`
+	// Pointers, so that a missing location isn't mistaken for 0, 0, which is
+	// a real place in the sea near Africa.
+	Lat        *float64 `json:"lat"`
+	Lng        *float64 `json:"lng"`
+	Breed      string   `json:"breed"`
+	Tendencies []string `json:"tendencies"`
+	Notes      string   `json:"notes"`
+	Files      []string `json:"files"` // the keys that POST /api/uploads gave out
+}
+
+var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
+
+// clean tidies up the form and checks it against the rules. It returns an
+// InputError for the first rule that's broken.
+func (f *Form) clean() error {
+	if !uuidPattern.MatchString(f.ID) {
+		return InputError("Something is wrong with this form. Please reload the page.")
+	}
+
+	f.Nickname = oneLine(f.Nickname)
+	if !hasVisibleText(f.Nickname) {
+		return InputError("Give the dog a nickname.")
+	}
+	if err := checkLength("The nickname", f.Nickname, maxNickname); err != nil {
+		return err
+	}
+
+	if f.Lat == nil || f.Lng == nil {
+		return InputError("Pick the dog's location on the map.")
+	}
+	// The map ends at 85 degrees.
+	if math.Abs(*f.Lat) > 85 || math.Abs(*f.Lng) > 100_000 {
+		return InputError("That location isn't on the map.")
+	}
+	lat, lng := roughLocation(*f.Lat, *f.Lng)
+	f.Lat, f.Lng = &lat, &lng
+
+	f.Breed = oneLine(f.Breed)
+	if err := checkLength("The breed", f.Breed, maxBreed); err != nil {
+		return err
+	}
+
+	var tendencies []string
+	for _, tendency := range f.Tendencies {
+		tendency = oneLine(tendency)
+		if err := checkLength("Each tendency", tendency, maxTendency); err != nil {
+			return err
+		}
+		if hasVisibleText(tendency) {
+			tendencies = append(tendencies, tendency)
+		}
+	}
+	if len(tendencies) > maxTendencies {
+		return InputError(fmt.Sprintf("A post can have up to %d tendencies.", maxTendencies))
+	}
+	f.Tendencies = tendencies
+
+	f.Notes = strings.TrimSpace(removeControls(f.Notes))
+	if err := checkLength("The notes", f.Notes, maxNotes); err != nil {
+		return err
+	}
+
+	if len(f.Files) > maxFiles {
+		return InputError(fmt.Sprintf("A post can have up to %d photos.", maxFiles))
+	}
+	return nil
+}
+
+// roughLocation rounds a location to 3 decimals, which is about 100 meters.
+// An exact spot could help someone who wants to hurt the dog.
+func roughLocation(lat, lng float64) (float64, float64) {
+	// A map that was dragged around the world gives longitudes like 404
+	// instead of 44.
+	lng = math.Mod(math.Mod(lng+180, 360)+360, 360) - 180
+	return math.Round(lat*1000) / 1000, math.Round(lng*1000) / 1000
+}
+
+// oneLine puts text on one line, with single spaces.
+func oneLine(text string) string {
+	return strings.Join(strings.Fields(removeControls(text)), " ")
+}
+
+// removeControls removes characters that aren't text, except line breaks and
+// tabs. One of them, the zero character, can't be saved in Postgres at all.
+func removeControls(text string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) && r != '\n' && r != '\t' {
+			return -1
+		}
+		return r
+	}, text)
+}
+
+// hasVisibleText is false for empty text, and also for text made only of
+// characters that show nothing.
+func hasVisibleText(text string) bool {
+	return strings.ContainsFunc(text, func(r rune) bool {
+		return unicode.IsGraphic(r) && !unicode.IsSpace(r)
+	})
+}
+
+// checkLength counts characters, not bytes: a Georgian letter is 3 bytes.
+func checkLength(what, text string, most int) error {
+	if utf8.RuneCountInString(text) > most {
+		return InputError(fmt.Sprintf("%s can have up to %d characters.", what, most))
+	}
+	return nil
+}

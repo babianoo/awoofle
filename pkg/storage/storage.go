@@ -12,11 +12,16 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
+	"path"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 )
@@ -32,6 +37,9 @@ var (
 	ErrFileType = errors.New("storage: file type not allowed")
 	// ErrFileSize means the file is empty or too big for its type.
 	ErrFileSize = errors.New("storage: file is empty or too big")
+	// ErrNoUpload means the user has no upload with this key. Maybe it was
+	// never uploaded, was deleted after a day, or is someone else's.
+	ErrNoUpload = errors.New("storage: no such upload")
 )
 
 // fileTypes lists the files we accept, by their Content-Type.
@@ -74,26 +82,16 @@ func NewUpload(ctx context.Context, userID int64, contentType string, size int64
 	if size <= 0 || size > fileType.maxBytes {
 		return Upload{}, ErrFileSize
 	}
-	s, err := settings("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
+	client, bucket, err := connect()
 	if err != nil {
 		return Upload{}, err
 	}
-
-	client := s3.New(s3.Options{
-		Region:       "auto", // the package requires a region, R2 ignores it
-		BaseEndpoint: aws.String("https://" + s["R2_ACCOUNT_ID"] + ".r2.cloudflarestorage.com"),
-		Credentials:  credentials.NewStaticCredentialsProvider(s["R2_ACCESS_KEY_ID"], s["R2_SECRET_ACCESS_KEY"], ""),
-		// By default the package puts a checksum of the file in the link.
-		// We don't have the file here, so it would be the checksum of an
-		// empty one, and wouldn't match what the browser uploads.
-		RequestChecksumCalculation: aws.RequestChecksumCalculationWhenRequired,
-	})
 
 	// The random part keeps uploads from replacing each other, and can't be
 	// guessed.
 	key := fmt.Sprintf("tmp/%d/%s%s", userID, strings.ToLower(rand.Text()), fileType.extension)
 	req, err := s3.NewPresignClient(client).PresignPutObject(ctx, &s3.PutObjectInput{
-		Bucket:        aws.String(s["R2_BUCKET"]),
+		Bucket:        aws.String(bucket),
 		Key:           aws.String(key),
 		ContentType:   aws.String(contentType),
 		ContentLength: aws.Int64(size),
@@ -102,6 +100,80 @@ func NewUpload(ctx context.Context, userID int64, contentType string, size int64
 		return Upload{}, fmt.Errorf("storage: make upload link: %w", err)
 	}
 	return Upload{URL: req.URL, Key: key}, nil
+}
+
+// uploadKey is what the keys made by NewUpload look like. The first part in
+// brackets is the user's id, the second is the random name.
+var uploadKey = regexp.MustCompile(`^tmp/([0-9]+)/([a-z0-9]+\.[a-z0-9]+)$`)
+
+// Keep copies a user's upload out of tmp/, so that it isn't deleted, and
+// returns the copy's key. It returns ErrNoUpload if the user has no such
+// upload.
+//
+// The copy also makes the file final: the upload link may still work for a
+// few minutes, but it can only change the file in tmp/.
+func Keep(ctx context.Context, userID int64, key string) (string, error) {
+	// The key comes from the user's browser, so don't trust it: without this
+	// check, anyone could post someone else's upload.
+	parts := uploadKey.FindStringSubmatch(key)
+	if parts == nil || parts[1] != strconv.FormatInt(userID, 10) {
+		return "", ErrNoUpload
+	}
+	client, bucket, err := connect()
+	if err != nil {
+		return "", err
+	}
+
+	// A new random name, so the same upload can be used twice.
+	kept := "media/" + strings.ToLower(rand.Text()) + path.Ext(parts[2])
+	_, err = client.CopyObject(ctx, &s3.CopyObjectInput{
+		Bucket:     aws.String(bucket),
+		CopySource: aws.String(bucket + "/" + key),
+		Key:        aws.String(kept),
+	})
+	var answer *awshttp.ResponseError
+	if errors.As(err, &answer) && answer.HTTPStatusCode() == http.StatusNotFound {
+		return "", ErrNoUpload
+	}
+	if err != nil {
+		return "", fmt.Errorf("storage: keep upload: %w", err)
+	}
+	return kept, nil
+}
+
+// Delete deletes a file for good. A file that doesn't exist is not an error.
+func Delete(ctx context.Context, key string) error {
+	client, bucket, err := connect()
+	if err != nil {
+		return err
+	}
+	_, err = client.DeleteObject(ctx, &s3.DeleteObjectInput{
+		Bucket: aws.String(bucket),
+		Key:    aws.String(key),
+	})
+	if err != nil {
+		return fmt.Errorf("storage: delete file: %w", err)
+	}
+	return nil
+}
+
+// connect returns what's needed to talk to R2, and our bucket's name. It
+// doesn't send anything yet.
+func connect() (client *s3.Client, bucket string, err error) {
+	s, err := settings("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
+	if err != nil {
+		return nil, "", err
+	}
+	return s3.New(s3.Options{
+		Region:       "auto", // the package requires a region, R2 ignores it
+		BaseEndpoint: aws.String("https://" + s["R2_ACCOUNT_ID"] + ".r2.cloudflarestorage.com"),
+		Credentials:  credentials.NewStaticCredentialsProvider(s["R2_ACCESS_KEY_ID"], s["R2_SECRET_ACCESS_KEY"], ""),
+		// By default the package puts a checksum of the file in upload
+		// links. We don't have the file when we make the link, so it would
+		// be the checksum of an empty one, and wouldn't match what the
+		// browser uploads.
+		RequestChecksumCalculation: aws.RequestChecksumCalculationWhenRequired,
+	}), s["R2_BUCKET"], nil
 }
 
 // PublicURL returns the address where anyone can view the file named key.

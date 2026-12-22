@@ -13,9 +13,10 @@ import (
 // sessionCookie is the name of the cookie that holds the session token.
 const sessionCookie = "session"
 
-// maxFormBytes is the most a request with a form may send. The account forms
-// need far less.
-const maxFormBytes = 8 << 10 // 8 KB
+// maxFormBytes is the most a request with a form may send. The biggest form
+// is a new post: with every field full of letters that take 4 bytes each, it
+// needs about 12 KB. Files don't count, because they go straight to R2.
+const maxFormBytes = 32 << 10 // 32 KB
 
 // signup creates an account and logs the new user in.
 func signup(w http.ResponseWriter, r *http.Request) {

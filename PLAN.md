@@ -105,11 +105,11 @@ How the squares work: a row is 0.0045° of latitude, which is 500 m everywhere. 
 | `GET /api/posts` | everyone | The 20 newest posts. `?before=<id>` gets the next 20 |
 | `GET /api/posts/{id}` | everyone | One post with everything in it |
 
-- [ ] `pkg/posts`: checks the limits above, then saves the post and its contributions in **one transaction**, so there's never half a post.
-- [ ] Before saving, check that each file is there and belongs to the poster, then have R2 copy it from `tmp/` to `media/<random name>`.
-- [ ] The same `form_id` a second time answers with the post that already exists.
-- [ ] `pkg/geocode`: gets the area name from Nominatim, once, when the post is made. First look for a post in the same grid square and use its area name, so Nominatim gets asked less. If it doesn't answer in 5 seconds, say "try again"; the form keeps what was typed.
-- [ ] Posts that were merged into another one (`merged_into`) don't show up in the list.
+- [x] `pkg/posts`: checks the limits above, then saves the post and its contributions in **one transaction**, so there's never half a post.
+- [x] Before saving, check that each file is there and belongs to the poster, then have R2 copy it from `tmp/` to `media/<random name>`.
+- [x] The same `form_id` a second time answers with the post that already exists.
+- [x] `pkg/geocode`: gets the area name from Nominatim, once, when the post is made. First look for a post in the same grid square and use its area name, so Nominatim gets asked less. If it doesn't answer in 5 seconds, say "try again"; the form keeps what was typed.
+- [x] Posts that were merged into another one (`merged_into`) don't show up in the list.
 
 **Done when:** a post made with `curl.exe` comes back from both `GET` routes with the right title, like "Buddy near Vake".
 

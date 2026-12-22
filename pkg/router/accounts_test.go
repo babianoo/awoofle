@@ -40,6 +40,9 @@ func TestAccountRoutes(t *testing.T) {
 		{"logging in by opening a link", "GET", "/api/login", "", 404, "not found"},
 		{"upload link without logging in", "POST", "/api/uploads",
 			`{"type":"image/jpeg","size":1000}`, 401, "log in first"},
+		{"posting without logging in", "POST", "/api/posts", `{}`, 401, "log in first"},
+		{"a post that can't exist", "GET", "/api/posts/buddy", "", 404, "no such post"},
+		{"a bad page of the feed", "GET", "/api/posts?before=x", "", 400, "id of a post"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
