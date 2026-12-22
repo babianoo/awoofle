@@ -29,18 +29,19 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 - [ ] Only logged-in users can post, add contributions or vote. The check is ready (`requireUser` in `pkg/router`); Phases 3 and 5 put it around their routes
 
 ## Phase 3: Posts
-- [ ] "New post" form: nickname and rough location (both required; the location is needed for the "Is this the same dog?" check), breed, tendencies, photo/video, notes
-- [ ] ✅ **Decided:** pick the rough location by clicking on a map (Leaflet) in the "New post" form. Moved here from Phase 4, because every post needs a location
-- [ ] ✅ **Decided:** post title is **nickname + area** ("Buddy near Central Park"). The area name comes from the map pin through OpenStreetMap's free lookup service (Nominatim), looked up once when the post is created. The nickname the poster picked is marked **"first"**
-- [ ] Upload photos/videos from the browser straight to R2, using a one-time upload link from the Go backend (the free plan can't take big files through the server). The page's code uses the link in the background; the user never sees it
-- [ ] Upload UX: show a preview and a progress bar, start uploading as soon as a file is picked, let phones open the camera directly, shrink photos in the browser first, and limit videos (e.g. 30 seconds / 50 MB) with a clear message
-- [ ] ✅ **Decided:** guard against accidental double-posts. Disable the Post button after the first tap, and give each "New post" form a random id (an idempotency key) so the server keeps only one post per id
-- [ ] Post page that shows all of a post's information
-- [ ] Feed page that lists posts
+- [x] "New post" form: nickname and rough location (both required; the location is needed for the "Is this the same dog?" check), breed, tendencies, photo/video, notes
+- [x] ✅ **Decided:** pick the rough location by clicking on a map (Leaflet) in the "New post" form. Moved here from Phase 4, because every post needs a location
+- [x] ✅ **Decided:** post title is **nickname + area** ("Buddy near Central Park"). The area name comes from the map pin through OpenStreetMap's free lookup service (Nominatim), looked up once when the post is created. The nickname the poster picked is marked **"first"**
+- [x] Upload photos/videos from the browser straight to R2, using a one-time upload link from the Go backend (the free plan can't take big files through the server). The page's code uses the link in the background; the user never sees it
+- [x] Upload UX: show a preview and a progress bar, start uploading as soon as a file is picked, let phones open the camera directly, shrink photos in the browser first, and limit videos (e.g. 30 seconds / 50 MB) with a clear message
+- [x] ✅ **Decided:** guard against accidental double-posts. Disable the Post button after the first tap, and give each "New post" form a random id (an idempotency key) so the server keeps only one post per id
+- [x] Post page that shows all of a post's information
+- [x] Feed page that lists posts
+- [ ] Videos (30 seconds / 50 MB). Everything above works for photos; videos moved to after Phase 6, because the ranking matters more
 
-## Phase 4: Map
-- [ ] Map with **Leaflet** + **OpenStreetMap** (free, no API key)
-- [ ] Pin for each post; clicking a pin opens the post
+## Phase 4: Map (done)
+- [x] Map with **Leaflet** + **OpenStreetMap** (free, no API key)
+- [x] Pin for each post; clicking a pin opens a small card, and clicking the card opens the post. Pins that are close together share one round pin with a number
 
 ## Phase 5: Comments and likes
 - [ ] Comments under each post (they act as its description)

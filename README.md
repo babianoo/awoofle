@@ -69,8 +69,27 @@ Reddit uses the same formula for its "Best" comment sort. Further reading: [How 
 Every post has a **rough location**, picked by clicking on a map in the "New post" form. It's required, because the "Is this the same dog?" check needs it to find nearby posts.
 
 The map uses **Leaflet** with **OpenStreetMap**, which is free and needs no API key. (The **Google Maps** JavaScript API was ruled out: it needs a key and a billing account.) The map runs in the visitor's browser, so the free Vercel plan doesn't restrict it.
-- Each post is a pin on the map; clicking a pin opens the post.
-- The pin's area name ("near Central Park") comes from OpenStreetMap's free lookup service (**Nominatim**). It's looked up once when the post is created and used in the post's title.
+- Each post is a pin on the map. Clicking a pin opens a small card, and clicking the card opens the post.
+- The name in the title ("near Central Park") is what the poster calls the place, or else the nearest bigger street or neighborhood from OpenStreetMap's free lookup service (**Nominatim**). It's looked up once when the post is created and used in the post's title.
+
+### Finding What's Near: Grids and Hash Maps:
+Awoofle has to find things that are close together in two places. Both work the same way: divide the space into squares, and use a **hash map** from each square to what's in it. To find what's near a place, look in its own square and the 8 around it. That's always 9 lookups, however many dogs there are.
+
+Looking in the 8 squares around it matters. Two dogs can be right next to each other, but on two sides of a square's edge.
+
+**1. On the ground: "Is this the same dog?"** (`pkg/grid`) The world is divided into squares of about 500 m, and every post is saved with the key of its square, like `9270:37293`. The hash map is a hash index in the database. Rows of squares get shorter towards the poles, because the Earth is round, so each row has its own number of squares.
+
+**2. On the map: pins that are close together** (`js/groups.js`) The map picture is divided into squares of 50 pixels, and dogs within 50 pixels of each other share one round pin with a number. The hash map is a JavaScript `Map`. The dogs are looked at one by one: each one joins the nearest group, or starts a new one.
+
+Each dog only looks at 9 squares, and only a few groups fit in a square, so grouping $n$ dogs takes $O(n)$ time. Comparing every dog with every group takes $O(n^2)$. Measured on a PC, with the dogs spread out over a big map:
+
+| Dogs | With the grid | Comparing everything |
+|---|---|---|
+| 1,000 | 1.5 ms | 12 ms |
+| 10,000 | 17 ms | 960 ms |
+| 40,000 | 86 ms | 15,600 ms |
+
+There is a ready-made library for grouping pins (Leaflet.markercluster), but ours is short and shows how it works.
 
 ### Database and Storing Information:
 The free Vercel plan deletes any files the app saves, so everything is stored in outside services:
