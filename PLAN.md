@@ -1,193 +1,143 @@
-# Awoofle Plan: Phase 1 (Project setup)
+# Awoofle Plan: Phase 2 (Accounts)
 
-The step-by-step plan for Phase 1 of [ROADMAP.md](ROADMAP.md). At the end of Phase 1, Awoofle is online on Vercel, the Go backend answers requests, it can talk to the Neon database, the tables exist, and a test file can be uploaded to Cloudflare R2. There are no accounts, posts or pages beyond the landing page yet; those are Phases 2–4.
+The step-by-step plan for Phase 2 of [ROADMAP.md](ROADMAP.md). At the end of Phase 2, people can sign up, log in and log out on the live site, stay logged in for 30 days, and the backend has a check that later phases use to allow only logged-in users to post, contribute and vote. There are no posts yet; those are Phase 3.
 
-## What we're building on
+Phase 1 (project setup) is done. Its steps are in this file's git history.
 
-| Part | Choice |
+## What we decided
+
+| Question | Decision |
 |---|---|
-| Pages | Plain HTML/CSS/JS. The landing page (`index.html`) stays as it is |
-| Backend | Go, running as a Vercel function |
-| Database | Neon (free Postgres) |
-| Photos and videos | Cloudflare R2 |
-| Hosting | Vercel, free Hobby plan |
+| Login system | Our own, in Go. Passwords hashed with bcrypt, sessions in the database, a random token in a cookie |
+| `Saba` and `saba` | The same username. It's shown the way it was typed at sign up |
+| Logging in | One box that takes an email or a username. If it has an `@`, it's an email |
+| Staying logged in | 30 days from logging in |
+| Checking that emails are real | Not for now: it needs an email-sending service. So there's no "forgot password" either |
 
-## Folder layout
+The rules for what people can type:
+
+| Field | Rule | Why |
+|---|---|---|
+| Username | 3–20 characters: `a–z`, `A–Z`, `0–9`, `_` | No `@`, so it can't be mistaken for an email. No letters from other alphabets that look the same (a Cyrillic `а` for a Latin `a`), so nobody can copy someone's name |
+| Email | Looks like an email. Stored in lowercase | `A@x.com` and `a@x.com` are one account |
+| Password | 8 characters or more, up to 72 **bytes** | bcrypt can't take more than 72 bytes |
+
+## New files
 
 ```
-/
-├── index.html            landing page (unchanged)
-├── logo/                 (unchanged)
-├── api/
-│   └── index.go          the one Vercel function: hands every /api/... request to the router
-├── pkg/                  (not internal/: Vercel builds the function from outside our module, and Go forbids that from importing internal/)
-│   ├── router/           decides which code handles which path (/api/health, ...)
-│   ├── db/               connects to Neon
-│   └── storage/          makes one-time R2 upload links
-├── cmd/
-│   └── dev/main.go       local test server: the landing page + the same router on localhost:3000
-├── db/
-│   └── migrations/
-│       └── 001_init.sql  the tables
-├── go.mod / go.sum
-├── vercel.json           sends every /api/... request to api/index.go
-├── .env.example          the names of the secret settings, without values (committed)
-└── .gitignore            keeps .env.local (the real values) out of git
+├── db/migrations/
+│   └── 002_accounts.sql      usernames ignore upper/lowercase
+├── pkg/
+│   ├── auth/                 passwords, sessions, checking what people typed
+│   └── router/
+│       └── accounts.go       the sign up, log in, log out and "who am I" routes
+├── signup/index.html         the sign up page, at /signup/
+├── login/index.html          the log in page, at /login/
+├── css/site.css              the colors, header and buttons all pages share
+└── js/
+    ├── header.js             shows "Sign up / Log in" or your username
+    └── account-form.js       sends the sign up and log in forms
 ```
 
-Why **one** function instead of one file per endpoint: Vercel turns every `.go` file in `/api` into its own separate function. With one function and a router inside it, all the Go code lives in normal packages, shares one database connection, and works exactly the same locally and on Vercel.
+A page is a folder with an `index.html` in it, because both Vercel and the local server then show it at `/signup/` with no extra settings.
 
-> ⚠️ Don't name the local server `cmd/server/main.go` or `cmd/api/main.go`, and don't put a `main.go` in the root. Vercel treats those names as "run this whole program as one server", a different mode from the one this plan uses.
+## Step 1: Database changes
 
-## Step 1: Accounts
+- [ ] Write `db/migrations/002_accounts.sql`:
 
-- [x] **Vercel:** sign up with GitHub on the free **Hobby** plan, using the account that owns `babianoo/awoofle`. Hobby can't connect to GitHub *organizations*, so the repo must stay under a personal account.
-- [x] **Cloudflare:** sign up and turn on **R2**. It may ask for a card even on the free plan.
-- [x] **Neon:** nothing yet. It's created from inside Vercel in Step 4, which also makes the account.
+  ```sql
+  BEGIN;
 
-## Step 2: Go skeleton and a health check
+  -- "Saba" and "saba" are the same username, so compare them in lowercase.
+  CREATE UNIQUE INDEX users_username_lower_idx ON users (lower(username));
+  ALTER TABLE users DROP CONSTRAINT users_username_key;
 
-- [x] Install the current Go release (1.26 or later). [Vercel's Go runtime](https://vercel.com/docs/functions/runtimes/go) downloads and caches whichever Go version `go.mod` names (the `go` line, or the `toolchain` line if there is one), so local and Vercel builds use the same version.
-- [x] `go mod init github.com/babianoo/awoofle`
-- [x] `pkg/router`: a `http.ServeMux` with one route, `GET /api/health`, which returns `{"ok": true}`.
-- [x] `api/index.go`: the only function. It passes every request to the router:
+  -- 001 says emails are stored lowercased. Make the database insist on it.
+  ALTER TABLE users ADD CONSTRAINT users_email_lower CHECK (email = lower(email));
 
-  ```go
-  package handler
+  -- For clearing out a user's expired sessions when they log in.
+  CREATE INDEX sessions_user_idx ON sessions (user_id);
 
-  import (
-      "net/http"
-
-      "github.com/babianoo/awoofle/pkg/router"
-  )
-
-  func Handler(w http.ResponseWriter, r *http.Request) {
-      router.Mux().ServeHTTP(w, r)
-  }
+  COMMIT;
   ```
 
-- [x] `vercel.json`: send every `/api/...` path to that one function:
+- [ ] Run it in Neon's **SQL Editor**.
 
-  ```json
-  {
-    "$schema": "https://openapi.vercel.sh/vercel.json",
-    "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
-  }
-  ```
+**Done when:** adding `Saba` and then `saba` by hand in the SQL Editor fails the second time. Delete the test row afterwards.
 
-- [x] `cmd/dev/main.go`: a local server for development. It serves the landing page and `logo/` from the repo root, sends `/api/...` to the same router, and reads settings from `.env.local`. Run it with `go run ./cmd/dev` and open http://localhost:3000.
-- [x] `.gitignore`: ignore `.env*` except `.env.example`.
+## Step 2: Passwords and sessions (`pkg/auth`)
 
-**Done when:** http://localhost:3000 shows the landing page, and http://localhost:3000/api/health shows `{"ok": true}`.
+- [ ] Hash and check passwords with [bcrypt](https://pkg.go.dev/golang.org/x/crypto/bcrypt).
+- [ ] Check usernames, emails and passwords against the rules above, with a clear message for each.
+- [ ] Sessions:
+  - **Create:** make a random token, save its SHA-256 hash with an end date 30 days away, and return the token for the cookie. Also delete that user's expired sessions, because the free plan has no background jobs to do it.
+  - **Look up:** find the user for a token, if the session hasn't expired.
+  - **Delete:** for logging out.
+- [ ] Tests for the parts that don't need a database: the rules, and that a password matches its own hash and no other. These are the project's first tests.
 
-## Step 3: Deploy to Vercel
+**Done when:** `go test ./...` passes.
 
-- [x] In Vercel, **Add New → Project**, import `babianoo/awoofle`. Framework preset: **Other**. No build command. Output directory: the repo root.
-- [x] Deploy. Live at https://awoofle.vercel.app
+Why a slow hash (bcrypt) for passwords but a fast one (SHA-256) for tokens: people choose passwords that can be guessed, so each guess has to be slow. A token is random and far too long to guess, so slowing it down would only slow down every page.
 
-**Done when:** `https://<project>.vercel.app` shows the landing page and `https://<project>.vercel.app/api/health` shows `{"ok": true}`.
+## Step 3: The routes
 
-From now on, every push to `main` updates the live site, and a push to any other branch makes a separate **preview** link to try changes on.
+| Route | Takes | Answers |
+|---|---|---|
+| `POST /api/signup` | `email`, `username`, `password` | `201` and the user, already logged in |
+| `POST /api/login` | `login` (email or username), `password` | `200` and the user |
+| `POST /api/logout` | nothing | `204`, session deleted, cookie cleared |
+| `GET /api/me` | nothing | `200` with the user, or `{"user": null}` |
 
-> ⚠️ **Check here first:** Vercel's Go support is marked **Beta**, and its docs don't say whether `api/index.go` can import our own packages, or exactly what path Go sees after the rewrite. (The first deploy showed it can't import `internal/...`, hence `pkg/`. With `pkg/` it works, and Go sees the original path, `/api/health`, after the rewrite. ✅ Checked.) Make the health check also return the path it received (`r.URL.Path`), and confirm both on this first deploy. If the import doesn't work, switch to Vercel's "whole program as one server" mode (`cmd/server/main.go` listening on `PORT`) before writing more code.
+- [ ] Write them in `pkg/router/accounts.go`. The password hash and email never appear in an answer.
+- [ ] Mistakes come back as `{"error": "..."}` with a sentence the page can show: `400` for a broken rule, `409` for a username or email that's taken, `401` for a wrong login.
+- [ ] Let the database decide whether a name is taken: try to add the user and handle the "already exists" error. Checking first and adding after would let two people sign up with one name at the same moment.
+- [ ] A wrong login always says "Wrong email/username or password", never which one. Check a made-up hash when the user doesn't exist, so the answer takes as long either way.
+- [ ] The cookie: `HttpOnly` (the page's JavaScript can't read it), `SameSite=Lax`, 30 days, and `Secure` (HTTPS only) everywhere except localhost.
+- [ ] Wrap the router in Go's [`http.CrossOriginProtection`](https://pkg.go.dev/net/http#CrossOriginProtection), so other websites can't send requests as a logged-in visitor.
+- [ ] Limit how much a request may send (a few KB is plenty here).
+- [ ] `requireUser`: wraps a route and answers `401` if you're not logged in. Phases 3 and 5 put it around posting, contributing and voting.
 
-## Step 4: Connect Neon
+**Done when:** signing up, `/api/me`, logging out and logging in again all work locally with `curl.exe`, including with the username in different upper/lowercase.
 
-- [x] In the Vercel project: **Storage → Create → Neon**, free plan, and connect it to the project. Vercel adds the connection settings (`DATABASE_URL` and others) to the project automatically.
-- [x] Copy them into `.env.local` for local development, from the dashboard or with `vercel env pull .env.local` if you have the Vercel CLI.
-- [x] `pkg/db`: connect with [pgx](https://github.com/jackc/pgx) (`pgxpool`). Use the **pooled** connection address (the host with `-pooler` in it), because many short-lived functions may connect at once. Keep the pool small (2–4 connections). Create the pool once per function instance and reuse it while the instance is warm.
-- [x] Extend `/api/health` to run `SELECT 1` and report `"db": "ok"`. Until `DATABASE_URL` is set it answers `503` with `"db": "not configured"`; if the database can't be reached, `"db": "error"`, with the reason in the logs only.
+## Step 4: The pages
 
-**Done when:** `/api/health` reports `"db": "ok"` both locally and on Vercel.
+- [ ] Move what every page needs (the color variables, header and buttons) from `index.html` into `css/site.css`. The landing page must look the same afterwards. Also fix its "Awoofle" header button, which is closed with `</p>` instead of `</button>`.
+- [ ] `signup/index.html` and `login/index.html`: real `<form>`s with labels, so Enter works, and the right `autocomplete` values, so password managers work.
+- [ ] `js/account-form.js`: sends the form, shows the error under it, turns the button off while waiting, and goes to the landing page when it works.
+- [ ] `js/header.js`: asks `/api/me`, then shows either the **Sign up** and **Log in** buttons, which now open their pages, or the username and a **Log out** button.
+- [ ] Say on the sign up page that a forgotten password can't be reset yet.
 
-## Step 5: Create the tables
+**Done when:** the whole thing works by clicking, on a computer and on a phone-sized window.
 
-- [x] Write `db/migrations/001_init.sql` (draft below; the file is now the real version).
-- [x] Run it in Neon's **SQL Editor**. Later changes go in new numbered files (`002_...sql`), never by editing an old one, so the database can always be rebuilt from scratch in order.
+## Step 5: Put it online
 
-```sql
--- Accounts
-CREATE TABLE users (
-  id            bigserial PRIMARY KEY,
-  email         text NOT NULL UNIQUE,        -- stored lowercased
-  username      text NOT NULL UNIQUE,
-  password_hash text NOT NULL,               -- bcrypt
-  created_at    timestamptz NOT NULL DEFAULT now()
-);
+- [ ] Push to a branch first and try the **preview** link, then merge into `main`.
+- [ ] On the live site: sign up, log out, log in, close the browser and check you're still logged in.
+- [ ] Delete the test accounts in Neon.
 
-CREATE TABLE sessions (
-  token_hash bytea PRIMARY KEY,              -- SHA-256 of the cookie's token, never the token itself
-  user_id    bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  expires_at timestamptz NOT NULL
-);
+> ⚠️ If `.env.local` has the same `DATABASE_URL` as Vercel, your computer and the live site share **one database**: accounts made while testing are real accounts, and deleting rows deletes them for everyone.
 
--- Posts: one row per dog
-CREATE TABLE posts (
-  id          bigserial PRIMARY KEY,
-  user_id     bigint NOT NULL REFERENCES users(id),
-  lat         double precision NOT NULL,     -- current location
-  lng         double precision NOT NULL,
-  cell        text NOT NULL,                 -- grid square key, for "Is this the same dog?"
-  area        text NOT NULL,                 -- "near Central Park", from Nominatim
-  merged_into bigint REFERENCES posts(id),   -- set when this post was merged as a duplicate
-  created_at  timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX posts_cell_idx ON posts USING hash (cell);
+**Done when:** you have an account on https://awoofle.vercel.app.
 
--- Everything users add to a post
-CREATE TABLE contributions (
-  id         bigserial PRIMARY KEY,
-  post_id    bigint NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
-  user_id    bigint NOT NULL REFERENCES users(id),
-  kind       text NOT NULL CHECK (kind IN
-               ('nickname', 'breed', 'location', 'notes', 'tendency', 'comment', 'photo', 'video')),
-  body       text,                           -- the text (nickname, comment, ...)
-  lat        double precision,               -- only for 'location'
-  lng        double precision,
-  media_key  text,                           -- R2 file name, only for 'photo' / 'video'
-  is_first   boolean NOT NULL DEFAULT false, -- the poster's original nickname
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX contributions_post_idx ON contributions (post_id, kind);
+## Settings (environment variables)
 
--- Likes (+1) and dislikes (-1), on a post or on a contribution
-CREATE TABLE votes (
-  user_id         bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  post_id         bigint REFERENCES posts(id) ON DELETE CASCADE,
-  contribution_id bigint REFERENCES contributions(id) ON DELETE CASCADE,
-  value           smallint NOT NULL CHECK (value IN (-1, 1)),
-  created_at      timestamptz NOT NULL DEFAULT now(),
-  CHECK (num_nonnulls(post_id, contribution_id) = 1),  -- exactly one target
-  UNIQUE (user_id, post_id),                           -- one vote per user per post
-  UNIQUE (user_id, contribution_id)                    -- one vote per user per contribution
-);
-CREATE INDEX votes_post_idx ON votes (post_id);
-CREATE INDEX votes_contribution_idx ON votes (contribution_id);
+Phase 2 needs no new ones. Real values go in Vercel's **Settings → Environment Variables** and in your own `.env.local`. Never commit them. `.env.example` lists just the names:
 
--- "Same dog as..." / "Not the same dog" votes
-CREATE TABLE duplicate_votes (
-  user_id      bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  post_id      bigint NOT NULL REFERENCES posts(id) ON DELETE CASCADE,  -- the newer post
-  duplicate_of bigint NOT NULL REFERENCES posts(id) ON DELETE CASCADE,  -- the older post
-  same         boolean NOT NULL,              -- true = "Same dog", false = "Not the same dog"
-  created_at   timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, post_id, duplicate_of)
-);
+```
+DATABASE_URL=            # added by the Neon integration (use the pooled one)
+R2_ACCOUNT_ID=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_BUCKET=awoofle
+R2_PUBLIC_URL=           # the bucket's r2.dev address
 ```
 
-Notes on the design:
-- **Sessions store a hash of the token, not the token.** If someone ever reads the database, they still can't log in as anyone.
-- **The `UNIQUE` rules on `votes` make "one vote per user" a database rule**, not just something the Go code has to remember. They also handle the tricky part of merging duplicates: moving a vote that would give someone two votes on the same post fails, so the merge keeps just one.
-- **`posts.cell` has a hash index.** That's the hash map from the "Is this the same dog?" check, kept in the database because Vercel forgets everything between requests. The grid's square size and key format get decided in Phase 6; the column is ready now.
+## The R2 bucket's settings
 
-**Done when:** all six tables show up in Neon's **Tables** view.
-
-## Step 6: Connect Cloudflare R2
-
-- [x] Create a bucket. Ours is called `awoofle`.
-- [x] Create an **R2 API token** with *Object Read & Write* on that bucket only. Note the **Access Key ID**, **Secret Access Key** and your **Account ID**.
-- [x] Add a **CORS policy** to the bucket, so browsers on our site are allowed to upload to it:
+These live in Cloudflare, not in our code, so they're written down here in case the bucket ever has to be made again:
+- **Name:** `awoofle`, with its public **r2.dev** address turned on. Cloudflare limits how fast that address serves files; a custom domain can replace it later.
+- **API token:** *Object Read & Write*, on that bucket only.
+- **CORS policy**, so browsers on our site may upload to it:
 
   ```json
   [
@@ -200,34 +150,9 @@ Notes on the design:
   ]
   ```
 
-- [x] Turn on the bucket's public **r2.dev** address so uploaded files can be viewed. Cloudflare limits how fast it serves files, so it's for development; a custom domain can replace it later.
-- [x] `pkg/storage`: use the [AWS SDK for Go v2](https://github.com/aws/aws-sdk-go-v2) S3 client with region `auto` and endpoint `https://<account-id>.r2.cloudflarestorage.com`. Make one-time upload links with `PresignPutObject`, valid for 10 minutes.
-- [x] A **temporary** route, `POST /api/uploads/test`, only in the local server (`cmd/dev/uploadtest.go`), that returns `{ "uploadUrl": ..., "key": ..., "publicUrl": ... }`. Test it with:
+> ⚠️ The upload test route, `POST /api/uploads/test`, exists only in the local server (`cmd/dev/uploadtest.go`). Never move it into `pkg/router`: anyone who found it on the live site could upload files to the bucket. Remove it when Phase 3 adds real uploads.
 
-  ```powershell
-  curl.exe -X PUT -H "Content-Type: image/png" --upload-file logo/exported/logo-64.png "<uploadUrl>"
-  ```
-
-- [x] Add the five `R2_...` settings to Vercel too. Nothing on the live site uses them until Phase 3.
-
-**Done when:** the test image opens at its `publicUrl`. (Checked locally.)
-
-> ⚠️ Never move the test route into `pkg/router`: that would put it on the live site, where anyone who finds it could upload files to your bucket. Remove it when Phase 3 adds real uploads.
-
-## Settings (environment variables)
-
-Real values go in Vercel's **Settings → Environment Variables** and in your own `.env.local`. Never commit them. `.env.example` lists just the names:
-
-```
-DATABASE_URL=            # added by the Neon integration (use the pooled one)
-R2_ACCOUNT_ID=
-R2_ACCESS_KEY_ID=
-R2_SECRET_ACCESS_KEY=
-R2_BUCKET=awoofle
-R2_PUBLIC_URL=           # the bucket's r2.dev address
-```
-
-## Vercel Hobby limits that matter for this phase
+## Vercel Hobby limits that matter
 
 - **Deploys:** at most 100 per day, 100 per hour and 60 per 5 minutes, one building at a time. A build can take at most 45 minutes.
 - **Request size:** 4.5 MB per request and per response. That's why uploads go straight to R2.
@@ -236,6 +161,11 @@ R2_PUBLIC_URL=           # the bucket's r2.dev address
 
 ## Open questions for later phases
 
+- **⏳ Forgotten passwords and real emails:** both need an email-sending service. Until then, a forgotten password means a new account, or changing the hash by hand in Neon.
+- **⏳ Password guessing:** nothing stops someone from trying many passwords on one account, except that bcrypt makes each try slow. Before sharing the site widely, limit the tries, either in Vercel's firewall (check what the free plan allows) or by counting them in the database.
+- **Deleting an account:** the database refuses to delete a user who has posts or contributions. Decide what should happen to those first.
+- **Photo location data (Phase 3):** phone photos can contain the GPS spot where they were taken, and our photos are public. Remove it in the browser before uploading.
+- **Upload links (Phase 3):** a link works until it expires, not just once, and each upload replaces the file. Give every upload its own random name.
 - **Location contributions:** when a different `location` contribution becomes the best-scored one, should the post's `lat`, `lng`, `cell` and `area` follow it? Then the pin and title move too. Decide in Phase 6.
 - **Vote counts:** to start, count likes and dislikes with a query each time. If pages get slow, keep running totals on `posts` and `contributions` instead.
 - **⏳ Double-post guard** (from the roadmap): if we build it, `posts` gets one more column for the form's random id.

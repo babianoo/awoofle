@@ -24,7 +24,8 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 
 ## Phase 2: Accounts
 - [ ] ✅ **Decided:** our own login system in Go. Passwords hashed with bcrypt; after logging in, a random session token is saved in a `sessions` table and in a browser cookie
-- [ ] Sign up and log in with email/username
+- [ ] Sign up and log in with email/username. ✅ **Decided:** usernames ignore upper/lowercase, one box takes either the email or the username, and a login lasts 30 days
+- [ ] ⏳ **Revisit later:** checking that emails are real, and "forgot password". Both need an email-sending service
 - [ ] Only logged-in users can post, add contributions or vote
 
 ## Phase 3: Posts
