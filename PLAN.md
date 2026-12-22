@@ -49,11 +49,12 @@ The design brief asks the group about these. Until there are answers, we use the
 │   ├── grid/                 which ~500 m square a place is in, and the 8 around it
 │   ├── geocode/              turns a place into an area name ("Vake")
 │   ├── posts/                creating and reading posts
+│   ├── pages/post.html       one dog's page, at /post/?id=12
 │   └── router/
 │       ├── uploads.go        hands out upload links
-│       └── posts.go          the post routes
+│       ├── posts.go          the post routes
+│       └── pages.go          sends the dog's page
 ├── new/index.html            the "New post" form, at /new/
-├── post/index.html           one dog's page, at /post/?id=12
 ├── feed/index.html           the list of posts, at /feed/
 ├── css/, js/                 their styles and scripts
 └── lib/leaflet/              the map library, version 1.9.4
@@ -154,6 +155,14 @@ Street dogs in Georgia get a colored tag in their ear when they're vaccinated an
 - [x] `/ear-tags/` explains the tags, with sources, and says what we don't know. The menu, the form and the dog's page link to it.
 
 There is no official list of what the colors mean. Yellow is the city's usual one. Green with `MG` and a number is from the charity [Mayhew Georgia](https://georgia.themayhew.org/how-we-help/): those dogs are also vaccinated against four common dog diseases, including distemper and parvo. People also say that green means friendly and red means careful, but others say the color only shows who tagged the dog and when. So the site shows the color without a meaning.
+
+## Extra: link previews
+
+When someone shares a link to a dog, apps like Discord and WhatsApp show a card with its name, details and photo.
+
+- [x] Go sends the page at `/post/` and fills in the tags that those apps read. Vercel keeps each page for 5 minutes, so a card can be that much behind.
+- [x] The landing page, the feed and `/ear-tags/` have the same tags with a fixed text and the logo.
+- [ ] After pushing, share a dog's link in Discord and check the card. Discord remembers old cards for a while; adding `&v=2` to the link makes it look again.
 
 ## Step 6: Videos
 

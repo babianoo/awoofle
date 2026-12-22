@@ -1,6 +1,9 @@
 // Command dev runs Awoofle on your own computer, imitating Vercel:
-// /api/... goes to the Go router, everything else is served as a file
-// from the repo root (so / shows index.html).
+// /api/... and /post/ go to the Go router, everything else is served as a
+// file from the repo root (so / shows index.html).
+//
+// The page at /post/ is built into the program, so after changing
+// pkg/pages/post.html, stop this and run it again.
 //
 // Run it from the repo root:
 //
@@ -30,6 +33,9 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.Handle("/api/", router.Mux())
+	// The pages that Go fills in. vercel.json has the same list.
+	mux.Handle("/post", router.Mux())
+	mux.Handle("/post/", router.Mux())
 	mux.Handle("/", hideDotFiles(http.FileServer(http.Dir("."))))
 
 	// "localhost" means only this computer can open it, not others on the network.

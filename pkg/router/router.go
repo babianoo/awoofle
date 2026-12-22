@@ -1,4 +1,6 @@
-// Package router decides which code handles which /api/... path.
+// Package router decides which code handles which path. That's everything
+// under /api/, and the page of a dog at /post/. A path outside /api/ only gets
+// here if vercel.json and cmd/dev send it here too.
 //
 // Both the Vercel function (api/index.go) and the local dev server
 // (cmd/dev) use this same router, so the backend behaves the same in both.
@@ -38,6 +40,11 @@ func build() http.Handler {
 	m.HandleFunc("POST /api/posts", requireUser(createPost))
 	m.HandleFunc("GET /api/posts", listPosts)
 	m.HandleFunc("GET /api/posts/{id}", getPost)
+
+	// Without the second one, Go would send /post to /post/ with a redirect.
+	// Vercel opens pages both ways, so do the same.
+	m.HandleFunc("GET /post/{$}", postPage)
+	m.HandleFunc("GET /post", postPage)
 
 	// Anything under /api/ that no route above matched.
 	m.HandleFunc("/api/", notFound)

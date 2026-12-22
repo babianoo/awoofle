@@ -3,7 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dog – Awoofle</title>
+  <title>{{.Title}} – Awoofle</title>
+  <!-- What Discord, WhatsApp and others show when someone shares the link.
+       They don't run JavaScript, so pkg/pages fills this in. -->
+  <meta name="description" content="{{.Description}}">
+  <meta property="og:site_name" content="Awoofle">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{.Title}}">
+  <meta property="og:description" content="{{.Description}}">
+  {{- if .URL}}
+  <meta property="og:url" content="{{.URL}}">
+  {{- end}}
+  <meta property="og:image" content="{{.Image}}">
+  <meta name="twitter:card" content="{{if .BigImage}}summary_large_image{{else}}summary{{end}}">
   <link rel="icon" href="/logo/exported/logo-32.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
