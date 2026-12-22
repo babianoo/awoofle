@@ -103,5 +103,16 @@ export function makeVoteButtons(address, counts, name, onSaved = () => {}) {
   }
 }
 
+// makeLikes returns a small thumb with the number of likes, for lists of dogs.
+export function makeLikes(count) {
+  const thumb = document.createElement("span");
+  thumb.className = "thumb";
+  const likes = document.createElement("span");
+  likes.className = "likes";
+  likes.title = count === 1 ? "1 like" : `${count} likes`;
+  likes.append(thumb, String(count));
+  return likes;
+}
+
 // VoteError has a message from the backend that can be shown as it is.
 class VoteError extends Error {}

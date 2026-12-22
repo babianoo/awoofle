@@ -61,6 +61,21 @@ func Newest(ctx context.Context, before int64) (list []Summary, more bool, err e
 	return list, more, err
 }
 
+// voted is a post with the votes on the dog itself.
+type voted struct {
+	id              int64
+	likes, dislikes int
+}
+
+// compareDogs says which of two posts is first under Best, in the feed and in
+// the map's list. With the same score, it's the newest.
+func compareDogs(a, b voted) int {
+	return cmp.Or(
+		rank.Compare(a.likes, a.dislikes, b.likes, b.dislikes),
+		cmp.Compare(b.id, a.id),
+	)
+}
+
 // Best returns the posts with the best score, one page at a time. skip is how
 // many you got already.
 //
@@ -76,10 +91,6 @@ func Best(ctx context.Context, skip int) (list []Summary, more bool, err error) 
 		return nil, false, err
 	}
 
-	type voted struct {
-		id              int64
-		likes, dislikes int
-	}
 	rows, err := pool.Query(ctx,
 		`SELECT posts.id, count(*) FILTER (WHERE votes.value = 1), count(*) FILTER (WHERE votes.value = -1)
 		 FROM posts LEFT JOIN votes ON votes.post_id = posts.id
@@ -96,12 +107,7 @@ func Best(ctx context.Context, skip int) (list []Summary, more bool, err error) 
 	}
 
 	skip = min(skip, len(all)) // so that a huge number can't cause trouble
-	best := rank.Top(all, skip+pageSize+1, func(a, b voted) int {
-		return cmp.Or(
-			rank.Compare(a.likes, a.dislikes, b.likes, b.dislikes),
-			cmp.Compare(b.id, a.id), // the newest first
-		)
-	})
+	best := rank.Top(all, skip+pageSize+1, compareDogs)
 	best = best[min(skip, len(best)):]
 	if len(best) > pageSize {
 		best, more = best[:pageSize], true

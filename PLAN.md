@@ -115,7 +115,9 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 
 ## Step 7: A list next to the map
 
-- [ ] A list of the dogs that are on the screen, with the same **Best** and **Newest** tabs. On phones it slides up from the bottom.
+- [x] A list of the dogs that are on the screen, with the same **Best** and **Newest** tabs. On phones it slides up from the bottom.
+- [x] `GET /api/pins` also sends each dog's place under Best, so the page never has to sort or know the score.
+- [x] Pointing at a dog in the list lights up its pin.
 
 **Done when:** dragging the map changes the list.
 

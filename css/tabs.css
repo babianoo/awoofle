@@ -1,0 +1,34 @@
+/* The Best and Newest tabs, in the feed and next to the big map. In the feed
+   they're links, because each has its own address. On the map they're buttons,
+   because the page stays. */
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tabs a,
+.tabs button {
+  padding: 0.35rem 1.1rem;
+  font-size: 1.1rem;
+  color: var(--charcoal);
+  text-decoration: none;
+  background: white;
+  border: 2px solid var(--charcoal);
+  border-radius: 999px;
+}
+
+.tabs a:hover,
+.tabs button:hover { background: var(--cream); }
+
+/* The tab you're on. */
+.tabs a[aria-current],
+.tabs button[aria-pressed="true"] {
+  color: var(--cream);
+  background: var(--charcoal);
+}
+
+.tabs :focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}

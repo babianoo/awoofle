@@ -77,8 +77,6 @@ Where Awoofle uses it:
 - **On a post:** the best-scored nickname, breed, location and notes are shown, and comments, tendencies and photos are sorted by score. Another nickname needs at least 3 likes to replace the first one, so that nobody can rename a dog alone. Everything else people suggested, with its votes, is in a side panel. Comments have their votes on the page.
 - **In the feed and the map's list:** posts are sorted by the score of the dog itself under **Best**. A **Newest** tab sorts them by date instead, for recent sightings.
 
-The map's list is the next step, and isn't built yet.
-
 Two problems that the formula doesn't solve:
 - **Ties:** 0 likes and 5 dislikes score exactly 0, the same as no votes at all. So with the same score, fewer dislikes come first. After that it's the oldest, or the newest for comments and dogs.
 - **Hiding bad things:** something with more dislikes than likes disappears from the page once it's 3 days old, or right away with 3 dislikes. Our first idea was to also hide everything old without any likes. But while only a few people vote, that's almost everything, and good photos would disappear too.
@@ -105,6 +103,7 @@ Every post has a **rough location**, picked by clicking on a map in the "New pos
 
 The map uses **Leaflet** with **OpenStreetMap**, which is free and needs no API key. (The **Google Maps** JavaScript API was ruled out: it needs a key and a billing account.) The map runs in the visitor's browser, so the free Vercel plan doesn't restrict it.
 - Each post is a pin on the map. Clicking a pin opens a small card, and clicking the card opens the post.
+- Next to the map is a list of the dogs on the screen, which changes when you move the map. The map gets all dogs once, already with their place under **Best**. Leaving things out of a sorted list keeps it sorted, so moving the map takes $O(n)$ and never has to sort again or ask the server.
 - The name in the title ("near Central Park") is what the poster calls the place, or else the nearest bigger street or neighborhood from OpenStreetMap's free lookup service (**Nominatim**). It's looked up once when the location is added and used in the post's title.
 - Dogs move around, so anyone can add another place with **Seen somewhere else**. The pin, the title and the search for dogs nearby always use the location with the best score.
 

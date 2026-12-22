@@ -1,8 +1,12 @@
-/* The big map. It fills the screen under the header. */
+/* The big map. It fills the screen under the header, together with the list next
+   to it (css/map-list.css). */
 
 .big-map {
   position: relative;
   flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 23rem 1fr;
+  overflow: hidden;
   height: calc(100vh - 74px);
   height: calc(100dvh - 74px);           /* follows a phone's address bar */
   font-family: var(--font);
@@ -14,6 +18,35 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+.map-part {
+  position: relative;
+  min-width: 0;
+}
+
+/* Phones: the list is under the map. Opening it makes the map smaller, so that
+   it never covers any dogs or the credits. */
+@media (max-width: 900px) {
+  .big-map {
+    --bar-height: 3.4rem;
+    --list-height: 60%;
+    --slide: 0.25s;
+    display: block;
+  }
+
+  .map-part { height: calc(100% - var(--bar-height)); }
+
+  /* Only once the list is there, or you'd see an empty part for a moment. */
+  .dog-list.open + .map-part {
+    height: calc(100% - var(--list-height));
+    transition: height 0s var(--slide);
+  }
+}
+
+/* For people who told their device that they don't want things to move. */
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .big-map { --slide: 0s; }
 }
 
 .big-map .map {
@@ -140,10 +173,16 @@
   box-shadow: 0 0 0 2px var(--charcoal);
 }
 
+/* "lit" is the pin of the dog you point at in the list. */
+.group-pin.lit,
 .group-pin:hover {
   color: var(--charcoal);
   background: var(--cream);
   border-color: var(--charcoal);
+}
+
+.leaflet-marker-icon:not(.group-pin).lit {
+  filter: hue-rotate(110deg) drop-shadow(0 0 5px var(--charcoal));
 }
 
 .group-pin:focus-visible {

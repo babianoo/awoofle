@@ -1,6 +1,7 @@
 // The big map: a pin for every dog. Tapping a pin opens a small card, and
 // tapping the card opens the dog's page. Dogs that are close together get one
-// round pin with a number. Tapping that zooms in until they come apart.
+// round pin with a number. Tapping that zooms in until they come apart. Next to
+// the map is a list of the dogs on the screen (js/map-list.js).
 //
 // People wrote what's on the cards, so only use textContent, never innerHTML.
 // See js/post.js. Leaflet reads a text as HTML too, so always give it an
@@ -9,6 +10,7 @@
 import { groupPins } from "/js/groups.js";
 import { logInFirst } from "/js/log-in.js";
 import { createMap, findMe, TBILISI } from "/js/map.js";
+import { setUpMapList } from "/js/map-list.js";
 import { timeAgo } from "/js/time.js";
 
 const map = createMap(document.querySelector(".map"), { wheelZoom: true });
@@ -20,6 +22,7 @@ let groups = []; // all of them, at the current zoom
 const shown = new Map(); // the ones on the map: group → its marker
 const message = document.querySelector(".map-message");
 const locationButton = document.querySelector(".use-location");
+const list = setUpMapList(document.querySelector(".dog-list"), { onPoint: lightUp });
 
 // How the cards look (Leaflet calls them popups).
 const CARD = { className: "dog-popup", minWidth: 210, maxWidth: 210 };
@@ -41,8 +44,13 @@ function readAddress() {
 map.on("moveend", () => {
   const { lat, lng } = map.getCenter().wrap(); // wrap: the world repeats sideways
   const parts = [map.getZoom(), Number(lat.toFixed(5)), Number(lng.toFixed(5))];
-  history.replaceState(null, "", "#" + parts.join("/"));
+  history.replaceState(history.state, "", "#" + parts.join("/"));
 });
+
+// Opening the list on a phone makes the map smaller. Leaflet only notices when
+// the whole window changes. This also slides the map up a bit, so that the dogs
+// in the middle stay in the middle.
+new ResizeObserver(() => map.invalidateSize({ animate: true })).observe(map.getContainer());
 
 // Someone changed the address by hand, or opened a link to another part.
 window.addEventListener("hashchange", () => {
@@ -77,6 +85,7 @@ try {
 } catch (error) {
   console.error(error);
   message.textContent = "We couldn't load the dogs. Check your internet and reload the page.";
+  list.say("No dogs to show");
 }
 
 async function loadPins() {
@@ -90,6 +99,9 @@ async function loadPins() {
   // sends "moveend" after zooming too, right after "zoomend".
   map.on("zoomend", () => regroup(pins));
   map.on("moveend", showGroups);
+  list.setPins(pins);
+  list.showArea(map.getBounds());
+  map.on("moveend", () => list.showArea(map.getBounds()));
   message.textContent = pins.length === 0 ? "No dogs here yet. Be the first to post one!" : "";
 }
 
@@ -114,6 +126,13 @@ function showGroups() {
       markers.removeLayer(shown.get(group));
       shown.delete(group);
     }
+  }
+}
+
+// lightUp shows which pin belongs to a dog in the list. With null, none is lit.
+function lightUp(pin) {
+  for (const [group, marker] of shown) {
+    marker.getElement()?.classList.toggle("lit", pin !== null && group.pins.includes(pin));
   }
 }
 

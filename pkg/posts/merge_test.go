@@ -26,7 +26,7 @@ func TestFindDoubles(t *testing.T) {
 		{16, bob, "comment", "So cute!"},       // one person wrote it on both
 		{17, ann, "comment", "So cute!"},       // someone else did
 		{18, ann, "photo", ""},                 // photos have no text, but aren't the same
-		{19, ann, "location", "41.701 44.8"}, // 100 meters away
+		{19, ann, "location", "41.701 44.8"},   // 100 meters away
 		{20, bob, "nickname", "ლეო"},
 		{21, bob, "location", "41.7 44.8"}, // the same spot
 	}

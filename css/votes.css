@@ -1,4 +1,5 @@
-/* The like and dislike buttons of js/votes.js, and the likes in the feed. */
+/* The like and dislike buttons of js/votes.js, and the likes in the feed and in the
+   map's list. */
 
 .votes {
   display: flex;

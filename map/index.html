@@ -20,7 +20,10 @@
   <link rel="stylesheet" href="/lib/leaflet/leaflet.css">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="stylesheet" href="/css/map.css">
+  <link rel="stylesheet" href="/css/votes.css">
+  <link rel="stylesheet" href="/css/tabs.css">
   <link rel="stylesheet" href="/css/big-map.css">
+  <link rel="stylesheet" href="/css/map-list.css">
   <!-- defer keeps the order: Leaflet runs before the scripts that need it. -->
   <script defer src="/lib/leaflet/leaflet.js"></script>
   <script type="module" src="/js/header.js"></script>
@@ -40,9 +43,28 @@
   </header>
   <main class="big-map">
     <h1>Map</h1>
-    <div class="map" role="application" aria-label="Map of all the dogs"></div>
-    <p class="map-message" role="status">Loading…</p>
-    <button type="button" class="small-button use-location">Use my location</button>
+    <!-- js/map-list.js fills this in. The bar is only there on phones, and opens
+         the list. -->
+    <section class="dog-list" aria-label="Dogs on the screen">
+      <button type="button" class="list-bar" aria-expanded="false" aria-controls="list-content"><span class="list-count">Loading…</span></button>
+      <div class="list-content" id="list-content">
+        <div class="list-top">
+          <p class="list-count" role="status">Loading…</p>
+          <div class="tabs" role="group" aria-label="Order">
+            <button type="button" data-sort="best">Best</button>
+            <button type="button" data-sort="newest">Newest</button>
+          </div>
+        </div>
+        <p class="list-empty" hidden>There are no dogs on this part of the map. Zoom out or drag the map to find some.</p>
+        <ul></ul>
+        <button type="button" class="small-button show-more" hidden>Show more</button>
+      </div>
+    </section>
+    <div class="map-part">
+      <div class="map" role="application" aria-label="Map of all the dogs"></div>
+      <p class="map-message" role="status">Loading…</p>
+      <button type="button" class="small-button use-location">Use my location</button>
+    </div>
   </main>
 
   <!-- Vercel Web Analytics: counts visits, no cookies -->
