@@ -23,10 +23,10 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 - [x] Write the database tables: `users`, `sessions`, `posts`, `contributions`, `votes` (likes and dislikes), `duplicate_votes`
 
 ## Phase 2: Accounts
-- [ ] ✅ **Decided:** our own login system in Go. Passwords hashed with bcrypt; after logging in, a random session token is saved in a `sessions` table and in a browser cookie
-- [ ] Sign up and log in with email/username. ✅ **Decided:** usernames ignore upper/lowercase, one box takes either the email or the username, and a login lasts 30 days
+- [x] ✅ **Decided:** our own login system in Go. Passwords hashed with bcrypt; after logging in, a random session token is saved in a `sessions` table and in a browser cookie
+- [x] Sign up and log in with email/username. ✅ **Decided:** usernames ignore upper/lowercase, one box takes either the email or the username, and a login lasts 30 days
 - [ ] ⏳ **Revisit later:** checking that emails are real, and "forgot password". Both need an email-sending service
-- [ ] Only logged-in users can post, add contributions or vote
+- [ ] Only logged-in users can post, add contributions or vote. The check is ready (`requireUser` in `pkg/router`); Phases 3 and 5 put it around their routes
 
 ## Phase 3: Posts
 - [ ] "New post" form: nickname and rough location (both required; the location is needed for the "Is this the same dog?" check), breed, tendencies, photo/video, notes

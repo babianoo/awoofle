@@ -113,8 +113,8 @@ Why a slow hash (bcrypt) for passwords but a fast one (SHA-256) for tokens: peop
 
 ## Step 5: Put it online
 
-- [ ] Push to `main`.
-- [ ] On the live site: sign up, log out, log in, close the browser and check you're still logged in.
+- [x] Push to `main`.
+- [x] On the live site: sign up, log out, log in, close the browser and check you're still logged in.
 - [ ] Delete the test accounts in Neon.
 
 > ⚠️ If `.env.local` has the same `DATABASE_URL` as Vercel, your computer and the live site share **one database**: accounts made while testing are real accounts, and deleting rows deletes them for everyone.
