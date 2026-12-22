@@ -1,0 +1,63 @@
+/* The ear tags: their colored dots, and the choices in the "New post" form. */
+
+.tag-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.45rem;
+  vertical-align: -0.15rem;
+  border: 2px solid var(--charcoal);
+  border-radius: 50%;
+}
+
+.tag-yellow { background: #F4CB1C; }
+.tag-green { background: #8EDB9B; }      /* minty, like Mayhew Georgia's tags */
+.tag-blue { background: #2F6FD0; }
+.tag-red { background: #D0342C; }
+.tag-orange { background: #F08A24; }
+.tag-black { background: black; }
+.tag-white { background: white; }
+
+/* The links to the page about ear tags. */
+a[href="/ear-tags/"] { color: inherit; }
+
+.tag-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: none;
+}
+
+.tag-choices legend { margin-bottom: 0.3rem; }
+
+.field-group .tag-choices label {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.3rem 0.9rem;
+  background: white;
+  border: 2px solid var(--charcoal);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* The radio button itself is invisible, but still there for the keyboard and
+   for screen readers. */
+.tag-choices input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.field-group .tag-choices label:has(:checked) {
+  color: var(--cream);
+  background: var(--charcoal);
+}
+
+.tag-choices label:has(:checked) .tag-dot { border-color: var(--cream); }
+
+.tag-choices label:has(:focus-visible) {
+  outline: 3px solid var(--mauve);
+  outline-offset: 1px;
+}

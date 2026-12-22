@@ -4,6 +4,7 @@
 // never with innerHTML. Otherwise a "nickname" with code in it would run in
 // every visitor's browser.
 
+import { earTagLabel } from "/js/ear-tags.js";
 import { createMap } from "/js/map.js";
 import { timeAgo } from "/js/time.js";
 
@@ -83,7 +84,8 @@ function showTexts(section, contributions) {
   const list = section.querySelector("ul");
   for (const contribution of contributions) {
     const item = document.createElement("li");
-    item.textContent = contribution.body;
+    if (contribution.kind === "ear_tag") item.append(...earTagLabel(contribution.body));
+    else item.textContent = contribution.body;
     if (contribution.isFirst) {
       const badge = document.createElement("span");
       badge.className = "badge";

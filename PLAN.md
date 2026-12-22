@@ -23,6 +23,7 @@ The limits on what people can type and add:
 |---|---|
 | Nickname (required) | 1–40 characters, any alphabet |
 | Breed | 60 characters |
+| Ear tag | one of 7 colors, or no tag |
 | Tendencies | up to 10, 80 characters each |
 | Notes | 2000 characters |
 | Photos and videos | 6 files together. Photos are shrunk to 1600 pixels; videos up to 30 seconds and 50 MB |
@@ -33,7 +34,7 @@ The design brief asks the group about these. Until there are answers, we use the
 
 | Question in the brief | For now |
 |---|---|
-| 1 and 3. Getting around, and the header when logged in | A menu that drops down from three bars, with **Feed** and **Log in**, or your username and **Log out**. Visitors also get a **Sign up** button in the header. **New post** is a big button on the feed |
+| 1 and 3. Getting around, and the header when logged in | A menu that drops down from three bars, with **Feed**, **Ear tags** and **Log in**, or your username and **Log out**. Visitors also get a **Sign up** button in the header. **New post** is a big button on the feed |
 | 2. Feed and map together or separate | Separate pages |
 | 4. A post without a photo | A plain cream box that says "No photo yet" |
 | 5. The font for long text | The device's normal font for notes, Sniglet for everything else |
@@ -142,6 +143,17 @@ The map pictures and Nominatim are free because volunteers pay for them, and the
 
 **Done when:** everything works by clicking, on a computer and on a phone-sized window.
 
+## Extra: ear tags
+
+Street dogs in Georgia get a colored tag in their ear when they're vaccinated and neutered. A post can say which color the dog has, or that it has none.
+
+- [x] Write `db/migrations/004_ear_tags.sql` and run it in Neon, **before** pushing the code that needs it.
+- [x] The colors are in `pkg/posts/form.go`, `js/ear-tags.js` and `css/ear-tags.css`. To add one, add it in all three.
+- [x] A choice in the "New post" form, and a part on the dog's page.
+- [x] `/ear-tags/` explains the tags, with sources, and says what we don't know. The menu, the form and the dog's page link to it.
+
+There is no official list of what the colors mean. Yellow is the city's usual one. Green with `MG` and a number is from the charity [Mayhew Georgia](https://georgia.themayhew.org/how-we-help/): those dogs are also vaccinated against four common dog diseases, including distemper and parvo. People also say that green means friendly and red means careful, but others say the color only shows who tagged the dog and when. So the site shows the color without a meaning.
+
 ## Step 6: Videos
 
 Videos come last, because they're the hardest part and the phase is useful without them.
@@ -154,7 +166,7 @@ Videos come last, because they're the hardest part and the phase is useful witho
 
 ## Step 7: Put it online
 
-- [ ] Push to `main` and post a real dog from your phone.
+- [x] Push to `main` and post a real dog from your phone.
 - [ ] Check that `tmp/` empties itself after a day.
 
 **Done when:** the dog is in the feed on https://awoofle.vercel.app.

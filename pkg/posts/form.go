@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -24,6 +25,12 @@ const (
 	maxFiles      = 6
 )
 
+// earTags are the ear tags a dog can have. Dogs in Georgia get one when they
+// are vaccinated and neutered, and the color depends on who did it.
+//
+// js/ear-tags.js has the same list with the names to show.
+var earTags = []string{"none", "yellow", "green", "blue", "red", "orange", "black", "white"}
+
 // Form is what the "New post" page sends.
 type Form struct {
 	// ID is a random UUID that the page makes once per form. Sending the
@@ -35,6 +42,7 @@ type Form struct {
 	Lat        *float64 `json:"lat"`
 	Lng        *float64 `json:"lng"`
 	Breed      string   `json:"breed"`
+	EarTag     string   `json:"earTag"` // one of earTags, or empty for "not sure"
 	Tendencies []string `json:"tendencies"`
 	Notes      string   `json:"notes"`
 	Files      []string `json:"files"` // the keys that POST /api/uploads gave out
@@ -70,6 +78,10 @@ func (f *Form) clean() error {
 	f.Breed = oneLine(f.Breed)
 	if err := checkLength("The breed", f.Breed, maxBreed); err != nil {
 		return err
+	}
+
+	if f.EarTag != "" && !slices.Contains(earTags, f.EarTag) {
+		return InputError("Pick one of the ear tag colors.")
 	}
 
 	var tendencies []string

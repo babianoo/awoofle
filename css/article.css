@@ -1,0 +1,43 @@
+/* Pages that are mostly text, like the one about ear tags. */
+
+.article h2,
+.article h3 {
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.article h2 {
+  font-size: 1.8rem;
+  margin: 2.25rem 0 0.6rem;
+}
+
+.article h3 {
+  font-size: 1.35rem;
+  margin: 1.4rem 0 0.3rem;
+}
+
+/* Long text is easier to read in the device's normal font. */
+.article p,
+.article ul {
+  font-family: system-ui, sans-serif;
+  line-height: 1.55;
+  margin-bottom: 0.8rem;
+}
+
+.article ul { padding-left: 1.4rem; }
+
+.article li { margin-bottom: 0.4rem; }
+
+.article a { color: inherit; }
+
+.article a:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}
+
+.sources { font-size: 1rem; }
+
+.checked {
+  font-size: 0.95rem;
+  opacity: 0.8;
+}

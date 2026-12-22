@@ -3,6 +3,7 @@
 // error messages.
 
 import { user } from "/js/header.js";
+import { earTagLabel, earTags } from "/js/ear-tags.js";
 import { createMap, TBILISI } from "/js/map.js";
 import { shrinkPhoto, uploadFile, UploadError } from "/js/upload.js";
 
@@ -191,6 +192,18 @@ function makeRemoveButton(label) {
   return button;
 }
 
+/* ---- Ear tag ---- */
+
+for (const tag of earTags) {
+  const input = document.createElement("input");
+  input.type = "radio";
+  input.name = "earTag";
+  input.value = tag;
+  const label = document.createElement("label");
+  label.append(input, ...earTagLabel(tag));
+  form.querySelector(".tag-choices").append(label);
+}
+
 /* ---- Tendencies ---- */
 
 const tendencyInput = form.querySelector("#tendency");
@@ -274,6 +287,7 @@ form.addEventListener("submit", async (event) => {
         lat,
         lng,
         breed: form.elements.breed.value,
+        earTag: form.elements.earTag.value,
         tendencies: tendencies.map((tendency) => tendency.text),
         notes: form.elements.notes.value,
         files: photos.map((photo) => photo.key),

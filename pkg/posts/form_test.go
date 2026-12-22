@@ -39,6 +39,8 @@ func TestCleanAccepts(t *testing.T) {
 		"only what's required": func(f *Form) {},
 		"a Georgian nickname":  func(f *Form) { f.Nickname = strings.Repeat("ბ", 40) },
 		"an emoji nickname":    func(f *Form) { f.Nickname = "🐕" },
+		"an ear tag":           func(f *Form) { f.EarTag = "green" },
+		"no ear tag":           func(f *Form) { f.EarTag = "none" },
 		"everything at the max": func(f *Form) {
 			f.Notes = strings.Repeat("ა", 2000)
 			f.Tendencies = make10("x")
@@ -64,6 +66,7 @@ func TestCleanRefuses(t *testing.T) {
 		"no location":            func(f *Form) { f.Lat = nil },
 		"a location off the map": func(f *Form) { f.Lat = number(91) },
 		"a long breed":           func(f *Form) { f.Breed = strings.Repeat("a", 61) },
+		"an unknown ear tag":     func(f *Form) { f.EarTag = "purple" },
 		"a long tendency":        func(f *Form) { f.Tendencies = []string{strings.Repeat("a", 81)} },
 		"too many tendencies":    func(f *Form) { f.Tendencies = append(make10("x"), "y") },
 		"long notes":             func(f *Form) { f.Notes = strings.Repeat("a", 2001) },

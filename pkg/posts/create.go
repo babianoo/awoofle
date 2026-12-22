@@ -193,6 +193,9 @@ func save(ctx context.Context, pool *pgxpool.Pool, userID int64, form Form, cell
 	if form.Breed != "" {
 		text("breed", form.Breed, false)
 	}
+	if form.EarTag != "" {
+		text("ear_tag", form.EarTag, false)
+	}
 	for _, tendency := range form.Tendencies {
 		text("tendency", tendency, false)
 	}
