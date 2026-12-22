@@ -18,6 +18,7 @@ func (e InputError) Error() string { return string(e) }
 
 const (
 	maxNickname   = 40
+	maxPlace      = 60
 	maxBreed      = 60
 	maxTendency   = 80
 	maxTendencies = 10
@@ -41,6 +42,7 @@ type Form struct {
 	// a real place in the sea near Africa.
 	Lat        *float64 `json:"lat"`
 	Lng        *float64 `json:"lng"`
+	Place      string   `json:"place"` // what people call the place, or empty
 	Breed      string   `json:"breed"`
 	EarTag     string   `json:"earTag"` // one of earTags, or empty for "not sure"
 	Tendencies []string `json:"tendencies"`
@@ -74,6 +76,14 @@ func (f *Form) clean() error {
 	}
 	lat, lng := roughLocation(*f.Lat, *f.Lng)
 	f.Lat, f.Lng = &lat, &lng
+
+	f.Place = oneLine(f.Place)
+	if !hasVisibleText(f.Place) {
+		f.Place = "" // look it up instead
+	}
+	if err := checkLength("The name of the place", f.Place, maxPlace); err != nil {
+		return err
+	}
 
 	f.Breed = oneLine(f.Breed)
 	if err := checkLength("The breed", f.Breed, maxBreed); err != nil {

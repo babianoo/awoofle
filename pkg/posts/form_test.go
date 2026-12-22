@@ -15,6 +15,7 @@ func goodForm() Form {
 func TestCleanTidiesUp(t *testing.T) {
 	f := goodForm()
 	f.Nickname = "  Big \n Buddy\x00 "
+	f.Place = " \u200b "
 	f.Tendencies = []string{" barks at cars ", "", "   "}
 	f.Notes = "\n Limps a bit.\r\n\nFriendly! \n"
 	if err := f.clean(); err != nil {
@@ -22,6 +23,9 @@ func TestCleanTidiesUp(t *testing.T) {
 	}
 	if f.Nickname != "Big Buddy" {
 		t.Errorf("nickname is %q", f.Nickname)
+	}
+	if f.Place != "" {
+		t.Errorf("place is %q, so it won't be looked up", f.Place)
 	}
 	if !slices.Equal(f.Tendencies, []string{"barks at cars"}) {
 		t.Errorf("tendencies are %q", f.Tendencies)
@@ -65,6 +69,7 @@ func TestCleanRefuses(t *testing.T) {
 		"a long nickname":        func(f *Form) { f.Nickname = strings.Repeat("a", 41) },
 		"no location":            func(f *Form) { f.Lat = nil },
 		"a location off the map": func(f *Form) { f.Lat = number(91) },
+		"a long place":           func(f *Form) { f.Place = strings.Repeat("a", 61) },
 		"a long breed":           func(f *Form) { f.Breed = strings.Repeat("a", 61) },
 		"an unknown ear tag":     func(f *Form) { f.EarTag = "purple" },
 		"a long tendency":        func(f *Form) { f.Tendencies = []string{strings.Repeat("a", 81)} },

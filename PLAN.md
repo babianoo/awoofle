@@ -22,6 +22,7 @@ The limits on what people can type and add:
 | Field | Limit |
 |---|---|
 | Nickname (required) | 1–40 characters, any alphabet |
+| Name of the place | 60 characters |
 | Breed | 60 characters |
 | Ear tag | one of 7 colors, or no tag |
 | Tendencies | up to 10, 80 characters each |
@@ -109,7 +110,7 @@ How the squares work: a row is 0.0045° of latitude, which is 500 m everywhere. 
 - [x] `pkg/posts`: checks the limits above, then saves the post and its contributions in **one transaction**, so there's never half a post.
 - [x] Before saving, check that each file is there and belongs to the poster, then have R2 copy it from `tmp/` to `media/<random name>`.
 - [x] The same `form_id` a second time answers with the post that already exists.
-- [x] `pkg/geocode`: gets the area name from Nominatim, once, when the post is made. First look for a post in the same grid square and use its area name, so Nominatim gets asked less. If it doesn't answer in 5 seconds, say "try again"; the form keeps what was typed.
+- [x] `pkg/geocode`: gets the name of the nearest bigger street from Nominatim, or of the neighborhood if there is none, once, when the post is made. Posters can write the name of the place themselves, because the map doesn't know everything: it has no name for the path around Turtle Lake. Then Nominatim isn't asked at all. If it doesn't answer in 5 seconds, say "try again"; the form keeps what was typed.
 - [x] Posts that were merged into another one (`merged_into`) don't show up in the list.
 
 **Done when:** a post made with `curl.exe` comes back from both `GET` routes with the right title, like "Buddy near Vake".

@@ -27,9 +27,9 @@ func pretendService(t *testing.T, status int, answer string) *http.Request {
 
 func TestArea(t *testing.T) {
 	for _, tt := range []struct{ name, answer, want string }{
-		{"the smallest area wins", `{"address":{"city":"Tbilisi","suburb":"Vake","road":"Chavchavadze Avenue"}}`, "Vake"},
+		{"a street", `{"address":{"road":"Kote Marjanishvili Street","quarter":"Kveda Chugureti","suburb":"Chugureti District","city":"Tbilisi"}}`, "Kote Marjanishvili Street"},
 		{"a village", `{"address":{"village":"Dzegvi","county":"Mtskheta","country":"Georgia"}}`, "Dzegvi"},
-		{"never a street", `{"address":{"road":"Rustaveli Avenue","city":"Tbilisi"}}`, "Tbilisi"},
+		{"a path without a name", `{"address":{"quarter":"Vake","suburb":"Vake District","city":"Tbilisi"}}`, "Vake"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			pretendService(t, 200, tt.answer)

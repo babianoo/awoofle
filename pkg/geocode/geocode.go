@@ -1,5 +1,5 @@
-// Package geocode turns a place on the map into the name of its area, like
-// "Vake", for the titles of posts.
+// Package geocode turns a place on the map into a name that people know, like
+// "Kote Marjanishvili Street" or "Vake", for the titles of posts.
 //
 // It asks Nominatim, OpenStreetMap's free lookup service. Volunteers pay for
 // it, and it blocks sites that break its rules, so read them before changing
@@ -39,17 +39,18 @@ const (
 // ErrNoArea means there is nothing with a name there, such as in the sea.
 var ErrNoArea = errors.New("geocode: no area at this place")
 
-// areaKinds are the parts of an address that make a good area name, best
-// first: small enough to be useful, big enough that people know it. Streets
-// and house numbers are left out, because the location is meant to be rough.
+// areaKinds are the parts of an address that make a good name, best first:
+// small enough to be useful, big enough that people know it. House numbers are
+// left out, because the location is meant to be rough.
 var areaKinds = []string{
-	"neighbourhood", "suburb", "quarter", "city_district", "borough",
+	"road", "neighbourhood", "quarter", "suburb", "city_district", "borough",
 	"village", "hamlet", "town", "city", "municipality", "county", "state", "country",
 }
 
-// Area returns the name of the area that a place is in, in English. It
-// returns ErrNoArea if there is none. Any other error means that the service
-// didn't answer properly, and that trying again may work.
+// Area returns the name of the nearest bigger street in English, or of the
+// area if no street with a name is near. It returns ErrNoArea if there is
+// neither. Any other error means that the service didn't answer properly, and
+// that trying again may work.
 func Area(ctx context.Context, lat, lng float64) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
@@ -65,7 +66,7 @@ func Area(ctx context.Context, lat, lng float64) (string, error) {
 		"format":          {"jsonv2"},
 		"lat":             {strconv.FormatFloat(lat, 'f', -1, 64)},
 		"lon":             {strconv.FormatFloat(lng, 'f', -1, 64)},
-		"zoom":            {"14"}, // neighborhoods, not streets or houses
+		"zoom":            {"16"}, // bigger streets, but no alleys or houses
 		"accept-language": {"en"},
 	}
 	req, err := http.NewRequestWithContext(ctx, "GET", strings.TrimRight(base, "/")+"/reverse?"+query.Encode(), nil)

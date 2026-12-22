@@ -59,9 +59,11 @@ func Create(ctx context.Context, userID int64, form Form) (id int64, err error) 
 	}
 
 	cell := grid.Cell(*form.Lat, *form.Lng)
-	area, err := areaName(ctx, pool, cell, *form.Lat, *form.Lng)
-	if err != nil {
-		return 0, err
+	area := form.Place
+	if area == "" {
+		if area, err = lookUpArea(ctx, *form.Lat, *form.Lng); err != nil {
+			return 0, err
+		}
 	}
 
 	photos, err := keepFiles(ctx, userID, form.Files)
@@ -95,20 +97,12 @@ func findByForm(ctx context.Context, pool *pgxpool.Pool, userID int64, formID st
 	return id, nil
 }
 
-// areaName returns the name for the title. If there is already a post in the
-// same grid square, it uses that post's area, so we ask the lookup service
-// as little as possible.
-func areaName(ctx context.Context, pool *pgxpool.Pool, cell string, lat, lng float64) (string, error) {
-	var area string
-	err := pool.QueryRow(ctx, `SELECT area FROM posts WHERE cell = $1 LIMIT 1`, cell).Scan(&area)
-	if err == nil {
-		return area, nil
-	}
-	if !errors.Is(err, pgx.ErrNoRows) {
-		return "", fmt.Errorf("posts: find area: %w", err)
-	}
-
-	area, err = geocode.Area(ctx, lat, lng)
+// lookUpArea finds a name for the title, for posters who didn't write one.
+//
+// It doesn't reuse the name of another post nearby: a grid square has many
+// streets in it, and the other name may be something its poster made up.
+func lookUpArea(ctx context.Context, lat, lng float64) (string, error) {
+	area, err := geocode.Area(ctx, lat, lng)
 	if errors.Is(err, geocode.ErrNoArea) {
 		return "", InputError("There's nothing on the map there. Move the pin to where you saw the dog.")
 	}

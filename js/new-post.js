@@ -286,6 +286,7 @@ form.addEventListener("submit", async (event) => {
         nickname: form.elements.nickname.value,
         lat,
         lng,
+        place: form.elements.place.value,
         breed: form.elements.breed.value,
         earTag: form.elements.earTag.value,
         tendencies: tendencies.map((tendency) => tendency.text),
