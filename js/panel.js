@@ -126,7 +126,7 @@ export function setUpPanel(dialog, getPost, { onVote, onDelete, onClose }) {
 
   function makeEntry(post, contribution) {
     const item = document.createElement("li");
-    item.className = `panel-entry ${contribution.kind}`;
+    item.className = `panel-entry panel-${contribution.kind}`;
 
     let name;
     if (contribution.kind === "photo") {
