@@ -123,17 +123,18 @@ The map pictures and Nominatim are free because volunteers pay for them, and the
 
 ## Step 4: The "New post" page
 
-- [ ] `/new/`: the nickname and the map come first because they're required, then photos, breed, tendencies and notes.
-- [ ] The map: tap to place the pin, tap again to move it. **Use my location** asks the browser and moves the map there.
-- [ ] Two buttons for photos: **Take a photo**, which opens the camera on a phone, and **Choose files**. Uploading starts right away, with a preview, a progress bar and a way to remove the photo.
-- [ ] The **Post** button waits until the uploads are done, and turns off after the first tap.
-- [ ] Visitors who aren't logged in go to `/login/`, and come back here afterwards.
+- [x] `/new/`: the nickname and the map come first because they're required, then photos, breed, tendencies and notes.
+- [x] The map: tap to place the pin, tap again to move it. **Use my location** asks the browser and moves the map there.
+- [x] Two buttons for photos: **Take a photo**, which opens the camera on a phone, and **Choose files**. Uploading starts right away, with a preview, a progress bar and a way to remove the photo.
+- [x] The **Post** button waits until the uploads are done, and turns off after the first tap.
+- [x] Visitors who aren't logged in go to `/login/`, and come back here afterwards.
 
 **Done when:** you can post a dog with a photo from a phone-sized window.
 
 ## Step 5: The post page and the feed
 
 - [ ] `/post/?id=12`: the title, photos, nickname with its **first** badge, breed, tendencies, notes, a small map, who posted it and when.
+- [ ] After posting, go to the new post's page. For now `/new/` only says that it worked (`showPosted` in `js/new-post.js`).
 - [ ] `/feed/`: cards with a photo and the title, newest first, with a **Show more** button.
 - [ ] A **Feed** link in the header, and a big **New post** button on the feed.
 - [ ] A clear message for a post that doesn't exist, and for a feed with no posts yet.

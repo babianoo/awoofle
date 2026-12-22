@@ -51,12 +51,19 @@ async function logOut(button) {
 
 show(localStorage.getItem("username"));
 
-try {
-  const response = await fetch("/api/me");
-  if (!response.ok) throw new Error(`who am I: ${response.status}`);
-  const { user } = await response.json();
-  show(user ? user.username : null);
-} catch (error) {
-  // The backend can't be reached, so leave the header as it is.
-  console.error(error);
+// Who is logged in, for other scripts to import and wait for: the user, null
+// for a visitor, or undefined if the backend can't be reached.
+export const user = askWhoIAm();
+
+async function askWhoIAm() {
+  try {
+    const response = await fetch("/api/me");
+    if (!response.ok) throw new Error(`who am I: ${response.status}`);
+    const { user } = await response.json();
+    show(user ? user.username : null);
+    return user;
+  } catch (error) {
+    // Leave the header as it is.
+    console.error(error);
+  }
 }

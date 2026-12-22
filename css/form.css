@@ -1,0 +1,51 @@
+/* What all forms share: sign up, log in and "New post". */
+
+.field-group { margin-bottom: 1.1rem; }
+
+.field-group label {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.field {
+  font: inherit;
+  color: inherit;
+  display: block;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  background: white;
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+}
+
+.field:focus {
+  outline: 3px solid var(--mauve);
+  outline-offset: 1px;
+}
+
+.hint {
+  font-size: 0.95rem;
+  margin-top: 0.3rem;
+  opacity: 0.8;
+}
+
+.form-error {
+  background: var(--cream);
+  border: 2px solid var(--mauve);
+  border-radius: 1rem;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.form-error:empty { display: none; }
+
+.submit-button {
+  width: 100%;
+  background: var(--charcoal);
+  border: 2px solid var(--charcoal);
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

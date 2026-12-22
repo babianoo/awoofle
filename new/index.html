@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New post – Awoofle</title>
+  <link rel="icon" href="/logo/exported/logo-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/lib/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/form.css">
+  <link rel="stylesheet" href="/css/new-post.css">
+  <!-- defer keeps the order: Leaflet runs before the scripts that need it. -->
+  <script defer src="/lib/leaflet/leaflet.js"></script>
+  <script type="module" src="/js/header.js"></script>
+  <script type="module" src="/js/new-post.js"></script>
+</head>
+<body>
+  <header>
+    <a class="button navbar-brand-name" href="/">Awoofle</a>
+    <nav class="account">
+      <a class="button" href="/signup/">Sign up</a>
+      <a class="button log-in-button" href="/login/">Log in</a>
+    </nav>
+  </header>
+  <main class="new-post">
+    <form class="post-form" action="/api/posts" method="post">
+      <h1>New post</h1>
+
+      <div class="field-group">
+        <label for="nickname">Nickname</label>
+        <input class="field" id="nickname" name="nickname" maxlength="40" autocomplete="off" aria-describedby="nickname-hint" required>
+        <p class="hint" id="nickname-hint">What would you call this dog?</p>
+      </div>
+
+      <div class="field-group">
+        <p class="group-name">Where did you see the dog?</p>
+        <div class="map" role="application" aria-label="Map. Move it with the arrow keys and press Enter to put the pin in the middle."></div>
+        <p class="hint">Tap the map to place the pin. We only save the rough location, to about 100 meters.</p>
+        <p class="group-message location-message" role="status"></p>
+        <div class="button-row">
+          <button type="button" class="small-button use-location">Use my location</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <p class="group-name">Photos <span class="optional">(optional, up to 6)</span></p>
+        <!-- The buttons open the file field that comes right after them. -->
+        <div class="button-row">
+          <button type="button" class="small-button take-photo">Take a photo</button>
+          <input type="file" accept="image/*" capture="environment" hidden>
+          <button type="button" class="small-button choose-files">Choose files</button>
+          <input type="file" accept="image/*" multiple hidden>
+        </div>
+        <ul class="photos"></ul>
+        <p class="group-message photo-message" role="status"></p>
+      </div>
+
+      <div class="field-group">
+        <label for="breed">Breed <span class="optional">(optional)</span></label>
+        <input class="field" id="breed" name="breed" maxlength="60" autocomplete="off">
+      </div>
+
+      <div class="field-group">
+        <label for="tendency">Tendencies <span class="optional">(optional)</span></label>
+        <div class="add-row">
+          <input class="field" id="tendency" maxlength="80" autocomplete="off" placeholder="Barks at cars" aria-describedby="tendency-hint">
+          <button type="button" class="small-button add-tendency">Add</button>
+        </div>
+        <p class="hint" id="tendency-hint">Things this dog often does. Add them one by one, up to 10.</p>
+        <ul class="tendencies"></ul>
+      </div>
+
+      <div class="field-group">
+        <label for="notes">Notes <span class="optional">(optional)</span></label>
+        <textarea class="field notes" id="notes" name="notes" maxlength="2000" aria-describedby="notes-hint"></textarea>
+        <p class="hint" id="notes-hint">Anything else people should know.</p>
+      </div>
+
+      <p class="form-error" role="alert"></p>
+      <button class="submit-button">Post</button>
+    </form>
+
+    <div class="posted" hidden>
+      <h1></h1>
+      <a class="button small-button" href="/new/">Post another dog</a>
+    </div>
+  </main>
+
+  <!-- Vercel Web Analytics: counts visits, no cookies -->
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
