@@ -56,6 +56,16 @@ func listPosts(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"posts": list, "more": more})
 }
 
+// listPins answers with the pins for the big map.
+func listPins(w http.ResponseWriter, r *http.Request) {
+	pins, err := posts.Pins(r.Context())
+	if err != nil {
+		serverError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"pins": pins})
+}
+
 // getPost answers with one post and everything in it.
 func getPost(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)

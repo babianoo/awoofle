@@ -40,6 +40,7 @@ func build() http.Handler {
 	m.HandleFunc("POST /api/posts", requireUser(createPost))
 	m.HandleFunc("GET /api/posts", listPosts)
 	m.HandleFunc("GET /api/posts/{id}", getPost)
+	m.HandleFunc("GET /api/pins", listPins)
 
 	// Without the second one, Go would send /post to /post/ with a redirect.
 	// Vercel opens pages both ways, so do the same.

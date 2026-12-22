@@ -215,9 +215,9 @@ There is a ready-made library for this (Leaflet.markercluster), but ours is abou
 
 ### Step 1: Send the pins
 
-- [ ] `GET /api/pins`, for everyone: the id, title, place, first photo and date of the newest 1000 dogs. Merged posts are left out, like in the feed.
-- [ ] It sends all of them at once, not only the ones on the screen. 1000 dogs are about 250 KB before compression, and then dragging the map never has to wait. The ground grid from Phase 3 doesn't help here: a map of the whole city covers thousands of its squares.
-- [ ] Tests: the newest come first, there are never more than 1000, and merged posts are missing.
+- [x] `GET /api/pins`, for everyone: the id, title, place, first photo and date of the newest 1000 dogs. Merged posts are left out, like in the feed.
+- [x] It sends all of them at once, not only the ones on the screen. 1000 dogs are about 250 KB before compression, and then dragging the map never has to wait. The ground grid from Phase 3 doesn't help here: a map of the whole city covers thousands of its squares.
+- [x] Tests: the newest come first, there are never more than 1000, and merged posts are missing.
 
 **Done when:** `/api/pins` shows Leonard with his place.
 
