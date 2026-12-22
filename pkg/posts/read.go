@@ -16,9 +16,6 @@ import (
 	"github.com/babianoo/awoofle/pkg/votes"
 )
 
-// pageSize is how many posts the feed gets at once.
-const pageSize = 20
-
 // ErrNotFound means there is no post with this id.
 var ErrNotFound = errors.New("posts: no such post")
 
@@ -55,17 +52,6 @@ type Contribution struct {
 	Mine      bool      `json:"mine"`             // the person who asks added it
 	Hidden    bool      `json:"hidden,omitempty"` // too many people dislike it
 	votes.Counts
-}
-
-// Summary is what the feed shows of a post.
-type Summary struct {
-	ID        int64     `json:"id"`
-	Title     string    `json:"title"`
-	Photo     string    `json:"photo,omitempty"` // empty if it has none
-	Username  string    `json:"username"`
-	CreatedAt time.Time `json:"createdAt"`
-	Likes     int       `json:"likes"` // of the dog and everything about it
-	Dislikes  int       `json:"dislikes"`
 }
 
 func title(nickname, area string) string {
@@ -142,64 +128,4 @@ func Get(ctx context.Context, id, viewer int64) (Post, error) {
 		}
 	}
 	return post, nil
-}
-
-// List returns the newest posts, one page at a time. For the next page, pass
-// the id of the last post you got as before; for the first page, pass 0. more
-// tells whether there is a next page.
-//
-// It asks for posts older than a certain one, and not for "page 2", because
-// new posts push the others down: page 2 would then start with posts you've
-// already seen.
-func List(ctx context.Context, before int64) (list []Summary, more bool, err error) {
-	pool, err := db.Pool()
-	if err != nil {
-		return nil, false, err
-	}
-
-	// Get one more than fits on the page, to see if there is a next page.
-	rows, err := pool.Query(ctx,
-		`SELECT posts.id, posts.area, users.username, posts.created_at, v.likes, v.dislikes
-		 FROM posts
-		 JOIN users ON users.id = posts.user_id
-		 CROSS JOIN LATERAL (
-		   SELECT count(*) FILTER (WHERE value = 1) AS likes,
-		     count(*) FILTER (WHERE value = -1) AS dislikes
-		   FROM votes WHERE post_id = posts.id
-		     OR contribution_id IN (SELECT id FROM contributions WHERE contributions.post_id = posts.id)
-		 ) v
-		 WHERE posts.merged_into IS NULL AND ($1::bigint = 0 OR posts.id < $1::bigint)
-		 ORDER BY posts.id DESC LIMIT $2`, before, pageSize+1)
-	if err != nil {
-		return nil, false, fmt.Errorf("posts: list: %w", err)
-	}
-	list, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (s Summary, err error) {
-		err = row.Scan(&s.ID, &s.Title, &s.Username, &s.CreatedAt, &s.Likes, &s.Dislikes)
-		return s, err // the title is only the area until the next step
-	})
-	if err != nil {
-		return nil, false, fmt.Errorf("posts: list: %w", err)
-	}
-	if len(list) > pageSize {
-		list, more = list[:pageSize], true
-	}
-
-	ids := make([]int64, len(list))
-	for i, s := range list {
-		ids[i] = s.ID
-	}
-	bests, err := findBest(ctx, pool, ids)
-	if err != nil {
-		return nil, false, err
-	}
-	for i := range list {
-		b := bests[list[i].ID]
-		list[i].Title = title(b.nickname, list[i].Title)
-		if b.photoKey != "" {
-			if list[i].Photo, err = storage.PublicURL(b.photoKey); err != nil {
-				return nil, false, err
-			}
-		}
-	}
-	return list, more, nil
 }

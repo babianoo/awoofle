@@ -1,4 +1,5 @@
-// The feed: the newest posts, 20 at a time.
+// The feed, 20 posts at a time. It has two tabs: /feed/ shows the best posts
+// first, and /feed/?sort=newest the newest ones.
 //
 // People wrote what's shown here, so only use textContent, never innerHTML.
 // See js/post.js.
@@ -8,7 +9,12 @@ import { timeAgo } from "/js/time.js";
 const list = document.querySelector(".cards");
 const statusText = document.querySelector(".status");
 const moreButton = document.querySelector(".show-more");
-let last = null; // the id of the last post on the page
+const newest = new URLSearchParams(location.search).get("sort") === "newest";
+const shown = new Set(); // the ids of the posts on the page
+let last = null; // the id of the last post we got
+let received = 0; // how many posts we got, also the ones that were there already
+
+document.querySelector(newest ? ".tab-newest" : ".tab-best").setAttribute("aria-current", "page");
 
 moreButton.addEventListener("click", loadPosts);
 loadPosts();
@@ -17,15 +23,20 @@ async function loadPosts() {
   moreButton.disabled = true;
   statusText.textContent = "Loading…";
   try {
-    const response = await fetch(last === null ? "/api/posts" : `/api/posts?before=${last}`);
+    const response = await fetch(nextPage());
     if (!response.ok) throw new Error(`list posts: ${response.status}`);
     const { posts, more } = await response.json();
 
     for (const post of posts) {
-      list.append(makeCard(post));
+      received++;
       last = post.id;
+      // Votes can change the order while you scroll, and then a post can come
+      // a second time.
+      if (shown.has(post.id)) continue;
+      shown.add(post.id);
+      list.append(makeCard(post));
     }
-    statusText.textContent = last === null ? "No dogs here yet. Be the first to post one!" : "";
+    statusText.textContent = received === 0 ? "No dogs here yet. Be the first to post one!" : "";
     moreButton.textContent = "Show more";
     moreButton.hidden = !more;
   } catch (error) {
@@ -35,6 +46,11 @@ async function loadPosts() {
     moreButton.hidden = false;
   }
   moreButton.disabled = false;
+}
+
+function nextPage() {
+  if (!newest) return `/api/posts?sort=best&skip=${received}`;
+  return last === null ? "/api/posts?sort=newest" : `/api/posts?sort=newest&before=${last}`;
 }
 
 function makeCard(post) {

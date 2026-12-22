@@ -73,11 +73,11 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 
 ## Step 3: Best and Newest
 
-- [ ] Decide what counts for a dog in Best: only the votes on the dog itself, or the total of everything.
-- [ ] `GET /api/posts?sort=best`, with the heap. `&skip=20` gets the next 20.
-- [ ] The two tabs in the feed. The address says which one is open, so the Back button and shared links keep it.
-- [ ] Votes can change the order while someone is scrolling, so the page skips dogs that it already shows.
-- [ ] Measure it: the heap against sorting everything, with 1,000 and 100,000 made-up dogs. Put the numbers in the README.
+- [x] Only the votes on the dog itself count for Best, and not the total that the cards show. Otherwise a dog with many popular comments would beat one that people like more.
+- [x] `GET /api/posts?sort=best`, with the heap. `&skip=20` gets the next 20.
+- [x] The two tabs in the feed. The address says which one is open, so the Back button and shared links keep it.
+- [x] Votes can change the order while someone is scrolling, so the page skips dogs that it already shows.
+- [x] Measure it: the heap against sorting everything, with 1,000 and 100,000 made-up dogs. Put the numbers in the README.
 
 **Done when:** a liked dog is above a newer one in Best, and below it in Newest.
 

@@ -61,9 +61,22 @@ Sorting by % liked would put "Max" (a single vote) first. The Wilson score puts 
 
 Where Awoofle uses it:
 - **On a post:** the best-scored nickname, breed, location and notes are shown, and comments, tendencies and photos are sorted by score. Another nickname needs at least 3 likes to replace the first one, so that nobody can rename a dog alone. Everything else people suggested, with its votes, is in a side panel. Comments have their votes on the page.
-- **In the feed and the map's list:** posts are sorted by score under **Best**. A **Newest** tab sorts them by date instead, for recent sightings.
+- **In the feed and the map's list:** posts are sorted by the score of the dog itself under **Best**. A **Newest** tab sorts them by date instead, for recent sightings.
 
 Reddit uses the same formula for its "Best" comment sort. Further reading: [How Not To Sort By Average Rating](https://www.evanmiller.org/how-not-to-sort-by-average-rating.html) by Evan Miller.
+
+### Finding the Best 20: A Heap:
+The **Best** tab shows 20 dogs at a time. Sorting all $n$ dogs for that would be a waste, because the order of the ones that aren't shown doesn't matter. Instead, `pkg/rank/top.go` looks at every dog once and only remembers the $k$ best ones so far, in a **heap**: a tree where the worst of them is always at the top. Most dogs are worse than that one, and are done after a single comparison. A better one takes its place and sinks to where it belongs.
+
+This takes $O(n \log k)$ time, and sorting takes $O(n \log n)$. Measured on a PC, finding the best 20:
+
+| Dogs | With the heap | Sorting everything |
+|---|---|---|
+| 1,000 | 0.03 ms | 0.32 ms |
+| 10,000 | 0.18 ms | 3.4 ms |
+| 100,000 | 1.5 ms | 38 ms |
+
+Measure it yourself with `go test ./pkg/rank -bench . -run XXX`.
 
 ### Map:
 Every post has a **rough location**, picked by clicking on a map in the "New post" form. It's required, because the "Is this the same dog?" check needs it to find nearby posts.

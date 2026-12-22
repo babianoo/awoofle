@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Feed – Awoofle</title>
   <!-- What Discord, WhatsApp and others show when someone shares the link. -->
-  <meta name="description" content="The newest shelterless dogs that people posted.">
+  <meta name="description" content="Shelterless dogs that people posted.">
   <meta property="og:site_name" content="Awoofle">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Dogs on Awoofle">
-  <meta property="og:description" content="The newest shelterless dogs that people posted.">
+  <meta property="og:description" content="Shelterless dogs that people posted.">
   <meta property="og:url" content="https://awoofle.vercel.app/feed/">
   <meta property="og:image" content="https://awoofle.vercel.app/logo/exported/logo-512.png">
   <meta name="twitter:card" content="summary">
@@ -41,6 +41,10 @@
         <h1>Dogs</h1>
         <a class="button new-post-button" href="/new/">New post</a>
       </div>
+      <nav class="tabs" aria-label="Order">
+        <a class="tab-best" href="/feed/">Best</a>
+        <a class="tab-newest" href="/feed/?sort=newest">Newest</a>
+      </nav>
       <ul class="cards"></ul>
       <p class="status" role="status"></p>
       <button type="button" class="small-button show-more" hidden>Show more</button>

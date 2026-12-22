@@ -22,6 +22,34 @@
   padding: 0.6rem 1.8rem;
 }
 
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.tabs a {
+  padding: 0.35rem 1.1rem;
+  color: var(--charcoal);
+  text-decoration: none;
+  background: white;
+  border: 2px solid var(--charcoal);
+  border-radius: 999px;
+}
+
+.tabs a:hover { background: var(--cream); }
+
+/* The tab you're on. */
+.tabs a[aria-current] {
+  color: var(--cream);
+  background: var(--charcoal);
+}
+
+.tabs a:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}
+
 .cards {
   list-style: none;
   display: grid;
