@@ -30,6 +30,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.Handle("/api/", router.Mux())
+	mux.HandleFunc("POST /api/uploads/test", uploadTest) // temporary, see uploadtest.go
 	mux.Handle("/", hideDotFiles(http.FileServer(http.Dir("."))))
 
 	// "localhost" means only this computer can open it, not others on the network.

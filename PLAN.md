@@ -185,14 +185,14 @@ Notes on the design:
 
 ## Step 6: Connect Cloudflare R2
 
-- [ ] Create a bucket, e.g. `awoofle-media`.
-- [ ] Create an **R2 API token** with *Object Read & Write* on that bucket only. Note the **Access Key ID**, **Secret Access Key** and your **Account ID**.
-- [ ] Add a **CORS policy** to the bucket, so browsers on our site are allowed to upload to it:
+- [x] Create a bucket. Ours is called `awoofle`.
+- [x] Create an **R2 API token** with *Object Read & Write* on that bucket only. Note the **Access Key ID**, **Secret Access Key** and your **Account ID**.
+- [x] Add a **CORS policy** to the bucket, so browsers on our site are allowed to upload to it:
 
   ```json
   [
     {
-      "AllowedOrigins": ["http://localhost:3000", "https://<project>.vercel.app"],
+      "AllowedOrigins": ["http://localhost:3000", "https://awoofle.vercel.app"],
       "AllowedMethods": ["PUT"],
       "AllowedHeaders": ["Content-Type"],
       "MaxAgeSeconds": 3600
@@ -200,17 +200,19 @@ Notes on the design:
   ]
   ```
 
-- [ ] Turn on the bucket's public **r2.dev** address so uploaded files can be viewed. Cloudflare limits how fast it serves files, so it's for development; a custom domain can replace it later.
-- [ ] `pkg/storage`: use the [AWS SDK for Go v2](https://github.com/aws/aws-sdk-go-v2) S3 client with region `auto` and endpoint `https://<account-id>.r2.cloudflarestorage.com`. Make one-time upload links with `PresignPutObject`, valid for 10 minutes.
-- [ ] A **temporary** route, `POST /api/uploads/test`, that returns `{ "uploadUrl": ..., "key": ..., "publicUrl": ... }`. Test it with:
+- [x] Turn on the bucket's public **r2.dev** address so uploaded files can be viewed. Cloudflare limits how fast it serves files, so it's for development; a custom domain can replace it later.
+- [x] `pkg/storage`: use the [AWS SDK for Go v2](https://github.com/aws/aws-sdk-go-v2) S3 client with region `auto` and endpoint `https://<account-id>.r2.cloudflarestorage.com`. Make one-time upload links with `PresignPutObject`, valid for 10 minutes.
+- [x] A **temporary** route, `POST /api/uploads/test`, only in the local server (`cmd/dev/uploadtest.go`), that returns `{ "uploadUrl": ..., "key": ..., "publicUrl": ... }`. Test it with:
 
   ```powershell
   curl.exe -X PUT -H "Content-Type: image/png" --upload-file logo/exported/logo-64.png "<uploadUrl>"
   ```
 
-**Done when:** the test image opens at its `publicUrl`.
+- [ ] Add the five `R2_...` settings to Vercel too. Nothing on the live site uses them until Phase 3.
 
-> ⚠️ Remove the test route (or put it behind login in Phase 2) before telling anyone the site's address. Anyone who finds it could upload files to your bucket.
+**Done when:** the test image opens at its `publicUrl`. (Checked locally.)
+
+> ⚠️ Never move the test route into `pkg/router`: that would put it on the live site, where anyone who finds it could upload files to your bucket. Remove it when Phase 3 adds real uploads.
 
 ## Settings (environment variables)
 
@@ -221,7 +223,7 @@ DATABASE_URL=            # added by the Neon integration (use the pooled one)
 R2_ACCOUNT_ID=
 R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
-R2_BUCKET=awoofle-media
+R2_BUCKET=awoofle
 R2_PUBLIC_URL=           # the bucket's r2.dev address
 ```
 
