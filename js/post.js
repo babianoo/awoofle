@@ -102,4 +102,6 @@ function showMap(place) {
   // the pin: the location was rounded to about 100 meters.
   L.circle(place, { radius: 100, color: "#23232A", weight: 2, fillColor: "#A6768E", fillOpacity: 0.35, interactive: false }).addTo(map);
   L.marker(place, { keyboard: false, interactive: false }).addTo(map);
+  // See readAddress in js/big-map.js. 17 is close enough to tell streets apart.
+  dog.querySelector(".big-map-link").href = "/map/#" + [17, ...place].join("/");
 }

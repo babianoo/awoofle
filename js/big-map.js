@@ -10,7 +10,10 @@ import { groupPins } from "/js/groups.js";
 import { createMap, findMe, TBILISI } from "/js/map.js";
 import { timeAgo } from "/js/time.js";
 
-const map = createMap(document.querySelector(".map"), { wheelZoom: true }).setView(TBILISI, 12);
+const map = createMap(document.querySelector(".map"), { wheelZoom: true });
+const start = readAddress() ?? { place: TBILISI, zoom: 12 };
+map.setView(start.place, start.zoom);
+
 const markers = L.layerGroup().addTo(map);
 let groups = []; // all of them, at the current zoom
 const shown = new Map(); // the ones on the map: group → its marker
@@ -19,6 +22,40 @@ const locationButton = document.querySelector(".use-location");
 
 // How the cards look (Leaflet calls them popups).
 const CARD = { className: "dog-popup", minWidth: 210, maxWidth: 210 };
+
+/* ---- The address ---- */
+
+// The address says which part of the map you see: /map/#15/41.711/44.8 is the
+// zoom, the latitude and the longitude. So the Back button returns to where
+// you were, and you can share a part of the map.
+function readAddress() {
+  const [zoom, lat, lng] = location.hash.slice(1).split("/").map(Number);
+  // Parts that are missing or aren't numbers fail these checks too.
+  const good = zoom >= 0 && zoom <= 19 && Math.abs(lat) <= 85 && Math.abs(lng) <= 180;
+  return good ? { place: [lat, lng], zoom: Math.round(zoom) } : null;
+}
+
+// replaceState and not a normal link, or the Back button would go through
+// every single move of the map.
+map.on("moveend", () => {
+  const { lat, lng } = map.getCenter().wrap(); // wrap: the world repeats sideways
+  const parts = [map.getZoom(), Number(lat.toFixed(5)), Number(lng.toFixed(5))];
+  history.replaceState(null, "", "#" + parts.join("/"));
+});
+
+// Someone changed the address by hand, or opened a link to another part.
+window.addEventListener("hashchange", () => {
+  const view = readAddress();
+  // Leaflet ignores a jump while it's still animating the last one.
+  if (view) map.setView(view.place, view.zoom, { animate: false });
+});
+
+// Vercel's visitor counter sends the address of the page. Leave the place out:
+// after "Use my location", that's where the visitor is.
+window.va ??= (...what) => (window.vaq ??= []).push(what);
+window.va("beforeSend", (event) => ({ ...event, url: event.url.split("#")[0] }));
+
+/* ---- Use my location ---- */
 
 locationButton.addEventListener("click", async () => {
   message.textContent = "";
@@ -31,6 +68,8 @@ locationButton.addEventListener("click", async () => {
   }
   locationButton.disabled = false;
 });
+
+/* ---- Pins ---- */
 
 try {
   const response = await fetch("/api/pins");

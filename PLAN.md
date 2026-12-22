@@ -35,7 +35,7 @@ The design brief asks the group about these. Until there are answers, we use the
 
 | Question in the brief | For now |
 |---|---|
-| 1 and 3. Getting around, and the header when logged in | A menu that drops down from three bars, with **Feed**, **Ear tags** and **Log in**, or your username and **Log out**. Visitors also get a **Sign up** button in the header. **New post** is a big button on the feed |
+| 1 and 3. Getting around, and the header when logged in | A menu that drops down from three bars, with **Feed**, **Map**, **Ear tags** and **Log in**, or your username and **Log out**. Visitors also get a **Sign up** button in the header. **New post** is a big button on the feed |
 | 2. Feed and map together or separate | Separate pages |
 | 4. A post without a photo | A plain cream box that says "No photo yet" |
 | 5. The font for long text | The device's normal font for notes, Sniglet for everything else |
@@ -249,9 +249,10 @@ There is a ready-made library for this (Leaflet.markercluster), but ours is shor
 
 ### Step 4: Connect it to the other pages
 
-- [ ] **Map** in the menu of every page. Do this after the link previews are pushed, because both change the same pages.
-- [ ] Keep the place and zoom in the address, like `/map/#15/41.711/44.8`. Then the Back button returns to where you were, and you can share a part of the map.
-- [ ] **See it on the big map** under the small map on a dog's page.
+- [x] **Map** in the menu of every page. Do this after the link previews are pushed, because both change the same pages.
+- [x] Keep the place and zoom in the address, like `/map/#15/41.711/44.8`. Then the Back button returns to where you were, and you can share a part of the map.
+- [x] **See it on the big map** under the small map on a dog's page.
+- [x] Vercel's visitor counter gets the address without the place. After **Use my location**, the place is where the visitor is.
 
 **Done when:** you can go from the map to a dog and back without losing your place.
 
