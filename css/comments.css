@@ -59,3 +59,13 @@
   white-space: pre-line;                 /* keeps the line breaks */
   overflow-wrap: anywhere;
 }
+
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: 0.6rem;
+}
+
+.show-hidden { margin-top: 1rem; }

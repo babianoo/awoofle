@@ -151,6 +151,14 @@
   white-space: pre-line;                 /* keeps the poster's line breaks */
 }
 
+/* Why something that people dislike isn't on the page, or was behind a button. */
+.why-hidden {
+  margin-top: 0.4rem;
+  padding-left: 0.6rem;
+  font-size: 0.95rem;
+  border-left: 4px solid var(--mauve);
+}
+
 /* ---- Deleting your own things (js/delete-button.js) ---- */
 
 .delete {

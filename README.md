@@ -60,7 +60,7 @@ For example, three nicknames suggested for the same dog:
 Sorting by % liked would put "Max" (a single vote) first. The Wilson score puts "Buddy" first, because 40 out of 50 is much stronger evidence than 1 out of 1.
 
 Where Awoofle uses it:
-- **On a post:** the best-scored nickname, breed, location and notes are shown, and comments, tendencies and photos are sorted by score. Another nickname needs at least 3 likes to replace the first one, so that nobody can rename a dog alone. Everything else people suggested, with its votes, is in a side panel.
+- **On a post:** the best-scored nickname, breed, location and notes are shown, and comments, tendencies and photos are sorted by score. Another nickname needs at least 3 likes to replace the first one, so that nobody can rename a dog alone. Everything else people suggested, with its votes, is in a side panel. Comments have their votes on the page.
 - **In the feed and the map's list:** posts are sorted by score under **Best**. A **Newest** tab sorts them by date instead, for recent sightings.
 
 Reddit uses the same formula for its "Best" comment sort. Further reading: [How Not To Sort By Average Rating](https://www.evanmiller.org/how-not-to-sort-by-average-rating.html) by Evan Miller.

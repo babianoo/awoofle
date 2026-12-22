@@ -1,5 +1,6 @@
-// The side panel on a dog's page, with everything people wrote about the dog
-// and the votes on it. It starts with the votes on the dog itself and a list
+// The side panel on a dog's page, with everything people suggested about the
+// dog and the votes on it. The comments aren't in it: they have their votes on
+// the page itself. It starts with the votes on the dog itself and a list
 // of categories, like "Photos". Each category lists all its entries.
 //
 // The browser's Back button works in it too: from a category to the list, and
@@ -18,7 +19,6 @@ const CATEGORIES = {
   ear_tag: "Ear tags",
   tendency: "Tendencies",
   notes: "Notes",
-  comment: "Comments",
 };
 
 // setUpPanel returns a function that opens the panel. With a kind, like
@@ -138,15 +138,13 @@ export function setUpPanel(dialog, getPost, { onVote, onDelete, onClose }) {
       name = `the photo by ${contribution.username}`;
     } else {
       const text = makeText(contribution);
-      name = ["notes", "comment"].includes(contribution.kind)
-        ? `what ${contribution.username} wrote`
-        : contribution.body;
+      name = contribution.kind === "notes" ? `the notes by ${contribution.username}` : contribution.body;
       if (isCurrent(post, contribution)) text.append(" ", makeBadge("current"));
       item.append(text);
     }
     if (contribution.hidden) {
       const why = document.createElement("p");
-      why.className = "panel-hidden";
+      why.className = "why-hidden";
       why.textContent = "Not on the page, because more people dislike it than like it.";
       item.append(why);
     }

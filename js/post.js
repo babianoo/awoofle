@@ -1,6 +1,6 @@
 // One dog's page, like /post/?id=12. It shows the best of what people wrote
-// about the dog. Everything else, and all the votes, are in the side panel
-// (js/panel.js).
+// about the dog. Everything else, and the votes on it, are in the side panel
+// (js/panel.js). Only the comments have their votes on the page.
 //
 // People wrote what's shown here, so only put it on the page with textContent,
 // never with innerHTML. Otherwise a "nickname" with code in it would run in
@@ -8,7 +8,7 @@
 
 import { setUpAddForm } from "/js/add-form.js";
 import { setUpComments } from "/js/comments.js";
-import { addedBy, makeText, onPage, totalVotes } from "/js/contributions.js";
+import { addedBy, makeText, ofKind, onPage, totalVotes } from "/js/contributions.js";
 import { createMap } from "/js/map.js";
 import { setUpPanel } from "/js/panel.js";
 import { timeAgo } from "/js/time.js";
@@ -43,7 +43,11 @@ function setUp() {
   dog.hidden = false; // before making the map, which has to know its size
   showMap([post.lat, post.lng]);
 
-  const comments = setUpComments(dog.querySelector(".comments-part"), post.id, { onAdded: add, onDelete: remove });
+  const showComments = setUpComments(dog.querySelector(".comments-part"), post.id, {
+    onAdded: add,
+    onDelete: remove,
+    onVote: showTotal,
+  });
 
   let voted = false;
   const openPanel = setUpPanel(document.querySelector(".panel"), () => post, {
@@ -69,7 +73,7 @@ function setUp() {
     showTotal();
     showPhotos();
     for (const section of dog.querySelectorAll("[data-kind]")) showTexts(section);
-    comments(onPage(post, "comment"));
+    showComments(ofKind(post, "comment"));
   }
 
   // add shows something you just added. It returns false if it's there already.

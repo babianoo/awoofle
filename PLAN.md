@@ -14,13 +14,13 @@ Every step works on its own and can go online by itself, so it's fine to stop af
 |---|---|
 | The score | The **Wilson score**, as explained in the README |
 | Same score | Fewer dislikes first, then the oldest. Without the first rule, 0 likes and 5 dislikes would count the same as no votes at all: both score exactly 0 |
-| Where the votes are | In a side panel, not on the dog's page itself. It opens with the votes on the dog and a list of categories, like **Photos**. Each category lists everything people suggested, with the votes and what's current. A back arrow returns to the list |
+| Where the votes are | In a side panel, not on the dog's page itself. It opens with the votes on the dog and a list of categories, like **Photos**. Each category lists everything people suggested, with the votes and what's current. A back arrow returns to the list. Comments aren't in the panel: they keep their like and dislike buttons on the page |
 | On the dog's page | Only the total of all votes on the dog and everything about it. Tapping it opens the panel. The feed shows the same total of likes |
 | Nickname, breed, ear tag, notes | The page shows the best one. The others are in the panel |
 | Tendencies, photos, comments | All of them, the best first. Comments with the same score show the newest first |
 | The title | Uses the best nickname, but another one needs at least **3 likes** to replace the poster's. Otherwise one person with a second account could rename any dog. The poster's own one keeps its **first** badge |
 | Cards for shared links | Keep using only what the poster wrote, the nickname too. Otherwise others could put a rude name on them |
-| Hiding | ⚠️ **Changes the roadmap.** Hidden is what has more dislikes than likes, once it's older than 3 days or has at least 3 dislikes. The panel still shows it, at the bottom and with the reason |
+| Hiding | ⚠️ **Changes the roadmap.** Hidden is what has more dislikes than likes, once it's older than 3 days or has at least 3 dislikes. The panel still shows it, at the bottom and with the reason. Hidden comments are behind a button under the other comments |
 | The feed | Two tabs, **Best** and **Newest**. It opens on Best. Dogs with the same score show the newest first, so without votes the two look the same |
 
 Why the hiding rule changes: the roadmap also hides everything that's older than 3 days and has **no likes**. While only a few people vote, that's almost everything, and Leonard would lose his photo and his ear tag after three days. The new rule only hides what people actually dislike. With 3 dislikes it's quick too, which helps against awful photos.
@@ -69,7 +69,7 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 - [x] After voting, the page changes when you close the panel, and not while you're still reading in it.
 - [x] What you add yourself always shows right away, or has a **See it** button that opens its category.
 
-**Done when:** a comment with 3 dislikes is only in the panel, with the reason why.
+**Done when:** a tendency with 3 dislikes is only in the panel, with the reason why.
 
 ## Step 3: Best and Newest
 

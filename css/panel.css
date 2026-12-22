@@ -148,8 +148,7 @@
 .panel-entry .entry-text { font-size: 1.2rem; }
 
 /* Long text is easier to read in the device's normal font. */
-.panel-entry.notes .entry-text,
-.panel-entry.comment .entry-text {
+.panel-entry.notes .entry-text {
   font-family: system-ui, sans-serif;
   font-size: 1.05rem;
   line-height: 1.5;
@@ -157,13 +156,6 @@
 }
 
 .panel-entry .added-by { margin-top: 0.3rem; }
-
-.panel-hidden {
-  margin-top: 0.4rem;
-  padding-left: 0.6rem;
-  font-size: 0.95rem;
-  border-left: 4px solid var(--mauve);
-}
 
 .panel-actions {
   display: flex;
