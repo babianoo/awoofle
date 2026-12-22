@@ -88,14 +88,14 @@ Why a slow hash (bcrypt) for passwords but a fast one (SHA-256) for tokens: peop
 | `POST /api/logout` | nothing | `204`, session deleted, cookie cleared |
 | `GET /api/me` | nothing | `200` with the user, or `{"user": null}` |
 
-- [ ] Write them in `pkg/router/accounts.go`. The password hash and email never appear in an answer.
-- [ ] Mistakes come back as `{"error": "..."}` with a sentence the page can show: `400` for a broken rule, `409` for a username or email that's taken, `401` for a wrong login.
-- [ ] Let the database decide whether a name is taken: try to add the user and handle the "already exists" error. Checking first and adding after would let two people sign up with one name at the same moment.
-- [ ] A wrong login always says "Wrong email/username or password", never which one. Check a made-up hash when the user doesn't exist, so the answer takes as long either way.
-- [ ] The cookie: `HttpOnly` (the page's JavaScript can't read it), `SameSite=Lax`, 30 days, and `Secure` (HTTPS only) everywhere except localhost.
-- [ ] Wrap the router in Go's [`http.CrossOriginProtection`](https://pkg.go.dev/net/http#CrossOriginProtection), so other websites can't send requests as a logged-in visitor.
-- [ ] Limit how much a request may send (a few KB is plenty here).
-- [ ] `requireUser`: wraps a route and answers `401` if you're not logged in. Phases 3 and 5 put it around posting, contributing and voting.
+- [x] Write them in `pkg/router/accounts.go`. The password hash and email never appear in an answer.
+- [x] Mistakes come back as `{"error": "..."}` with a sentence the page can show: `400` for a broken rule, `409` for a username or email that's taken, `401` for a wrong login.
+- [x] Let the database decide whether a name is taken: try to add the user and handle the "already exists" error. Checking first and adding after would let two people sign up with one name at the same moment.
+- [x] A wrong login always says "Wrong email/username or password", never which one. Check a made-up hash when the user doesn't exist, so the answer takes as long either way.
+- [x] The cookie: `HttpOnly` (the page's JavaScript can't read it), `SameSite=Lax`, 30 days, and `Secure` (HTTPS only). Browsers accept `Secure` cookies on localhost too, except Safari.
+- [x] Wrap the router in Go's [`http.CrossOriginProtection`](https://pkg.go.dev/net/http#CrossOriginProtection), so other websites can't send requests as a logged-in visitor.
+- [x] Limit how much a request may send (a few KB is plenty here).
+- [x] `requireUser`: wraps a route and answers `401` if you're not logged in. Phases 3 and 5 put it around posting, contributing and voting.
 
 **Done when:** signing up, `/api/me`, logging out and logging in again all work locally with `curl.exe`, including with the username in different upper/lowercase.
 
@@ -111,7 +111,7 @@ Why a slow hash (bcrypt) for passwords but a fast one (SHA-256) for tokens: peop
 
 ## Step 5: Put it online
 
-- [ ] Push to a branch first and try the **preview** link, then merge into `main`.
+- [ ] Push to `main`.
 - [ ] On the live site: sign up, log out, log in, close the browser and check you're still logged in.
 - [ ] Delete the test accounts in Neon.
 

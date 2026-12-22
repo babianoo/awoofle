@@ -23,15 +23,42 @@ func Mux() http.Handler {
 	return mux
 }
 
-func build() *http.ServeMux {
+func build() http.Handler {
 	m := http.NewServeMux()
 
 	m.HandleFunc("GET /api/health", health)
 
+	m.HandleFunc("POST /api/signup", signup)
+	m.HandleFunc("POST /api/login", login)
+	m.HandleFunc("POST /api/logout", logout)
+	m.HandleFunc("GET /api/me", me)
+
 	// Anything under /api/ that no route above matched.
 	m.HandleFunc("/api/", notFound)
 
-	return m
+	return limitTime(blockOtherSites(m))
+}
+
+// blockOtherSites refuses requests that another website makes in a visitor's
+// browser. Without it, a page on some other site could post or vote as
+// whoever visits it. GET requests are always let through, so a GET route
+// must never change anything.
+func blockOtherSites(next http.Handler) http.Handler {
+	protection := http.NewCrossOriginProtection()
+	protection.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		writeError(w, http.StatusForbidden, "This request came from another website.")
+	}))
+	return protection.Handler(next)
+}
+
+// limitTime gives up on database work after 10 seconds, so a visitor gets an
+// error instead of a page that loads forever.
+func limitTime(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+		defer cancel()
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
 }
 
 // health reports that the backend is running and whether the database
