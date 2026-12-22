@@ -73,7 +73,16 @@ func getPost(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "There is no such post.")
 		return
 	}
-	post, err := posts.Get(r.Context(), id)
+	// The answer says which votes are yours, so nobody may keep it and give
+	// it to someone else.
+	w.Header().Set("Cache-Control", "private, no-store")
+
+	user, err := currentUser(r) // user.ID stays 0 for visitors
+	if err != nil && !errors.Is(err, auth.ErrNoSession) {
+		serverError(w, r, err)
+		return
+	}
+	post, err := posts.Get(r.Context(), id, user.ID)
 	if errors.Is(err, posts.ErrNotFound) {
 		writeError(w, http.StatusNotFound, "There is no such post.")
 		return

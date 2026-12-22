@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/babianoo/awoofle/pkg/db"
+	"github.com/babianoo/awoofle/pkg/votes"
 )
 
 // mux is built once, when the program starts.
@@ -41,6 +42,9 @@ func build() http.Handler {
 	m.HandleFunc("GET /api/posts", listPosts)
 	m.HandleFunc("GET /api/posts/{id}", getPost)
 	m.HandleFunc("GET /api/pins", listPins)
+
+	m.HandleFunc("PUT /api/posts/{id}/vote", voteOn(votes.OnPost))
+	m.HandleFunc("PUT /api/contributions/{id}/vote", voteOn(votes.OnContribution))
 
 	// Without the second one, Go would send /post to /post/ with a redirect.
 	// Vercel opens pages both ways, so do the same.

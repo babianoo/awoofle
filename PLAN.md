@@ -53,11 +53,11 @@ The limits on what people can type and add:
 
 ## Step 1: Votes in the backend
 
-- [ ] The two vote routes, in a new package, `pkg/votes`. One SQL statement saves a new vote or changes the old one (`ON CONFLICT ... DO UPDATE`), so two fast taps can't make two votes.
-- [ ] Refuse votes on your own things, with a clear message.
-- [ ] `GET /api/posts/{id}` sends the counts, and your own votes if you're logged in. The answer is then different for everyone, so tell Vercel and browsers not to keep it (`Cache-Control: private, no-store`).
-- [ ] The feed's posts get their counts too.
-- [ ] Tests on a throwaway database: like, change, take back, vote twice, vote on your own, on something that doesn't exist, and without logging in.
+- [x] The two vote routes, in a new package, `pkg/votes`. One SQL statement saves a new vote or changes the old one (`ON CONFLICT ... DO UPDATE`), so two fast taps can't make two votes.
+- [x] Refuse votes on your own things, with a clear message.
+- [x] `GET /api/posts/{id}` sends the counts, and your own votes if you're logged in. The answer is then different for everyone, so tell Vercel and browsers not to keep it (`Cache-Control: private, no-store`).
+- [x] The feed's posts get their counts too.
+- [x] Tests on a throwaway database: like, change, take back, vote twice, vote on your own, on something that doesn't exist, and without logging in.
 
 **Done when:** a vote sent twice counts once.
 

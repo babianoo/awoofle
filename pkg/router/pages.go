@@ -57,7 +57,7 @@ func postForCard(r *http.Request) (*posts.Post, error) {
 	// The visitor sees nothing until this is done, so don't wait too long.
 	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
 	defer cancel()
-	post, err := posts.Get(ctx, id)
+	post, err := posts.Get(ctx, id, 0) // 0: this page is the same for everyone
 	if err != nil {
 		return nil, err
 	}

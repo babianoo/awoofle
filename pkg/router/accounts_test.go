@@ -41,6 +41,8 @@ func TestAccountRoutes(t *testing.T) {
 		{"upload link without logging in", "POST", "/api/uploads",
 			`{"type":"image/jpeg","size":1000}`, 401, "log in first"},
 		{"posting without logging in", "POST", "/api/posts", `{}`, 401, "log in first"},
+		{"voting without logging in", "PUT", "/api/posts/1/vote", `{"vote":1}`, 401, "log in first"},
+		{"voting on a comment without logging in", "PUT", "/api/contributions/1/vote", `{"vote":1}`, 401, "log in first"},
 		{"a post that can't exist", "GET", "/api/posts/buddy", "", 404, "no such post"},
 		{"a bad page of the feed", "GET", "/api/posts?before=x", "", 400, "id of a post"},
 	}

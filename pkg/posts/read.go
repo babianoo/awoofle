@@ -13,6 +13,7 @@ import (
 
 	"github.com/babianoo/awoofle/pkg/db"
 	"github.com/babianoo/awoofle/pkg/storage"
+	"github.com/babianoo/awoofle/pkg/votes"
 )
 
 // pageSize is how many posts the feed gets at once.
@@ -31,6 +32,8 @@ type Post struct {
 	Username      string         `json:"username"` // who posted it
 	CreatedAt     time.Time      `json:"createdAt"`
 	Contributions []Contribution `json:"contributions"` // oldest first
+	Mine          bool           `json:"mine"`          // the person who asks posted it
+	votes.Counts
 }
 
 // Contribution is one thing somebody added to a post. Which fields it has
@@ -46,6 +49,8 @@ type Contribution struct {
 	IsFirst   bool      `json:"isFirst,omitempty"` // the poster's own nickname
 	Username  string    `json:"username"`
 	CreatedAt time.Time `json:"createdAt"`
+	Mine      bool      `json:"mine"` // the person who asks added it
+	votes.Counts
 }
 
 // Summary is what the feed shows of a post.
@@ -55,14 +60,18 @@ type Summary struct {
 	Photo     string    `json:"photo,omitempty"` // empty if it has none
 	Username  string    `json:"username"`
 	CreatedAt time.Time `json:"createdAt"`
+	Likes     int       `json:"likes"`
+	Dislikes  int       `json:"dislikes"`
 }
 
 func title(nickname, area string) string {
 	return nickname + " near " + area
 }
 
-// Get returns one post with everything in it, or ErrNotFound.
-func Get(ctx context.Context, id int64) (Post, error) {
+// Get returns one post with everything in it, or ErrNotFound. viewer is the id
+// of the user who asks, to tell which votes and contributions are theirs, or 0
+// for a visitor.
+func Get(ctx context.Context, id, viewer int64) (Post, error) {
 	pool, err := db.Pool()
 	if err != nil {
 		return Post{}, err
@@ -70,10 +79,18 @@ func Get(ctx context.Context, id int64) (Post, error) {
 
 	post := Post{ID: id}
 	err = pool.QueryRow(ctx,
-		`SELECT posts.area, posts.lat, posts.lng, users.username, posts.created_at
+		`SELECT posts.area, posts.lat, posts.lng, users.username, posts.created_at,
+		   posts.user_id = $2, v.likes, v.dislikes, v.mine
 		 FROM posts JOIN users ON users.id = posts.user_id
-		 WHERE posts.id = $1`, id).
-		Scan(&post.Area, &post.Lat, &post.Lng, &post.Username, &post.CreatedAt)
+		 CROSS JOIN LATERAL (
+		   SELECT count(*) FILTER (WHERE value = 1) AS likes,
+		     count(*) FILTER (WHERE value = -1) AS dislikes,
+		     coalesce(sum(value) FILTER (WHERE user_id = $2), 0) AS mine
+		   FROM votes WHERE post_id = posts.id
+		 ) v
+		 WHERE posts.id = $1`, id, viewer).
+		Scan(&post.Area, &post.Lat, &post.Lng, &post.Username, &post.CreatedAt,
+			&post.Mine, &post.Likes, &post.Dislikes, &post.MyVote)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Post{}, ErrNotFound
 	}
@@ -82,15 +99,23 @@ func Get(ctx context.Context, id int64) (Post, error) {
 	}
 
 	rows, err := pool.Query(ctx,
-		`SELECT c.id, c.kind, c.body, c.lat, c.lng, c.media_key, c.is_first, users.username, c.created_at
+		`SELECT c.id, c.kind, c.body, c.lat, c.lng, c.media_key, c.is_first, users.username, c.created_at,
+		   c.user_id = $2, v.likes, v.dislikes, v.mine
 		 FROM contributions c JOIN users ON users.id = c.user_id
-		 WHERE c.post_id = $1 ORDER BY c.id`, id)
+		 CROSS JOIN LATERAL (
+		   SELECT count(*) FILTER (WHERE value = 1) AS likes,
+		     count(*) FILTER (WHERE value = -1) AS dislikes,
+		     coalesce(sum(value) FILTER (WHERE user_id = $2), 0) AS mine
+		   FROM votes WHERE contribution_id = c.id
+		 ) v
+		 WHERE c.post_id = $1 ORDER BY c.id`, id, viewer)
 	if err != nil {
 		return Post{}, fmt.Errorf("posts: get contributions: %w", err)
 	}
 	post.Contributions, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (c Contribution, err error) {
 		var mediaKey *string
-		err = row.Scan(&c.ID, &c.Kind, &c.Body, &c.Lat, &c.Lng, &mediaKey, &c.IsFirst, &c.Username, &c.CreatedAt)
+		err = row.Scan(&c.ID, &c.Kind, &c.Body, &c.Lat, &c.Lng, &mediaKey, &c.IsFirst, &c.Username, &c.CreatedAt,
+			&c.Mine, &c.Likes, &c.Dislikes, &c.MyVote)
 		if err == nil && mediaKey != nil {
 			c.URL, err = storage.PublicURL(*mediaKey)
 		}
@@ -124,7 +149,9 @@ func List(ctx context.Context, before int64) (list []Summary, more bool, err err
 
 	// Get one more than fits on the page, to see if there is a next page.
 	rows, err := pool.Query(ctx,
-		`SELECT posts.id, nickname.body, posts.area, photo.media_key, users.username, posts.created_at
+		`SELECT posts.id, nickname.body, posts.area, photo.media_key, users.username, posts.created_at,
+		   (SELECT count(*) FROM votes WHERE post_id = posts.id AND value = 1),
+		   (SELECT count(*) FROM votes WHERE post_id = posts.id AND value = -1)
 		 FROM posts
 		 JOIN users ON users.id = posts.user_id
 		 JOIN contributions nickname ON nickname.post_id = posts.id
@@ -141,7 +168,7 @@ func List(ctx context.Context, before int64) (list []Summary, more bool, err err
 	list, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (s Summary, err error) {
 		var nickname, area string
 		var photo *string
-		err = row.Scan(&s.ID, &nickname, &area, &photo, &s.Username, &s.CreatedAt)
+		err = row.Scan(&s.ID, &nickname, &area, &photo, &s.Username, &s.CreatedAt, &s.Likes, &s.Dislikes)
 		s.Title = title(nickname, area)
 		if err == nil && photo != nil {
 			s.Photo, err = storage.PublicURL(*photo)
