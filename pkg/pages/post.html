@@ -100,34 +100,40 @@
       </section>
       <section class="add-part">
         <button type="button" class="small-button open-add-form">Add something about this dog</button>
+        <!-- js/add-form.js shows either the list of what you can add, or the
+             field for the one you chose. -->
         <form class="add-form" hidden>
-          <div class="field-group">
-            <fieldset class="tag-choices">
-              <legend>What do you want to add?</legend>
-              <label><input type="radio" name="kind" value="photo" checked>Photos and videos</label>
-              <label><input type="radio" name="kind" value="nickname">Nickname</label>
-              <label><input type="radio" name="kind" value="breed">Breed</label>
-              <label><input type="radio" name="kind" value="ear_tag">Ear tag</label>
-              <label><input type="radio" name="kind" value="tendency">Tendency</label>
-              <label><input type="radio" name="kind" value="notes">Notes</label>
-              <label><input type="radio" name="kind" value="location">Seen somewhere else</label>
-            </fieldset>
+          <!-- At the top, so that you see it in both. -->
+          <div class="add-status">
+            <ul class="photos"></ul>
+            <p class="group-message photo-message" role="status"></p>
+            <div class="add-button-row">
+              <p class="done-message" role="status"></p>
+              <button type="button" class="small-button see-added" hidden>See or delete it</button>
+            </div>
           </div>
 
-          <!-- Only the field for the chosen one shows (js/add-form.js). -->
-          <div class="field-group" data-for="photo">
-            <div class="button-row">
+          <div class="add-list">
+            <p class="add-question" tabindex="-1">What do you want to add?</p>
+            <div class="add-choices" role="group" aria-label="Photos and videos">
               <button type="button" class="small-button take-photo">Take a photo</button>
               <input type="file" accept="image/*" capture="environment" hidden>
               <button type="button" class="small-button take-photo">Record a video</button>
               <input type="file" accept="video/*" capture="environment" hidden>
-              <button type="button" class="small-button choose-files">Choose files</button>
+              <button type="button" class="small-button choose-files">Choose photos or videos</button>
               <input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" multiple hidden>
             </div>
-            <ul class="photos"></ul>
-            <p class="group-message photo-message" role="status"></p>
-            <p class="hint">One of them can be a video, up to 30 seconds and 50 MB. Phones save the exact place in a video. We remove that where phones usually put it, but we can't promise that nothing is left.</p>
+            <p class="hint">Photos and videos go on the page as soon as they're uploaded. You can add one video, up to 30 seconds and 50 MB. Phones save the exact place in a video. We remove that where phones usually put it, but we can't promise that nothing is left.</p>
+            <div class="add-choices" role="group" aria-label="Something else">
+              <button type="button" class="small-button" data-add="nickname">Nickname</button>
+              <button type="button" class="small-button" data-add="breed">Breed</button>
+              <button type="button" class="small-button" data-add="ear_tag">Ear tag</button>
+              <button type="button" class="small-button" data-add="tendency">Tendency</button>
+              <button type="button" class="small-button" data-add="notes">Notes</button>
+              <button type="button" class="small-button" data-add="location">Seen somewhere else</button>
+            </div>
           </div>
+
           <div class="field-group" data-for="nickname" hidden>
             <label for="add-nickname">Another nickname</label>
             <input class="field" id="add-nickname" name="nickname" maxlength="40" autocomplete="off">
@@ -137,9 +143,8 @@
             <input class="field" id="add-breed" name="breed" maxlength="60" autocomplete="off">
           </div>
           <div class="field-group" data-for="ear_tag" hidden>
-            <fieldset class="tag-choices ear-tag-choices" data-name="ear_tag">
-              <legend>Color of the ear tag</legend>
-            </fieldset>
+            <p class="add-question" id="add-ear-tag" tabindex="-1">Tap the color of the ear tag to add it.</p>
+            <div class="add-choices ear-tag-buttons" role="group" aria-labelledby="add-ear-tag"></div>
           </div>
           <div class="field-group" data-for="tendency" hidden>
             <label for="add-tendency">Something this dog often does</label>
@@ -150,7 +155,7 @@
             <textarea class="field" id="add-notes" name="notes" maxlength="2000"></textarea>
           </div>
           <div class="field-group" data-for="location" hidden>
-            <p>Where did you see this dog?</p>
+            <p class="add-question" tabindex="-1">Where else did you see this dog?</p>
             <div class="map" role="application" aria-label="Map. Move it with the arrow keys and press Enter to put the pin in the middle."></div>
             <p class="hint">Tap the map to place the pin. The circle is where the dog's pin is now. We only save the rough location, to about 100 meters.</p>
             <p class="group-message location-message" role="status"></p>
@@ -163,10 +168,9 @@
           </div>
 
           <p class="form-error" role="alert"></p>
-          <div class="add-button-row">
+          <div class="add-button-row field-buttons" hidden>
             <button class="small-button add-button">Add</button>
-            <p class="done-message" role="status"></p>
-            <button type="button" class="small-button see-added" hidden>See it</button>
+            <button type="button" class="small-button add-back">Back</button>
           </div>
         </form>
       </section>

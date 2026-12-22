@@ -55,6 +55,7 @@
 .photo img:not([src]) { visibility: hidden; }
 
 .photo[data-state="busy"] :is(img, video),
+.photo[data-state="adding"] :is(img, video),
 .photo[data-state="failed"] :is(img, video) { opacity: 0.45; }
 
 .photo progress {
@@ -65,7 +66,8 @@
   accent-color: var(--charcoal);
 }
 
-.photo:not([data-state="busy"]) progress,
+.photo:not([data-state="busy"], [data-state="adding"]) progress,
+.photo[data-state="adding"] .remove,
 .photo:not([data-state="failed"]) .retry { display: none; }
 
 .photo .retry {

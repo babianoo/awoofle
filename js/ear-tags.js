@@ -29,6 +29,19 @@ export function addEarTagChoices(fieldset) {
   }
 }
 
+// addEarTagButtons adds a button for each tag to an element. onPick gets the
+// tag you tapped.
+export function addEarTagButtons(element, onPick) {
+  for (const tag of Object.keys(NAMES)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "small-button";
+    button.append(...earTagLabel(tag));
+    button.addEventListener("click", () => onPick(tag));
+    element.append(button);
+  }
+}
+
 // earTagLabel returns what to put in an element to show a tag: a colored dot
 // and the name, or only the name for "No tag".
 export function earTagLabel(tag) {

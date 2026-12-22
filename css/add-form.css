@@ -5,6 +5,7 @@
   background: var(--cream-light);
   border: 2px solid var(--charcoal);
   border-radius: 1rem;
+  scroll-margin: 90px 0 1rem;            /* the header would cover its top */
 }
 
 .add-form .field-group { margin-bottom: 1rem; }
@@ -21,12 +22,55 @@
   outline-offset: 2px;
 }
 
+/* Touch screens keep showing the hover colors after a tap. A button you used
+   before would look like it's chosen. */
+@media (hover: none) {
+  .add-form .small-button:hover {
+    color: var(--charcoal);
+    background: white;
+  }
+}
+
+/* Gets the focus when the button that had it is gone, but isn't a button. */
+.add-question:focus { outline: none; }
+
+/* What you can add. Each button does its thing right away. */
+.add-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.add-choices .small-button { min-height: 44px; }  /* big enough for a finger */
+
+.add-list .hint { margin: 0.6rem 0 1rem; }
+
+/* Phones: fill each row, so that the buttons are easier to hit. */
+@media (max-width: 600px) {
+  .add-choices .small-button {
+    flex-grow: 1;
+    padding: 0.4rem 0.8rem;
+  }
+}
+
 .add-button-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem 1rem;
 }
+
+.add-button-row[hidden] { display: none; }
+
+/* How your photos are doing, and "Added. Thank you!". */
+.add-status .photos { margin-top: 0; }
+
+.add-status .add-button-row { margin: 0.6rem 0 1rem; }
+
+.add-status .add-button-row:has(.done-message:empty) { display: none; }
+
+.add-status .group-message { margin-bottom: 1rem; }
 
 /* Long text is easier to read in the device's normal font. */
 .add-form textarea {
