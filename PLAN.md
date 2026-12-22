@@ -4,7 +4,7 @@ The step-by-step plan for Phase 3 of [ROADMAP.md](ROADMAP.md). At the end of Pha
 
 Not in this phase: the big map with all the pins (Phase 4), comments, votes and adding things to someone's post (Phase 5), and "Is this the same dog?" and the **Best** tab (Phase 6). The feed is sorted by newest until then.
 
-Phases 1 (project setup) and 2 (accounts) are done. Their steps are in this file's git history.
+Phases 1 (project setup) and 2 (accounts) are done. Their steps are in this file's git history. Only videos are left in Phase 3, so the plan for [Phase 4, the map](#phase-4-the-map), is here too.
 
 ## What we decided
 
@@ -182,6 +182,74 @@ Videos come last, because they're the hardest part and the phase is useful witho
 **Done when:** the dog is in the feed on https://awoofle.vercel.app.
 
 > ⚠️ If `.env.local` has the same `DATABASE_URL` as Vercel, your computer and the live site share **one database**: posts made while testing show up on the live site.
+
+## Phase 4: The map
+
+At the end of Phase 4, everyone can see all the dogs on one big map and open a dog by its pin. Videos (Step 6 above) can come later; the map doesn't need them.
+
+| Question | Decision |
+|---|---|
+| Where it is | Its own page, `/map/`, with **Map** in the menu under **Feed** |
+| What it shows first | Tbilisi, like the "New post" form, with a **Use my location** button |
+| Tapping a pin | Opens a small card with the photo and the title. Tapping the card opens the dog's page. Going there right away would be annoying on phones, where it's easy to tap the wrong pin |
+| Pins close together | One round pin with a number, like "5". Tapping it zooms in |
+| Several dogs at the same spot | One card that lists all of them. This will happen: locations are rounded to about 100 m, so two dogs in one street often get exactly the same place, and one pin would hide the other |
+| How many dogs | The newest 1000 |
+| A list next to the map | Not yet. It comes with the **Best** and **Newest** tabs in Phase 6 |
+
+There's no database change in this phase, and no new library.
+
+### How the grouping works
+
+This is a **grid + hash map** again, like the one for "Is this the same dog?", but with squares on the **screen** and not on the ground:
+
+1. Divide the screen into squares of about 60 pixels.
+2. Work out which square each pin is in, and use it as the key in a hash map, a JavaScript `Map`: the square → the dogs in it.
+3. Show one pin for each square: a normal one for one dog, a round one with a number for more.
+
+Every dog is looked at once, so this takes **O(n)** time. Comparing every pin with every other one would be O(n²): with 1000 dogs, that's a million steps and not a thousand. It runs again after zooming, because the pins are then further apart on the screen, so the groups split up.
+
+The squares have to stay fixed to the map and not to the edge of the screen. Otherwise the groups would change while you drag the map.
+
+There is a ready-made library for this (Leaflet.markercluster), but ours is about 30 lines, and it's good to show in the presentation.
+
+### Step 1: Send the pins
+
+- [ ] `GET /api/pins`, for everyone: the id, title, place, first photo and date of the newest 1000 dogs. Merged posts are left out, like in the feed.
+- [ ] It sends all of them at once, not only the ones on the screen. 1000 dogs are about 250 KB before compression, and then dragging the map never has to wait. The ground grid from Phase 3 doesn't help here: a map of the whole city covers thousands of its squares.
+- [ ] Tests: the newest come first, there are never more than 1000, and merged posts are missing.
+
+**Done when:** `/api/pins` shows Leonard with his place.
+
+### Step 2: The map page
+
+- [ ] `/map/`: the map fills the screen under the header. It uses `js/map.js`, so it has the same pictures and credits as the other maps.
+- [ ] A pin for every dog, and the card. The photo in a card only loads when the card opens.
+- [ ] Put what people wrote on the page only with `textContent`, never `innerHTML`. Leaflet's cards take HTML by default, so give them an element and not a text.
+- [ ] Clear messages for no dogs yet and for no internet.
+
+**Done when:** you can open Leonard from the map, on a computer and on a phone-sized window.
+
+### Step 3: Groups
+
+- [ ] Group the pins as described above, in its own file, `js/groups.js`.
+- [ ] Tapping a group zooms in on it. If its dogs are at the same spot, or the map can't zoom in any further, show the list instead.
+- [ ] Try it with 1000 made-up dogs on a throwaway database: dragging and zooming have to stay smooth.
+
+**Done when:** 1000 dogs are easy to look through, and no dog is hidden behind another.
+
+### Step 4: Connect it to the other pages
+
+- [ ] **Map** in the menu of every page. Do this after the link previews are pushed, because both change the same pages.
+- [ ] Keep the place and zoom in the address, like `/map/#15/41.711/44.8`. Then the Back button returns to where you were, and you can share a part of the map.
+- [ ] **See it on the big map** under the small map on a dog's page.
+
+**Done when:** you can go from the map to a dog and back without losing your place.
+
+### Step 5: Put it online
+
+- [ ] Push to `main` and try it on your phone.
+- [ ] Check that dragging the map with one finger works, and that you can still reach the menu.
 
 ## Settings (environment variables)
 
