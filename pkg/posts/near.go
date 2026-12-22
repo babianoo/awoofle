@@ -15,8 +15,8 @@ import (
 
 const (
 	// nearMeters is how far apart two posts of the same dog can be for "Is
-	// this the same dog?". The grid finds everything up to 500 meters away.
-	nearMeters = 500
+	// this the same dog?". It can be at most 500: the grid finds no further.
+	nearMeters = 300
 	// maxNear is how many dogs nearby the page asks about.
 	maxNear = 12
 )
@@ -62,7 +62,7 @@ func Near(ctx context.Context, lat, lng float64) ([]Nearby, error) {
 		return nil, fmt.Errorf("posts: near: %w", err)
 	}
 
-	// The 9 squares together are a bit bigger than the circle.
+	// The 9 squares together are a lot bigger than the circle.
 	near = slices.DeleteFunc(near, func(f found) bool { return f.meters > nearMeters })
 	slices.SortFunc(near, func(a, b found) int {
 		return cmp.Or(cmp.Compare(a.meters, b.meters), cmp.Compare(b.id, a.id))

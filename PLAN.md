@@ -29,7 +29,7 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 
 | Question | Decision |
 |---|---|
-| When posting | After placing the pin, the form shows the dogs within 500 m: "Is it one of these?" |
+| When posting | After placing the pin, the form shows the dogs within 300 m: "Is it one of these?" |
 | If it is | What you typed is added to that dog, and you land on its page. What's already there is skipped |
 | Later | On a dog's page, **Same dog as…** suggests one of the dogs nearby. Everyone then sees the suggestion on both pages and can vote **Same dog** or **Not the same dog** |
 | Merging | As soon as there are 3 more votes for "same" than for "not the same". The newer post is merged into the older one |
@@ -50,7 +50,7 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 |---|---|---|
 | **Wilson score** | Sorting everything on a dog's page, and the Best tab | O(1) for one score |
 | **Heap** for the best 20 | The Best tab. Sorting all $n$ dogs to show 20 of them would be a waste. A heap that never holds more than $k$ dogs only throws out the worst one, again and again | O(n log k) and not O(n log n) |
-| **Grid + hash map** | Finding dogs within 500 m. The square was saved with every post since Phase 3 | 9 lookups, however many dogs there are |
+| **Grid + hash map** | Finding dogs within 300 m. The square, about 500 m wide, was saved with every post since Phase 3 | 9 lookups, however many dogs there are |
 | **Union-find** | Merging. If A is merged into B, and later B into C, then A has to lead to C. Each merge points everything straight to the last one (path compression), so an old link is always one step away | O(1) to follow a link |
 
 ## Step 1: The score
@@ -83,7 +83,7 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 
 ## Step 4: Is this the same dog?
 
-- [x] `GET /api/posts/near?lat=&lng=`: looks up the 9 squares, then keeps only what's really within 500 m, the nearest first. At most 12.
+- [x] `GET /api/posts/near?lat=&lng=`: looks up the 9 squares, then keeps only what's really within 300 m, the nearest first. At most 12.
 - [x] In the "New post" form, the dogs nearby show up under the map as soon as the pin is placed, with their photos.
 - [x] **Yes, that's the dog** turns the form into adding: the nickname isn't required anymore, and the button says "Add to Leonard".
 - [x] The backend adds all of it in one go and skips what's already there. The new location isn't added yet; that comes in Step 6.
