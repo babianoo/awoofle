@@ -61,7 +61,7 @@ The design brief asks the group about these. Until there are answers, we use the
 
 ## Step 1: Database and grid
 
-- [ ] Write `db/migrations/003_posts.sql` and run it in Neon:
+- [x] Write `db/migrations/003_posts.sql` and run it in Neon:
 
   ```sql
   BEGIN;
@@ -77,8 +77,8 @@ The design brief asks the group about these. Until there are answers, we use the
   COMMIT;
   ```
 
-- [ ] `pkg/grid`: turns a latitude and longitude into the key of its square, like `"9271:7466"`, and lists the keys of the 8 squares around it. Phase 6 uses it for "Is this the same dog?", but every post has to be saved with its key from the start.
-- [ ] Tests: nearby places share a square or are neighbors, places 2 km apart never are, and squares are about 500 m wide in Tbilisi, on the equator and in Norway.
+- [x] `pkg/grid`: turns a latitude and longitude into the key of its square, like `"9270:37293"`, and lists the keys of the 8 squares around it. Phase 6 uses it for "Is this the same dog?", but every post has to be saved with its key from the start.
+- [x] Tests: nearby places share a square or are neighbors, places 2 km apart never are, and squares are about 500 m wide in Tbilisi, on the equator and in Norway.
 
 **Done when:** the tests pass and the new column shows up in Neon.
 
