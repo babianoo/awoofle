@@ -6,6 +6,7 @@
 // go back to what the backend has, and a message says so.
 
 import { user } from "/js/header.js";
+import { logIn } from "/js/log-in.js";
 
 const LIKE = 1;
 const DISLIKE = -1;
@@ -104,8 +105,3 @@ export function makeVoteButtons(address, counts, name, onSaved = () => {}) {
 
 // VoteError has a message from the backend that can be shown as it is.
 class VoteError extends Error {}
-
-// logIn sends a visitor to log in, and then back to this page.
-export function logIn() {
-  location.href = "/login/?next=" + encodeURIComponent(location.pathname + location.search);
-}

@@ -6,8 +6,8 @@
 // See js/post.js.
 
 import { user } from "/js/header.js";
+import { logIn } from "/js/log-in.js";
 import { makeDogItem } from "/js/same-dog.js";
-import { logIn } from "/js/votes.js";
 
 const SAME = 1;
 const NOT_SAME = -1;
@@ -75,6 +75,7 @@ export function setUpSameVotes(dog, getPost) {
     try {
       const { id, lat, lng, sameDog } = getPost();
       const response = await fetch(`/api/posts/near?lat=${lat}&lng=${lng}`);
+      if (response.status === 401) return logIn(); // logged out in the meantime
       if (!response.ok) throw new Error(`dogs nearby: ${response.status}`);
       const known = new Set([id, ...sameDog.map((other) => other.id)]);
       const others = (await response.json()).posts.filter((other) => !known.has(other.id));

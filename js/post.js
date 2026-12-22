@@ -9,6 +9,7 @@
 import { setUpAddForm } from "/js/add-form.js";
 import { setUpComments } from "/js/comments.js";
 import { addedBy, makeText, ofKind, onPage, totalVotes } from "/js/contributions.js";
+import { logInFirst } from "/js/log-in.js";
 import { createMap } from "/js/map.js";
 import { setUpPanel } from "/js/panel.js";
 import { goToMerged, setUpSameVotes } from "/js/same-votes.js";
@@ -25,17 +26,19 @@ let photo; // the photo that's shown big
 try {
   post = await getPost(id);
   if (post) setUp();
-  else statusText.textContent = "There is no such post. Maybe the link is wrong.";
+  else if (post === null) statusText.textContent = "There is no such post. Maybe the link is wrong.";
 } catch (error) {
   console.error(error);
   statusText.textContent = "We couldn't load this post. Check your internet and reload the page.";
 }
 
 // getPost returns null if there is no such post. If it was merged into another
-// one, it returns that one.
+// one, it returns that one. If you aren't logged in, it sends you to log in and
+// returns nothing.
 async function getPost(id) {
   if (!/^\d+$/.test(id)) return null;
   const response = await fetch(`/api/posts/${id}`);
+  if (response.status === 401) return logInFirst();
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`get post: ${response.status}`);
   return (await response.json()).post;
@@ -44,8 +47,8 @@ async function getPost(id) {
 function setUp() {
   statusText.hidden = true;
   dog.hidden = false; // before making the map, which has to know its size
-  // Vercel keeps pages for a few minutes, so an old link doesn't always get
-  // sent to the right address (see postPage in pkg/router).
+  // The backend sends old links to the right address (see postPage in
+  // pkg/router), but not if it had trouble with the database just then.
   if (address.has("from") || post.id !== Number(id)) {
     dog.querySelector(".merged-message").hidden = false;
     history.replaceState(history.state, "", `/post/?id=${post.id}`);

@@ -4,6 +4,8 @@
 // Only a dog's page needs this. When someone shares a link, Discord, WhatsApp
 // and others read the page to make a card with a title, a text and a photo.
 // They don't run JavaScript, so that has to be in the page from the start.
+// They only get a general card now, because only logged-in users can see dogs
+// (see postPage in pkg/router).
 // Everything else on the page still comes from js/post.js.
 package pages
 

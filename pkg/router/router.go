@@ -38,12 +38,14 @@ func build() http.Handler {
 
 	m.HandleFunc("POST /api/uploads", requireUser(newUpload))
 
+	// Everything about the dogs needs an account, also reading it: these are
+	// real dogs, and not everyone who comes across the site should find them.
 	m.HandleFunc("POST /api/posts", requireUser(createPost))
-	m.HandleFunc("GET /api/posts", listPosts)
-	m.HandleFunc("GET /api/posts/near", nearPosts)
-	m.HandleFunc("GET /api/posts/{id}", getPost)
+	m.HandleFunc("GET /api/posts", requireUser(listPosts))
+	m.HandleFunc("GET /api/posts/near", requireUser(nearPosts))
+	m.HandleFunc("GET /api/posts/{id}", requireUser(getPost))
 	m.HandleFunc("POST /api/posts/{id}/contributions", requireUser(addToPost))
-	m.HandleFunc("GET /api/pins", listPins)
+	m.HandleFunc("GET /api/pins", requireUser(listPins))
 
 	m.HandleFunc("PUT /api/posts/{id}/vote", voteOn(votes.OnPost))
 	m.HandleFunc("PUT /api/posts/{id}/same-dog", requireUser(voteSameDog))

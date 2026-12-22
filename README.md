@@ -187,6 +187,7 @@ We tested merging on a real Postgres, 12 times: each time with 2 merges and 8 co
 ### Safety and Privacy:
 **For the dogs:**
 - We only save a rough location, rounded to about 100 m. An exact one could help someone who wants to hurt the dog.
+- Only people who are logged in can see the dogs: the feed, the map and each dog's page. A link to a dog shows nothing about it in Discord or WhatsApp either.
 - Phones hide the exact place in every photo. The browser draws each photo again before uploading it, and the drawing doesn't have that. It also makes a photo of 5 MB a few hundred KB.
 - We never say that an ear tag's color means a dog is friendly. Some travel blogs do, but we found no city, vet or charity that says so. What we do know, with sources, is on the [ear tags page](https://awoofle.vercel.app/ear-tags/).
 
@@ -199,7 +200,6 @@ We tested merging on a real Postgres, 12 times: each time with 2 merges and 8 co
 - What people write is only ever shown as text, so a "nickname" with code in it doesn't run in anyone's browser.
 - Other websites can't vote or post for someone who is logged in here.
 - An upload link only works for 10 minutes, and only for a file of the type and size it was made for. Photos go to a temporary folder first and are copied when they're posted. Unused ones are deleted after a day, and nobody can swap a photo later.
-- The card that Discord or WhatsApp shows of a shared link only has what the poster wrote. Otherwise anyone could put their own text on someone else's dog.
 - Another nickname needs 3 likes for the title, and a merge needs 3 votes. This isn't perfect: someone with three accounts can do both, because we don't check emails yet.
 ### Database and Storing Information:
 The free Vercel plan deletes any files the app saves, so everything is stored in outside services:
@@ -210,7 +210,7 @@ The backend is written in **Go** and runs as Vercel server functions. Sign-up an
 
 Nobody edits a post. Everything on it, like a nickname, a photo or a comment, is a **contribution**: one row in the same table, with who wrote it. So voting, sorting, deleting and merging only had to be written once, and work for all of them.
 
-The pages are plain HTML, CSS and JavaScript without a framework. Only a dog's page is filled in by Go before it's sent, because Discord and WhatsApp read a link's title and photo without running JavaScript.
+The pages are plain HTML, CSS and JavaScript without a framework. Only a dog's page is sent by Go, which first checks if you're logged in.
 
 Street names come from Nominatim, which volunteers pay for. It allows one request per second for the whole site, so we ask once for each post, save the answer, and never ask while someone is typing.
 

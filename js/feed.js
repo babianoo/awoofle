@@ -4,6 +4,7 @@
 // People wrote what's shown here, so only use textContent, never innerHTML.
 // See js/post.js.
 
+import { logInFirst } from "/js/log-in.js";
 import { timeAgo } from "/js/time.js";
 
 const list = document.querySelector(".cards");
@@ -24,6 +25,7 @@ async function loadPosts() {
   statusText.textContent = "Loading…";
   try {
     const response = await fetch(nextPage());
+    if (response.status === 401) return logInFirst();
     if (!response.ok) throw new Error(`list posts: ${response.status}`);
     const { posts, more } = await response.json();
 

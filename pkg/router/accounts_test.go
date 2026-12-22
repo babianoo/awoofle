@@ -45,12 +45,11 @@ func TestAccountRoutes(t *testing.T) {
 		{"deleting without logging in", "DELETE", "/api/contributions/1", "", 401, "log in first"},
 		{"voting without logging in", "PUT", "/api/posts/1/vote", `{"vote":1}`, 401, "log in first"},
 		{"voting on a comment without logging in", "PUT", "/api/contributions/1/vote", `{"vote":1}`, 401, "log in first"},
-		{"a post that can't exist", "GET", "/api/posts/buddy", "", 404, "no such post"},
-		{"near nowhere", "GET", "/api/posts/near", "", 400, "numbers"},
-		{"near NaN", "GET", "/api/posts/near?lat=NaN&lng=1", "", 400, "isn't on the map"},
-		{"an unknown order of the feed", "GET", "/api/posts?sort=worst", "", 400, "best"},
-		{"a bad page of the best", "GET", "/api/posts?sort=best&skip=-1", "", 400, "skip"},
-		{"a bad page of the feed", "GET", "/api/posts?before=x", "", 400, "id of a post"},
+		{"the feed without logging in", "GET", "/api/posts", "", 401, "log in first"},
+		{"the best posts without logging in", "GET", "/api/posts?sort=best", "", 401, "log in first"},
+		{"a dog without logging in", "GET", "/api/posts/1", "", 401, "log in first"},
+		{"dogs nearby without logging in", "GET", "/api/posts/near?lat=41.7&lng=44.8", "", 401, "log in first"},
+		{"the map's pins without logging in", "GET", "/api/pins", "", 401, "log in first"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -60,6 +59,33 @@ func TestAccountRoutes(t *testing.T) {
 				t.Errorf("got %d %s; want %d with %q", w.Code, w.Body, tt.wantStatus, tt.wantBody)
 			}
 		})
+	}
+}
+
+// These routes need a logged-in user, so call them directly instead of through
+// Mux.
+func TestBadAddresses(t *testing.T) {
+	t.Setenv("DATABASE_URL", "")
+
+	tests := []struct {
+		route      func(http.ResponseWriter, *http.Request, auth.User)
+		path       string
+		wantStatus int
+		wantBody   string // part of the answer
+	}{
+		{listPosts, "/api/posts?sort=worst", 400, "best"},
+		{listPosts, "/api/posts?sort=best&skip=-1", 400, "skip"},
+		{listPosts, "/api/posts?before=x", 400, "id of a post"},
+		{nearPosts, "/api/posts/near", 400, "numbers"},
+		{nearPosts, "/api/posts/near?lat=NaN&lng=1", 400, "isn't on the map"},
+		{getPost, "/api/posts/buddy", 404, "no such post"},
+	}
+	for _, tt := range tests {
+		w := httptest.NewRecorder()
+		tt.route(w, httptest.NewRequest("GET", tt.path, nil), auth.User{})
+		if w.Code != tt.wantStatus || !strings.Contains(w.Body.String(), tt.wantBody) {
+			t.Errorf("%s: got %d %s; want %d with %q", tt.path, w.Code, w.Body, tt.wantStatus, tt.wantBody)
+		}
 	}
 }
 

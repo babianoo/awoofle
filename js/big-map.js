@@ -7,6 +7,7 @@
 // element.
 
 import { groupPins } from "/js/groups.js";
+import { logInFirst } from "/js/log-in.js";
 import { createMap, findMe, TBILISI } from "/js/map.js";
 import { timeAgo } from "/js/time.js";
 
@@ -72,7 +73,15 @@ locationButton.addEventListener("click", async () => {
 /* ---- Pins ---- */
 
 try {
+  await loadPins();
+} catch (error) {
+  console.error(error);
+  message.textContent = "We couldn't load the dogs. Check your internet and reload the page.";
+}
+
+async function loadPins() {
   const response = await fetch("/api/pins");
+  if (response.status === 401) return logInFirst();
   if (!response.ok) throw new Error(`get pins: ${response.status}`);
   const { pins } = await response.json();
   regroup(pins);
@@ -82,9 +91,6 @@ try {
   map.on("zoomend", () => regroup(pins));
   map.on("moveend", showGroups);
   message.textContent = pins.length === 0 ? "No dogs here yet. Be the first to post one!" : "";
-} catch (error) {
-  console.error(error);
-  message.textContent = "We couldn't load the dogs. Check your internet and reload the page.";
 }
 
 function regroup(pins) {

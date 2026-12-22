@@ -127,7 +127,7 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 - [ ] **Votes and comments:** ask someone with their own account to like Leonard, comment on him and suggest a nickname. You can't vote on your own dog.
 - [ ] **Map:** try it on your phone. Dragging with one finger, opening a dog and going back, and the menu.
 - [ ] **Uploads:** check in Cloudflare that `tmp/` empties itself after a day.
-- [ ] **Link previews:** share a dog's link in Discord and check the card. Discord remembers old cards for a while; adding `&v=2` to the link makes it look again.
+- [ ] **Link previews:** share a dog's link in Discord and check that the card says nothing about the dog, because only logged-in users can see dogs. Discord remembers old cards for a while; adding `&v=2` to the link makes it look again.
 - [ ] **Videos,** up to 30 seconds and 50 MB. They come after Phase 6, because they're a lot of work and the ranking matters more for this course.
   - Check the length and size before uploading, with a clear message.
   - Allow MP4, WebM and MOV. Some iPhone videos don't play in every browser; show a download link when that happens.

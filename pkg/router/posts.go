@@ -96,7 +96,7 @@ func removeFromPost(w http.ResponseWriter, r *http.Request, user auth.User) {
 // listPosts answers with one page of the feed. ?sort=best has the best ones
 // first, and &skip=20 leaves out the first 20. Without ?sort, the newest come
 // first, and ?before=<id> gets the ones after the post with that id.
-func listPosts(w http.ResponseWriter, r *http.Request) {
+func listPosts(w http.ResponseWriter, r *http.Request, _ auth.User) {
 	// number reads a number from the address. ok is false if it's something
 	// else, or negative.
 	number := func(name string) (n int64, ok bool) {
@@ -139,7 +139,7 @@ func listPosts(w http.ResponseWriter, r *http.Request) {
 
 // nearPosts answers with the dogs near ?lat= and &lng=, for "Is this the same
 // dog?".
-func nearPosts(w http.ResponseWriter, r *http.Request) {
+func nearPosts(w http.ResponseWriter, r *http.Request, _ auth.User) {
 	lat, latErr := strconv.ParseFloat(r.URL.Query().Get("lat"), 64)
 	lng, lngErr := strconv.ParseFloat(r.URL.Query().Get("lng"), 64)
 	if latErr != nil || lngErr != nil {
@@ -160,7 +160,7 @@ func nearPosts(w http.ResponseWriter, r *http.Request) {
 }
 
 // listPins answers with the pins for the big map.
-func listPins(w http.ResponseWriter, r *http.Request) {
+func listPins(w http.ResponseWriter, r *http.Request, _ auth.User) {
 	pins, err := posts.Pins(r.Context())
 	if err != nil {
 		serverError(w, r, err)
@@ -170,7 +170,7 @@ func listPins(w http.ResponseWriter, r *http.Request) {
 }
 
 // getPost answers with one post and everything in it.
-func getPost(w http.ResponseWriter, r *http.Request) {
+func getPost(w http.ResponseWriter, r *http.Request, user auth.User) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		writeError(w, http.StatusNotFound, "There is no such post.")
@@ -180,11 +180,6 @@ func getPost(w http.ResponseWriter, r *http.Request) {
 	// it to someone else.
 	w.Header().Set("Cache-Control", "private, no-store")
 
-	user, err := currentUser(r) // user.ID stays 0 for visitors
-	if err != nil && !errors.Is(err, auth.ErrNoSession) {
-		serverError(w, r, err)
-		return
-	}
 	post, err := posts.Get(r.Context(), id, user.ID)
 	if errors.Is(err, posts.ErrNotFound) {
 		writeError(w, http.StatusNotFound, "There is no such post.")

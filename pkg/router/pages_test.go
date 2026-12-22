@@ -11,7 +11,7 @@ func TestPostPageWithoutAPost(t *testing.T) {
 	t.Setenv("DATABASE_URL", "")
 
 	for path, wantStatus := range map[string]int{
-		"/post/?id=1":     200, // the database is down, but the page still opens
+		"/post/?id=1":     200, // nobody is logged in, so it's the page without the dog
 		"/post?id=1":      200,
 		"/post/":          404,
 		"/post/?id=buddy": 404,
@@ -28,7 +28,8 @@ func TestPostPageWithoutAPost(t *testing.T) {
 		if !strings.Contains(w.Body.String(), `src="/js/post.js"`) {
 			t.Errorf("%s: didn't get the page", path)
 		}
-		// Otherwise everyone would keep getting the general card.
+		// Otherwise Vercel would give visitors a page made for someone who is
+		// logged in.
 		if got := w.Header().Get("Cache-Control"); got != "no-store" {
 			t.Errorf("%s: Cache-Control is %q, want no-store", path, got)
 		}
