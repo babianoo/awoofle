@@ -234,5 +234,14 @@ None of these restrictions stop the app from working with real users.
 Posts, likes and comments only happen when someone makes a request, so nothing has to run in the background or update live.
 Data lives in an outside database and file store (see **Database and Storing Information**), not on Vercel's server.
 
+# The Logo: Ours and One by AI
+We made the logo from a photo of a Georgian shepherd. Then we asked Claude Opus 5.6, at high effort, to draw the same dog from the photo and a detailed prompt:
+
+| Our logo | Opus 5.6 |
+|---|---|
+| <img src="logo/master-files/logo-optimized.svg" width="200" alt="Our logo"> | <img src="logo/opus-5.6/logo-opus-5.6.svg" width="200" alt="The logo made by Opus 5.6"> |
+
+We're keeping ours: its ears stand out more, so it's easier to recognize when it's small. Opus drew a better mouth. The whole comparison and the prompt are in [logo/opus-5.6](logo/opus-5.6/README.md).
+
 # Other Ideas
 - See [ideas.txt](ideas.txt) for some other rough outlines for the project that were not used.
