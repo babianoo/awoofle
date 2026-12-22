@@ -46,6 +46,8 @@ func TestAccountRoutes(t *testing.T) {
 		{"voting without logging in", "PUT", "/api/posts/1/vote", `{"vote":1}`, 401, "log in first"},
 		{"voting on a comment without logging in", "PUT", "/api/contributions/1/vote", `{"vote":1}`, 401, "log in first"},
 		{"a post that can't exist", "GET", "/api/posts/buddy", "", 404, "no such post"},
+		{"near nowhere", "GET", "/api/posts/near", "", 400, "numbers"},
+		{"near NaN", "GET", "/api/posts/near?lat=NaN&lng=1", "", 400, "isn't on the map"},
 		{"an unknown order of the feed", "GET", "/api/posts?sort=worst", "", 400, "best"},
 		{"a bad page of the best", "GET", "/api/posts?sort=best&skip=-1", "", 400, "skip"},
 		{"a bad page of the feed", "GET", "/api/posts?before=x", "", 400, "id of a post"},

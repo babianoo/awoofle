@@ -37,7 +37,7 @@
       <h1>New post</h1>
 
       <div class="field-group">
-        <label for="nickname">Nickname</label>
+        <label for="nickname">Nickname <span class="optional nickname-optional" hidden>(optional)</span></label>
         <input class="field" id="nickname" name="nickname" maxlength="40" autocomplete="off" aria-describedby="nickname-hint" required>
         <p class="hint" id="nickname-hint">What would you call this dog?</p>
       </div>
@@ -52,7 +52,13 @@
         </div>
       </div>
 
-      <div class="field-group">
+      <!-- js/same-dog.js fills this in once there is a pin. -->
+      <div class="field-group same-dog" hidden>
+        <p class="same-question" role="status"></p>
+        <ul></ul>
+      </div>
+
+      <div class="field-group place-group">
         <label for="place">What do people call this place? <span class="optional">(optional)</span></label>
         <input class="field" id="place" name="place" maxlength="60" autocomplete="off" placeholder="Turtle Lake" aria-describedby="place-hint">
         <p class="hint" id="place-hint">If you leave this empty, we use the nearest bigger street or the neighborhood.</p>

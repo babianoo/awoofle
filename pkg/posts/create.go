@@ -33,9 +33,15 @@ var (
 //
 // If the user sent the same form before, it returns the id of the post that
 // was made then.
+//
+// If the form says that the dog is there already, it adds everything to that
+// post and returns its id. Then the errors of Add are possible too.
 func Create(ctx context.Context, userID int64, form Form) (id int64, err error) {
 	if err := form.clean(); err != nil {
 		return 0, err
+	}
+	if form.SameAs != 0 {
+		return addForm(ctx, userID, form)
 	}
 	pool, err := db.Pool()
 	if err != nil {

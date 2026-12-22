@@ -25,6 +25,10 @@ func createPost(w http.ResponseWriter, r *http.Request, user auth.User) {
 		writeError(w, http.StatusBadRequest, inputErr.Error())
 	case errors.Is(err, posts.ErrTooMany):
 		writeError(w, http.StatusTooManyRequests, "You've made a lot of posts today. Please come back tomorrow.")
+	case errors.Is(err, posts.ErrAddedTooMuch):
+		writeError(w, http.StatusTooManyRequests, "You've added a lot today. Please come back tomorrow.")
+	case errors.Is(err, posts.ErrNotFound): // the dog it's the same as
+		writeError(w, http.StatusNotFound, "That dog isn't there anymore. Please choose again.")
 	case errors.Is(err, posts.ErrNoAreaName):
 		// Not the user's fault, but trying again usually helps, so say that.
 		log.Printf("%s %s: %v", r.Method, r.URL.Path, err)
@@ -131,6 +135,28 @@ func listPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"posts": list, "more": more})
+}
+
+// nearPosts answers with the dogs near ?lat= and &lng=, for "Is this the same
+// dog?".
+func nearPosts(w http.ResponseWriter, r *http.Request) {
+	lat, latErr := strconv.ParseFloat(r.URL.Query().Get("lat"), 64)
+	lng, lngErr := strconv.ParseFloat(r.URL.Query().Get("lng"), 64)
+	if latErr != nil || lngErr != nil {
+		writeError(w, http.StatusBadRequest, "\"lat\" and \"lng\" have to be numbers.")
+		return
+	}
+	near, err := posts.Near(r.Context(), lat, lng)
+	var inputErr posts.InputError
+	if errors.As(err, &inputErr) {
+		writeError(w, http.StatusBadRequest, inputErr.Error())
+		return
+	}
+	if err != nil {
+		serverError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"posts": near})
 }
 
 // listPins answers with the pins for the big map.

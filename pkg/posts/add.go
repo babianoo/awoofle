@@ -107,22 +107,12 @@ func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribut
 	}
 	defer tx.Rollback(ctx) // does nothing after Commit
 
-	// This also makes the user's other additions wait until this one is done.
-	// Otherwise two taps at the same moment would both find nothing yet.
 	added = Contribution{Kind: a.Kind, Mine: true}
-	err = tx.QueryRow(ctx,
-		`SELECT username FROM users WHERE id = $1 FOR NO KEY UPDATE`, userID).Scan(&added.Username)
-	if err != nil {
-		return Contribution{}, false, fmt.Errorf("posts: lock user: %w", err)
+	if added.Username, err = lockUser(ctx, tx, userID); err != nil {
+		return Contribution{}, false, err
 	}
-
-	var exists bool
-	err = tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM posts WHERE id = $1)`, postID).Scan(&exists)
-	if err != nil {
-		return Contribution{}, false, fmt.Errorf("posts: find post: %w", err)
-	}
-	if !exists {
-		return Contribution{}, false, ErrNotFound
+	if err := checkExists(ctx, tx, postID); err != nil {
+		return Contribution{}, false, err
 	}
 
 	if a.Kind != "photo" {
@@ -131,7 +121,11 @@ func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribut
 			return added, false, err
 		}
 	}
-	if err := checkLimits(ctx, tx, userID, postID, a); err != nil {
+	photos := 0
+	if a.Kind == "photo" {
+		photos = 1
+	}
+	if err := checkLimits(ctx, tx, userID, postID, 1-photos, photos); err != nil {
 		return Contribution{}, false, err
 	}
 
@@ -170,6 +164,33 @@ func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribut
 	return added, true, nil
 }
 
+// lockUser returns the user's name, and makes their other additions wait until
+// this transaction is done. Otherwise two taps at the same moment would both
+// find nothing yet.
+func lockUser(ctx context.Context, tx pgx.Tx, userID int64) (username string, err error) {
+	err = tx.QueryRow(ctx,
+		`SELECT username FROM users WHERE id = $1 FOR NO KEY UPDATE`, userID).Scan(&username)
+	if err != nil {
+		return "", fmt.Errorf("posts: lock user: %w", err)
+	}
+	return username, nil
+}
+
+// checkExists returns ErrNotFound if there is no such post, or if it was
+// merged into another one.
+func checkExists(ctx context.Context, tx pgx.Tx, postID int64) error {
+	var exists bool
+	err := tx.QueryRow(ctx,
+		`SELECT EXISTS (SELECT 1 FROM posts WHERE id = $1 AND merged_into IS NULL)`, postID).Scan(&exists)
+	if err != nil {
+		return fmt.Errorf("posts: find post: %w", err)
+	}
+	if !exists {
+		return ErrNotFound
+	}
+	return nil
+}
+
 // findSame looks for the same thing on the same post. If the user added it
 // themselves, it fills in added and returns true. If someone else did, it
 // returns an InputError, because a nickname or breed only has to be there
@@ -198,8 +219,9 @@ func findSame(ctx context.Context, tx pgx.Tx, userID, postID int64, a Addition, 
 	return true, nil
 }
 
-// checkLimits checks how much the user added already.
-func checkLimits(ctx context.Context, tx pgx.Tx, userID, postID int64, a Addition) error {
+// checkLimits checks if the user can still add this many texts and photos to
+// a post.
+func checkLimits(ctx context.Context, tx pgx.Tx, userID, postID int64, texts, photos int) error {
 	// Making a post adds contributions too, all at the same moment as the
 	// post. Those have their own limit (maxPerDay).
 	var today int
@@ -210,19 +232,19 @@ func checkLimits(ctx context.Context, tx pgx.Tx, userID, postID int64, a Additio
 	if err != nil {
 		return fmt.Errorf("posts: count today's additions: %w", err)
 	}
-	if today >= maxAddedPerDay {
+	if today+texts+photos > maxAddedPerDay {
 		return ErrAddedTooMuch
 	}
 
-	if a.Kind == "photo" {
-		var photos int
+	if photos > 0 {
+		var there int
 		err := tx.QueryRow(ctx,
 			`SELECT count(*) FROM contributions WHERE post_id = $1 AND user_id = $2 AND kind = 'photo'`,
-			postID, userID).Scan(&photos)
+			postID, userID).Scan(&there)
 		if err != nil {
 			return fmt.Errorf("posts: count photos: %w", err)
 		}
-		if photos >= maxFiles {
+		if there+photos > maxFiles {
 			return InputError(fmt.Sprintf("You can add up to %d photos to a dog.", maxFiles))
 		}
 	}

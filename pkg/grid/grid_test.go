@@ -49,6 +49,24 @@ func TestAroundFindsExactlyWhatIsNear(t *testing.T) {
 	}
 }
 
+func TestDistance(t *testing.T) {
+	for _, tt := range []struct {
+		name                   string
+		lat1, lng1, lat2, lng2 float64
+		want                   float64 // in meters, about
+	}{
+		{"the same place", 41.7, 44.8, 41.7, 44.8, 0},
+		{"0.001 degrees north", 41.7, 44.8, 41.701, 44.8, 111},
+		{"0.001 degrees east, in Tbilisi", 41.7, 44.8, 41.7, 44.801, 83},
+		{"Tbilisi to Batumi", 41.7151, 44.8271, 41.6168, 41.6367, 265_000},
+		{"across longitude 180", 0, 179.999, 0, -179.999, 222},
+	} {
+		if got := Distance(tt.lat1, tt.lng1, tt.lat2, tt.lng2); math.Abs(got-tt.want) > 1+tt.want/100 {
+			t.Errorf("%s: got %.0f m, want %.0f m", tt.name, got, tt.want)
+		}
+	}
+}
+
 func TestAroundIsNineDifferentSquares(t *testing.T) {
 	for _, p := range places {
 		keys := Around(p.lat, p.lng)
@@ -89,8 +107,6 @@ func TestKeysNeverChange(t *testing.T) {
 		}
 	}
 }
-
-const earthRadius = 6_371_000 // meters
 
 // walk returns where you end up after walking some meters in a straight line.
 // The direction is an angle in radians, where 0 is north.

@@ -83,10 +83,10 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 
 ## Step 4: Is this the same dog?
 
-- [ ] `GET /api/posts/near?lat=&lng=`: looks up the 9 squares, then keeps only what's really within 500 m, the nearest first. At most 12.
-- [ ] In the "New post" form, the dogs nearby show up under the map as soon as the pin is placed, with their photos.
-- [ ] **Yes, that's the dog** turns the form into adding: the nickname isn't required anymore, and the button says "Add to Leonard".
-- [ ] The backend adds all of it in one go and skips what's already there.
+- [x] `GET /api/posts/near?lat=&lng=`: looks up the 9 squares, then keeps only what's really within 500 m, the nearest first. At most 12.
+- [x] In the "New post" form, the dogs nearby show up under the map as soon as the pin is placed, with their photos.
+- [x] **Yes, that's the dog** turns the form into adding: the nickname isn't required anymore, and the button says "Add to Leonard".
+- [x] The backend adds all of it in one go and skips what's already there. The new location isn't added yet; that comes in Step 6.
 
 **Done when:** posting Leonard again adds a photo to the old Leonard, and there's still one Leonard on the map.
 

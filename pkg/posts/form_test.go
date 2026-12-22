@@ -45,6 +45,7 @@ func TestCleanAccepts(t *testing.T) {
 		"an emoji nickname":    func(f *Form) { f.Nickname = "🐕" },
 		"an ear tag":           func(f *Form) { f.EarTag = "green" },
 		"no ear tag":           func(f *Form) { f.EarTag = "none" },
+		"no nickname for a dog that's there already": func(f *Form) { f.Nickname, f.SameAs = " ", 12 },
 		"everything at the max": func(f *Form) {
 			f.Notes = strings.Repeat("ა", 2000)
 			f.Tendencies = make10("x")

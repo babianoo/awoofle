@@ -6,6 +6,7 @@ import { user } from "/js/header.js";
 import { addEarTagChoices } from "/js/ear-tags.js";
 import { createMap, findMe, TBILISI } from "/js/map.js";
 import { makePhotoPicker, makeRemoveButton } from "/js/photo-picker.js";
+import { setUpSameDog } from "/js/same-dog.js";
 
 const MAX_PHOTOS = 6;
 const MAX_TENDENCIES = 10;
@@ -38,6 +39,7 @@ function placePin(place) {
   locationMessage.textContent = "";
   if (pin) pin.setLatLng(place);
   else pin = L.marker(place, { keyboard: false, interactive: false }).addTo(map);
+  askSameDog(pin.getLatLng());
 }
 
 map.on("click", (event) => placePin(event.latlng));
@@ -58,6 +60,20 @@ locationButton.addEventListener("click", async () => {
     locationMessage.textContent = "We couldn't get your location. You can find the place on the map yourself.";
   }
   locationButton.disabled = false;
+});
+
+/* ---- Is this the same dog? ---- */
+
+let sameAs = null; // the dog that this is, if it's there already
+
+// Then the form only adds to that dog, which has a nickname and a place.
+const askSameDog = setUpSameDog(form.querySelector(".same-dog"), (dog) => {
+  sameAs = dog;
+  form.elements.nickname.required = dog === null;
+  form.querySelector(".nickname-optional").hidden = dog === null;
+  form.querySelector(".place-group").hidden = dog !== null;
+  errorBox.textContent = "";
+  refresh();
 });
 
 /* ---- Photos ---- */
@@ -124,7 +140,8 @@ function refresh() {
 
   const uploading = picker.busy();
   postButton.disabled = sending || uploading;
-  postButton.textContent = sending ? "Posting…" : uploading ? "Waiting for the photos…" : "Post";
+  const post = sameAs ? `Add to ${sameAs.nickname}` : "Post";
+  postButton.textContent = sending ? "Posting…" : uploading ? "Waiting for the photos…" : post;
 }
 
 form.addEventListener("submit", async (event) => {
@@ -150,6 +167,7 @@ form.addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         formId,
+        sameAs: sameAs?.id ?? 0,
         nickname: form.elements.nickname.value,
         lat,
         lng,

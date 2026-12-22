@@ -50,6 +50,19 @@ func Around(lat, lng float64) []string {
 	return keys
 }
 
+// earthRadius is in meters.
+const earthRadius = 6_371_000
+
+// Distance returns how many meters two places are apart, in a straight line
+// over the ground (the haversine formula).
+func Distance(lat1, lng1, lat2, lng2 float64) float64 {
+	const radians = math.Pi / 180
+	sinLat := math.Sin((lat2 - lat1) * radians / 2)
+	sinLng := math.Sin((lng2 - lng1) * radians / 2)
+	h := sinLat*sinLat + math.Cos(lat1*radians)*math.Cos(lat2*radians)*sinLng*sinLng
+	return 2 * earthRadius * math.Asin(math.Sqrt(min(h, 1)))
+}
+
 func rowOf(lat float64) int {
 	return int(math.Floor(lat / rowHeight))
 }

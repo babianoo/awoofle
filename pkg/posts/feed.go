@@ -26,6 +26,8 @@ type Summary struct {
 	CreatedAt time.Time `json:"createdAt"`
 	Likes     int       `json:"likes"` // of the dog and everything about it
 	Dislikes  int       `json:"dislikes"`
+
+	nickname string // the one in the title
 }
 
 // Newest returns the newest posts, one page at a time. For the next page, pass
@@ -155,7 +157,8 @@ func summarize(ctx context.Context, pool *pgxpool.Pool, ids []int64) ([]Summary,
 		if !ok {
 			continue // deleted a moment ago
 		}
-		s.Title = title(bests[id].nickname, areas[id])
+		s.nickname = bests[id].nickname
+		s.Title = title(s.nickname, areas[id])
 		if key := bests[id].photoKey; key != "" {
 			if s.Photo, err = storage.PublicURL(key); err != nil {
 				return nil, err

@@ -48,6 +48,10 @@ type Form struct {
 	Tendencies []string `json:"tendencies"`
 	Notes      string   `json:"notes"`
 	Files      []string `json:"files"` // the keys that POST /api/uploads gave out
+	// SameAs is the id of the dog that this is, if it's there already. Then
+	// the form is added to that one, and doesn't need a nickname. 0 for a new
+	// dog.
+	SameAs int64 `json:"sameAs"`
 }
 
 var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
@@ -61,7 +65,10 @@ func (f *Form) clean() error {
 
 	f.Nickname = oneLine(f.Nickname)
 	if !hasVisibleText(f.Nickname) {
-		return InputError("Give the dog a nickname.")
+		if f.SameAs == 0 {
+			return InputError("Give the dog a nickname.")
+		}
+		f.Nickname = ""
 	}
 	if err := checkLength("The nickname", f.Nickname, maxNickname); err != nil {
 		return err
@@ -70,8 +77,7 @@ func (f *Form) clean() error {
 	if f.Lat == nil || f.Lng == nil {
 		return InputError("Pick the dog's location on the map.")
 	}
-	// The map ends at 85 degrees.
-	if math.Abs(*f.Lat) > 85 || math.Abs(*f.Lng) > 100_000 {
+	if !onMap(*f.Lat, *f.Lng) {
 		return InputError("That location isn't on the map.")
 	}
 	lat, lng := roughLocation(*f.Lat, *f.Lng)
