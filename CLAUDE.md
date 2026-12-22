@@ -38,7 +38,7 @@ Don't raise the `go` line in `go.mod` casually: it forces both machines (and Ver
 - **Don't** create `cmd/server/main.go`, `cmd/api/main.go` or a root `main.go`: Vercel treats those as "run the whole program as a server", a different deployment mode.
 - **Free-plan constraints:** no background work, no persistent files, no websockets, 4.5 MB request/response limit. So all data lives in Neon Postgres, and photos/videos upload from the browser straight to Cloudflare R2 via one-time presigned PUT links from the backend.
 - **Database migrations:** `db/migrations/NNN_name.sql`, run by hand in Neon's SQL editor. Never edit an old migration; add a new numbered file.
-- The landing page `index.html` is self-contained (inline CSS, Google Font "Sniglet", Vercel Analytics script). Logos live in `logo/` (SVG masters + exported PNGs).
+- **Pages:** the landing page is `index.html`; every other page is a folder with its own `index.html` (`signup/`, `login/`), so its address is `/signup/` both on Vercel and locally. `css/site.css` has what all pages share (colors, header, buttons, the `.hero` with the dog); styles for one page stay with that page. Every page loads the Google Font "Sniglet", the Vercel Analytics script and `js/header.js`, which shows who is logged in. Use `/`-absolute paths for CSS, JS and images. Logos live in `logo/` (SVG masters + exported PNGs).
 
 ## Conventions
 
@@ -49,7 +49,7 @@ Don't raise the `go` line in `go.mod` casually: it forces both machines (and Ver
 
 ## Frontend colors
 
-New pages should reuse the palette from `index.html`, defined as CSS variables on `:root`. Use the variables instead of raw hex values.
+New pages should reuse the palette from `css/site.css`, defined as CSS variables on `:root`. Use the variables instead of raw hex values.
 
 | Variable | Hex | Used for |
 |---|---|---|

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up – Awoofle</title>
+  <link rel="icon" href="/logo/exported/logo-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <script type="module" src="/js/header.js"></script>
+  <script type="module" src="/js/account-form.js"></script>
+</head>
+<body>
+  <header>
+    <a class="button navbar-brand-name" href="/">Awoofle</a>
+    <nav class="account">
+      <a class="button" href="/signup/">Sign up</a>
+      <a class="button log-in-button" href="/login/">Log in</a>
+    </nav>
+  </header>
+  <main class="hero account-page">
+    <div class="logo">
+      <img src="/logo/master-files/logo-optimized.svg" alt="">
+    </div>
+    <!-- method="post" matters even though js/account-form.js sends the form:
+         without it, a browser that couldn't load the script would put the
+         password in the page's address. -->
+    <form class="account-form" action="/api/signup" method="post">
+      <h1>Sign up</h1>
+      <div class="field-group">
+        <label for="email">Email</label>
+        <input class="field" id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field-group">
+        <label for="username">Username</label>
+        <input class="field" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="username-hint" required>
+        <p class="hint" id="username-hint">3 to 20 English letters, numbers or _</p>
+      </div>
+      <div class="field-group">
+        <label for="password">Password</label>
+        <input class="field" id="password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="password-hint" required>
+        <p class="hint" id="password-hint">At least 8 characters. Keep it somewhere safe: we can't reset a forgotten password yet.</p>
+        <label class="show-password"><input type="checkbox"> Show password</label>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <button class="submit-button">Sign up</button>
+      <p class="other-page">Already have an account? <a href="/login/">Log in</a></p>
+    </form>
+  </main>
+
+  <!-- Vercel Web Analytics: counts visits, no cookies -->
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

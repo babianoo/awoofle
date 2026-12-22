@@ -33,7 +33,9 @@ The rules for what people can type:
 │       └── accounts.go       the sign up, log in, log out and "who am I" routes
 ├── signup/index.html         the sign up page, at /signup/
 ├── login/index.html          the log in page, at /login/
-├── css/site.css              the colors, header and buttons all pages share
+├── css/
+│   ├── site.css              the colors, header, buttons and dog that all pages share
+│   └── account.css           the sign up and log in forms
 └── js/
     ├── header.js             shows "Sign up / Log in" or your username
     └── account-form.js       sends the sign up and log in forms
@@ -101,11 +103,11 @@ Why a slow hash (bcrypt) for passwords but a fast one (SHA-256) for tokens: peop
 
 ## Step 4: The pages
 
-- [ ] Move what every page needs (the color variables, header and buttons) from `index.html` into `css/site.css`. The landing page must look the same afterwards. Also fix its "Awoofle" header button, which is closed with `</p>` instead of `</button>`.
-- [ ] `signup/index.html` and `login/index.html`: real `<form>`s with labels, so Enter works, and the right `autocomplete` values, so password managers work.
-- [ ] `js/account-form.js`: sends the form, shows the error under it, turns the button off while waiting, and goes to the landing page when it works.
-- [ ] `js/header.js`: asks `/api/me`, then shows either the **Sign up** and **Log in** buttons, which now open their pages, or the username and a **Log out** button.
-- [ ] Say on the sign up page that a forgotten password can't be reset yet.
+- [x] Move what every page needs (the color variables, header and buttons) from `index.html` into `css/site.css`. The landing page must look the same afterwards. Also fix its "Awoofle" header button, which is closed with `</p>` instead of `</button>`.
+- [x] `signup/index.html` and `login/index.html`: real `<form>`s with labels, so Enter works, and the right `autocomplete` values, so password managers work.
+- [x] `js/account-form.js`: sends the form, shows the error under it, turns the button off while waiting, and goes to the landing page when it works.
+- [x] `js/header.js`: asks `/api/me`, then shows either the **Sign up** and **Log in** buttons, which now open their pages, or the username and a **Log out** button.
+- [x] Say on the sign up page that a forgotten password can't be reset yet.
 
 **Done when:** the whole thing works by clicking, on a computer and on a phone-sized window.
 

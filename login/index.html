@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in – Awoofle</title>
+  <link rel="icon" href="/logo/exported/logo-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <script type="module" src="/js/header.js"></script>
+  <script type="module" src="/js/account-form.js"></script>
+</head>
+<body>
+  <header>
+    <a class="button navbar-brand-name" href="/">Awoofle</a>
+    <nav class="account">
+      <a class="button" href="/signup/">Sign up</a>
+      <a class="button log-in-button" href="/login/">Log in</a>
+    </nav>
+  </header>
+  <main class="hero account-page">
+    <div class="logo">
+      <img src="/logo/master-files/logo-optimized.svg" alt="">
+    </div>
+    <!-- method="post" keeps the password out of the page's address if the
+         script can't load. See signup/index.html. -->
+    <form class="account-form" action="/api/login" method="post">
+      <h1>Log in</h1>
+      <div class="field-group">
+        <label for="login">Email or username</label>
+        <input class="field" id="login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field-group">
+        <label for="password">Password</label>
+        <input class="field" id="password" name="password" type="password" autocomplete="current-password" required>
+        <label class="show-password"><input type="checkbox"> Show password</label>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <button class="submit-button">Log in</button>
+      <p class="other-page">New here? <a href="/signup/">Sign up</a></p>
+    </form>
+  </main>
+
+  <!-- Vercel Web Analytics: counts visits, no cookies -->
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
