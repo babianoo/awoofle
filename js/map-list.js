@@ -6,6 +6,7 @@
 // See js/post.js.
 
 import { timeAgo } from "/js/time.js";
+import { makePicture } from "/js/video.js";
 import { makeLikes } from "/js/votes.js";
 
 // How many dogs show at first, and how many more with each "Show more".
@@ -144,13 +145,7 @@ export function setUpMapList(section, { onPoint }) {
 function makeItem(dog) {
   const photo = document.createElement("div");
   photo.className = "list-photo";
-  if (dog.photo) {
-    const image = document.createElement("img");
-    image.loading = "lazy";
-    image.src = dog.photo;
-    image.alt = "";
-    photo.append(image);
-  }
+  photo.append(makePicture(dog) ?? "");
 
   const title = document.createElement("strong");
   title.textContent = dog.title;

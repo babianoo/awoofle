@@ -6,7 +6,10 @@
 
 import { logInFirst } from "/js/log-in.js";
 import { timeAgo } from "/js/time.js";
+import { makePicture } from "/js/video.js";
 import { makeLikes } from "/js/votes.js";
+
+const NO_PHOTO = "No photo yet";
 
 const list = document.querySelector(".cards");
 const statusText = document.querySelector(".status");
@@ -59,15 +62,7 @@ function nextPage() {
 function makeCard(post) {
   const photo = document.createElement("div");
   photo.className = "card-photo";
-  if (post.photo) {
-    const image = document.createElement("img");
-    image.loading = "lazy"; // only load photos that are about to be seen
-    image.src = post.photo;
-    image.alt = "";
-    photo.append(image);
-  } else {
-    photo.textContent = "No photo yet";
-  }
+  photo.append(makePicture(post, () => photo.append(NO_PHOTO)) ?? NO_PHOTO);
 
   const title = document.createElement("h2");
   title.textContent = post.title;

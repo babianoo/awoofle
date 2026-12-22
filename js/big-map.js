@@ -12,6 +12,7 @@ import { logInFirst } from "/js/log-in.js";
 import { createMap, findMe, TBILISI } from "/js/map.js";
 import { setUpMapList } from "/js/map-list.js";
 import { timeAgo } from "/js/time.js";
+import { makePicture } from "/js/video.js";
 
 const map = createMap(document.querySelector(".map"), { wheelZoom: true });
 const start = readAddress() ?? { place: TBILISI, zoom: 12 };
@@ -184,13 +185,7 @@ function makeCard(pin) {
   card.className = "map-card";
   card.href = `/post/?id=${pin.id}`;
 
-  if (pin.photo) {
-    const image = document.createElement("img");
-    image.src = pin.photo;
-    image.alt = "";
-    image.loading = "lazy"; // for long lists
-    card.append(image);
-  }
+  card.append(makePicture(pin) ?? "");
   const title = document.createElement("strong");
   title.textContent = pin.title;
   card.append(title, timeAgo(pin.createdAt));

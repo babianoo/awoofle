@@ -4,6 +4,8 @@
 // People wrote what's shown here, so only use textContent, never innerHTML.
 // See js/post.js.
 
+import { makePicture } from "/js/video.js";
+
 // setUpSameDog makes that part of the form work. onChoose is called with a
 // dog when someone says it's that one, and with null when it's another dog
 // after all.
@@ -66,13 +68,7 @@ export function setUpSameDog(section, onChoose) {
 export function makeDogItem(dog, ...buttons) {
   const photo = document.createElement("div");
   photo.className = "same-photo";
-  if (dog.photo) {
-    const image = document.createElement("img");
-    image.src = dog.photo;
-    image.alt = "";
-    image.loading = "lazy";
-    photo.append(image);
-  }
+  photo.append(makePicture(dog) ?? "");
 
   const link = document.createElement("a");
   link.href = `/post/?id=${dog.id}`;

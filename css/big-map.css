@@ -135,7 +135,7 @@
 }
 
 /* The size is fixed, so the card doesn't grow when the photo loads. */
-.leaflet-container .map-card img {
+.leaflet-container .map-card :is(img, video) {
   display: block;
   width: calc(100% + 1.8rem);
   max-width: none !important;            /* Leaflet sets its own */
@@ -205,10 +205,10 @@
 }
 
 /* A dog without a photo gets an empty box of the same size. */
-.leaflet-container .map-list .map-card:not(:has(img))::before { content: ""; }
+.leaflet-container .map-list .map-card:not(:has(img, video))::before { content: ""; }
 
 .leaflet-container .map-list .map-card::before,
-.leaflet-container .map-list .map-card img {
+.leaflet-container .map-list .map-card :is(img, video) {
   position: absolute;
   top: 0.6rem;
   left: 0.8rem;

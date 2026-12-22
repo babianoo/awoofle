@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/babianoo/awoofle/pkg/rank"
+	"github.com/babianoo/awoofle/pkg/storage"
 )
 
 const (
@@ -80,15 +81,29 @@ func shouldHide(c Contribution, now time.Time) bool {
 type best struct {
 	nickname string
 	photoKey string // empty if there is none
+	videoKey string // the same
 }
 
-// findBest returns the best nickname and photo for each of the posts.
+// picture returns the address of the photo to show. If there is none, it returns
+// the video's instead, and the page shows its first frame. Both are empty for a
+// dog without either.
+func (b best) picture() (photo, video string, err error) {
+	switch {
+	case b.photoKey != "":
+		photo, err = storage.PublicURL(b.photoKey)
+	case b.videoKey != "":
+		video, err = storage.PublicURL(b.videoKey)
+	}
+	return photo, video, err
+}
+
+// findBest returns the best nickname, photo and video for each of the posts.
 func findBest(ctx context.Context, pool *pgxpool.Pool, postIDs []int64) (map[int64]best, error) {
 	rows, err := pool.Query(ctx,
 		`SELECT c.post_id, c.id, c.kind, coalesce(c.body, ''), coalesce(c.media_key, ''), c.is_first, c.created_at,
 		   count(*) FILTER (WHERE v.value = 1), count(*) FILTER (WHERE v.value = -1)
 		 FROM contributions c LEFT JOIN votes v ON v.contribution_id = c.id
-		 WHERE c.post_id = ANY($1) AND c.kind IN ('nickname', 'photo')
+		 WHERE c.post_id = ANY($1) AND c.kind IN ('nickname', 'photo', 'video')
 		 GROUP BY c.id`, postIDs)
 	if err != nil {
 		return nil, fmt.Errorf("posts: find best: %w", err)
@@ -102,7 +117,7 @@ func findBest(ctx context.Context, pool *pgxpool.Pool, postIDs []int64) (map[int
 		[]any{&postID, &c.ID, &c.Kind, &body, &mediaKey, &c.IsFirst, &c.CreatedAt, &c.Likes, &c.Dislikes},
 		func() error {
 			found := c
-			text := cmp.Or(body, mediaKey) // a nickname has one, a photo the other
+			text := cmp.Or(body, mediaKey) // a nickname has one, a photo or video the other
 			found.Body = &text
 			ofPost[postID] = append(ofPost[postID], found)
 			return nil
@@ -123,6 +138,8 @@ func findBest(ctx context.Context, pool *pgxpool.Pool, postIDs []int64) (map[int
 				b.nickname = *c.Body
 			case c.Kind == "photo" && b.photoKey == "":
 				b.photoKey = *c.Body
+			case c.Kind == "video" && b.videoKey == "":
+				b.videoKey = *c.Body
 			}
 		}
 		bests[id] = b

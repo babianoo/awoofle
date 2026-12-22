@@ -131,7 +131,7 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 ## Left over from earlier phases
 
 - [ ] **Votes and comments:** ask someone with their own account to like Leonard, comment on him and suggest a nickname. You can't vote on your own dog.
-- [ ] **Map:** try it on your phone. Dragging with one finger, opening a dog and going back, and the menu.
+- [x] **Map:** try it on your phone. Dragging with one finger, opening a dog and going back, and the menu.
 - [ ] **Uploads:** check in Cloudflare that `tmp/` empties itself after a day.
 - [ ] **Link previews:** share a dog's link in Discord and check that the card says nothing about the dog, because only logged-in users can see dogs. Discord remembers old cards for a while; adding `&v=2` to the link makes it look again.
 - [x] **Videos,** up to 30 seconds and 50 MB.
@@ -139,7 +139,8 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
   - Allow MP4, WebM and MOV. Some iPhone videos don't play in every browser; a download link shows when that happens.
   - Phones save the exact place in a video. We thought we couldn't remove that in the browser, but for MP4 and MOV we can (`js/video.js`). WebM stays as it is, and a camera can put the place somewhere unusual, so the form still warns about it.
   - One video per person and dog, because one can be as big as a hundred photos and R2 has 10 GB for free.
-- [ ] **Videos on real phones:** record one in the form with an iPhone and with an Android phone, and watch each on the other one and on a computer.
+- [x] **Videos on real phones:** one from an iPhone and one from a Samsung Note 9 both upload, and play on the Note 9 and in Firefox on Windows.
+- [x] A dog without a photo shows the first frame of its best video in the feed, on the map and in "Is it one of these?".
 
 ## Waiting for the group's answers
 

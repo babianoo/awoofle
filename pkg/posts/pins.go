@@ -9,7 +9,6 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/babianoo/awoofle/pkg/db"
-	"github.com/babianoo/awoofle/pkg/storage"
 )
 
 // maxPins is how many dogs the big map shows. 1000 pins are about 250 KB,
@@ -24,6 +23,7 @@ type Pin struct {
 	Lat       float64   `json:"lat"`
 	Lng       float64   `json:"lng"`
 	Photo     string    `json:"photo,omitempty"` // empty if it has none
+	Video     string    `json:"video,omitempty"` // only if it has no photo
 	CreatedAt time.Time `json:"createdAt"`
 	Likes     int       `json:"likes"` // of the dog and everything about it
 	Best      int       `json:"best"`  // its place under Best: 1 for the best dog
@@ -93,10 +93,8 @@ func Pins(ctx context.Context) ([]Pin, error) {
 		pins[i].Best = places[pins[i].ID]
 		b := bests[pins[i].ID]
 		pins[i].Title = title(b.nickname, pins[i].Title)
-		if b.photoKey != "" {
-			if pins[i].Photo, err = storage.PublicURL(b.photoKey); err != nil {
-				return nil, err
-			}
+		if pins[i].Photo, pins[i].Video, err = b.picture(); err != nil {
+			return nil, err
 		}
 	}
 	return pins, nil

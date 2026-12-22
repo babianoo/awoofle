@@ -57,7 +57,7 @@
   border-bottom: 2px solid var(--charcoal);
 }
 
-.card-photo img {
+.card-photo :is(img, video) {
   display: block;
   width: 100%;
   height: 100%;

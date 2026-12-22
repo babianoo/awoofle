@@ -11,7 +11,6 @@ import (
 
 	"github.com/babianoo/awoofle/pkg/db"
 	"github.com/babianoo/awoofle/pkg/rank"
-	"github.com/babianoo/awoofle/pkg/storage"
 )
 
 // pageSize is how many posts the feed gets at once.
@@ -22,6 +21,7 @@ type Summary struct {
 	ID        int64     `json:"id"`
 	Title     string    `json:"title"`
 	Photo     string    `json:"photo,omitempty"` // empty if it has none
+	Video     string    `json:"video,omitempty"` // only if it has no photo
 	Username  string    `json:"username"`
 	CreatedAt time.Time `json:"createdAt"`
 	Likes     int       `json:"likes"` // of the dog and everything about it
@@ -165,10 +165,8 @@ func summarize(ctx context.Context, pool *pgxpool.Pool, ids []int64) ([]Summary,
 		}
 		s.nickname = bests[id].nickname
 		s.Title = title(s.nickname, areas[id])
-		if key := bests[id].photoKey; key != "" {
-			if s.Photo, err = storage.PublicURL(key); err != nil {
-				return nil, err
-			}
+		if s.Photo, s.Video, err = bests[id].picture(); err != nil {
+			return nil, err
 		}
 		list = append(list, s)
 	}

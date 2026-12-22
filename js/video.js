@@ -185,15 +185,55 @@ export function makePlayer(url, label) {
   return player;
 }
 
-// makeStill returns a video that only shows its first picture, for small tiles.
+// makeStill returns a video that only shows its first frame, for small tiles.
 export function makeStill(url) {
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;
   video.preload = "metadata";
-  video.src = firstFrame(url);
+  if (url) video.src = firstFrame(url);
   return video;
 }
+
+// makePicture returns a dog's picture for the feed and other lists: its photo,
+// or the first frame of its video if it has no photo. It returns nothing if the
+// dog has neither. onFail is called if this browser can't show the video.
+export function makePicture({ photo, video }, onFail = () => {}) {
+  if (photo) {
+    const image = document.createElement("img");
+    image.loading = "lazy"; // only load photos that are about to be seen
+    image.src = photo;
+    image.alt = "";
+    return image;
+  }
+  if (!video) return undefined;
+
+  const still = makeStill("");
+  const fail = () => {
+    still.remove();
+    onFail();
+  };
+  still.addEventListener("error", fail);
+  still.addEventListener("loadedmetadata", () => {
+    if (still.videoWidth === 0) fail(); // see makePlayer
+  });
+  addresses.set(still, video);
+  nearScreen.observe(still);
+  return still;
+}
+
+// Not every browser has loading="lazy" for videos, so this does the same.
+const addresses = new WeakMap(); // the videos that aren't loaded yet
+const nearScreen = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      nearScreen.unobserve(target);
+      target.src = firstFrame(addresses.get(target));
+    }
+  },
+  { rootMargin: "300px" },
+);
 
 // iPhones show nothing before playing, unless you ask for a certain moment.
 function firstFrame(url) {
