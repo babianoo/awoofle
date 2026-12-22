@@ -125,3 +125,64 @@
 .map-card strong:first-child { padding-right: 1.8rem; }
 
 .map-card time { opacity: 0.8; }
+
+/* ---- Groups ---- */
+
+.group-pin {
+  display: grid;
+  place-items: center;
+  font-family: var(--font);
+  font-size: 1.15rem;
+  color: var(--cream);
+  background: var(--charcoal);
+  border: 3px solid var(--cream);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--charcoal);
+}
+
+.group-pin:hover {
+  color: var(--charcoal);
+  background: var(--cream);
+  border-color: var(--charcoal);
+}
+
+.group-pin:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 3px;
+}
+
+/* The list of dogs at the same spot: small photos, next to the names. */
+.map-list h2 {
+  padding: 0.6rem 2.6rem 0.5rem 0.9rem;
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+.leaflet-container .map-list .map-card {
+  min-height: 4.4rem;
+  padding: 0.6rem 0.9rem 0.6rem 4.8rem;
+  position: relative;
+  border-top: 2px solid var(--charcoal);
+}
+
+/* A dog without a photo gets an empty box of the same size. */
+.leaflet-container .map-list .map-card:not(:has(img))::before { content: ""; }
+
+.leaflet-container .map-list .map-card::before,
+.leaflet-container .map-list .map-card img {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.8rem;
+  width: 3.2rem;
+  box-sizing: border-box;                /* the rule in site.css skips ::before */
+  height: 3.2rem;
+  margin: 0;
+  background: var(--cream);
+  border: 2px solid var(--charcoal);
+  border-radius: 0.6rem;
+}
+
+.map-list .map-card strong {
+  padding: 0;
+  font-size: 1rem;
+}

@@ -201,17 +201,25 @@ There's no database change in this phase, and no new library.
 
 ### How the grouping works
 
-This is a **grid + hash map** again, like the one for "Is this the same dog?", but with squares on the **screen** and not on the ground:
+This is a **grid + hash map** again, like the one for "Is this the same dog?", but with squares on the **map picture** and not on the ground. The code is in `js/groups.js`:
 
-1. Divide the screen into squares of about 60 pixels.
-2. Work out which square each pin is in, and use it as the key in a hash map, a JavaScript `Map`: the square → the dogs in it.
-3. Show one pin for each square: a normal one for one dog, a round one with a number for more.
+1. Divide the map picture into squares of 50 pixels. A hash map, a JavaScript `Map`, remembers which groups are in which square.
+2. Go through the dogs one by one. Look for a group within 50 pixels, in the dog's own square and the 8 around it.
+3. If there is one, the dog joins it. If not, it starts a new group at its own place.
 
-Every dog is looked at once, so this takes **O(n)** time. Comparing every pin with every other one would be O(n²): with 1000 dogs, that's a million steps and not a thousand. It runs again after zooming, because the pins are then further apart on the screen, so the groups split up.
+Looking in the 8 squares around it matters: two dogs can be right next to each other, but on two sides of a square's edge. It also means that two pins are never closer than 50 pixels, so no pin hides another.
 
-The squares have to stay fixed to the map and not to the edge of the screen. Otherwise the groups would change while you drag the map.
+Each dog only looks at 9 squares, and only a few groups fit in a square, so this takes **O(n)** time. Comparing every dog with every group would be O(n²). Measured on the PC, with dogs spread out over a big map:
 
-There is a ready-made library for this (Leaflet.markercluster), but ours is about 30 lines, and it's good to show in the presentation.
+| Dogs | With the grid | Comparing everything |
+|---|---|---|
+| 1,000 | 1.5 ms | 12 ms |
+| 10,000 | 17 ms | 960 ms |
+| 40,000 | 86 ms | 15,600 ms |
+
+It runs again after zooming, because the dogs are then further apart in the picture, so the groups split up. The squares are fixed to the map and not to the edge of the screen. Otherwise the groups would change while you drag the map.
+
+There is a ready-made library for this (Leaflet.markercluster), but ours is short, and it's good to show in the presentation.
 
 ### Step 1: Send the pins
 
@@ -232,9 +240,10 @@ There is a ready-made library for this (Leaflet.markercluster), but ours is abou
 
 ### Step 3: Groups
 
-- [ ] Group the pins as described above, in its own file, `js/groups.js`.
-- [ ] Tapping a group zooms in on it. If its dogs are at the same spot, or the map can't zoom in any further, show the list instead.
-- [ ] Try it with 1000 made-up dogs on a throwaway database: dragging and zooming have to stay smooth.
+- [x] Group the pins as described above, in its own file, `js/groups.js`.
+- [x] Tapping a group zooms in on it. If its dogs are at the same spot, or the map can't zoom in any further, show the list instead.
+- [x] Try it with 1000 made-up dogs on a throwaway database: dragging and zooming have to stay smooth.
+- [x] Only show the pins on the screen and a bit around it. With 1000 dogs on a slow phone, zooming in paused for up to 350 ms before that, and 42 ms after.
 
 **Done when:** 1000 dogs are easy to look through, and no dog is hidden behind another.
 

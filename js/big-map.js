@@ -1,16 +1,24 @@
 // The big map: a pin for every dog. Tapping a pin opens a small card, and
-// tapping the card opens the dog's page.
+// tapping the card opens the dog's page. Dogs that are close together get one
+// round pin with a number. Tapping that zooms in until they come apart.
 //
 // People wrote what's on the cards, so only use textContent, never innerHTML.
 // See js/post.js. Leaflet reads a text as HTML too, so always give it an
 // element.
 
+import { groupPins } from "/js/groups.js";
 import { createMap, findMe, TBILISI } from "/js/map.js";
 import { timeAgo } from "/js/time.js";
 
 const map = createMap(document.querySelector(".map"), { wheelZoom: true }).setView(TBILISI, 12);
+const markers = L.layerGroup().addTo(map);
+let groups = []; // all of them, at the current zoom
+const shown = new Map(); // the ones on the map: group → its marker
 const message = document.querySelector(".map-message");
 const locationButton = document.querySelector(".use-location");
+
+// How the cards look (Leaflet calls them popups).
+const CARD = { className: "dog-popup", minWidth: 210, maxWidth: 210 };
 
 locationButton.addEventListener("click", async () => {
   message.textContent = "";
@@ -28,19 +36,83 @@ try {
   const response = await fetch("/api/pins");
   if (!response.ok) throw new Error(`get pins: ${response.status}`);
   const { pins } = await response.json();
-  for (const pin of pins) addPin(pin);
+  regroup(pins);
+  showGroups();
+  // After zooming, the dogs are further apart or closer together. Leaflet
+  // sends "moveend" after zooming too, right after "zoomend".
+  map.on("zoomend", () => regroup(pins));
+  map.on("moveend", showGroups);
   message.textContent = pins.length === 0 ? "No dogs here yet. Be the first to post one!" : "";
 } catch (error) {
   console.error(error);
   message.textContent = "We couldn't load the dogs. Check your internet and reload the page.";
 }
 
-function addPin(pin) {
-  L.marker([pin.lat, pin.lng], { alt: pin.title })
-    // A function, so that the card and its photo are only made and loaded
-    // when someone opens it.
-    .bindPopup(() => makeCard(pin), { className: "dog-popup", minWidth: 210, maxWidth: 210 })
-    .addTo(map);
+function regroup(pins) {
+  groups = groupPins(pins, (pin) => map.project([pin.lat, pin.lng]));
+  markers.clearLayers();
+  shown.clear();
+}
+
+// showGroups shows the groups on the screen and half a screen around it.
+// Showing all of them makes zooming slow on phones once there are hundreds.
+function showGroups() {
+  const area = map.getBounds().pad(0.5);
+  for (const group of groups) {
+    const [first] = group.pins;
+    const inside = area.contains([first.lat, first.lng]);
+    if (inside && !shown.has(group)) {
+      const marker = group.pins.length === 1 ? makePin(first) : makeGroup(group.pins);
+      shown.set(group, marker);
+      markers.addLayer(marker);
+    } else if (!inside && shown.has(group)) {
+      markers.removeLayer(shown.get(group));
+      shown.delete(group);
+    }
+  }
+}
+
+function makePin(pin) {
+  // The card comes from a function, so that it and its photo are only made
+  // and loaded when someone opens it.
+  return L.marker([pin.lat, pin.lng], { alt: pin.title }).bindPopup(() => makeCard(pin), CARD);
+}
+
+function makeGroup(pins) {
+  const [first] = pins;
+  const marker = L.marker([first.lat, first.lng], {
+    title: `${pins.length} dogs`,
+    icon: L.divIcon({
+      className: "group-pin",
+      html: String(pins.length),
+      iconSize: [44, 44],
+      popupAnchor: [0, -20], // so that the list doesn't cover the number
+    }),
+  });
+
+  // Zooming in can't separate dogs at exactly the same spot, so list them.
+  if (pins.every((pin) => pin.lat === first.lat && pin.lng === first.lng)) {
+    return marker.bindPopup(() => makeList(pins), { ...CARD, maxHeight: 280 });
+  }
+  const zoomIn = () => {
+    const area = L.latLngBounds(pins.map((pin) => [pin.lat, pin.lng]));
+    const zoom = map.getBoundsZoom(area, false, L.point(60, 60)); // 60: not right at the edge
+    map.setView(area.getCenter(), Math.min(Math.max(zoom, map.getZoom() + 1), map.getMaxZoom()));
+    map.getContainer().focus({ preventScroll: true }); // the pin that had it is gone after zooming
+  };
+  // Leaflet only sends "click" for the mouse and for touch.
+  return marker.on("click", zoomIn).on("keypress", ({ originalEvent }) => {
+    if (originalEvent.key === "Enter") zoomIn();
+  });
+}
+
+function makeList(pins) {
+  const list = document.createElement("div");
+  const heading = document.createElement("h2");
+  heading.textContent = `${pins.length} dogs here`;
+  list.append(heading, ...pins.map(makeCard));
+  list.className = "map-list";
+  return list;
 }
 
 function makeCard(pin) {
@@ -52,6 +124,7 @@ function makeCard(pin) {
     const image = document.createElement("img");
     image.src = pin.photo;
     image.alt = "";
+    image.loading = "lazy"; // for long lists
     card.append(image);
   }
   const title = document.createElement("strong");
