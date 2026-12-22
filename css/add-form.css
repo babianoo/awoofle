@@ -1,0 +1,33 @@
+/* "Add something" on a dog's page. */
+
+.add-form {
+  padding: 1.1rem;
+  background: var(--cream-light);
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+}
+
+.add-form .field-group { margin-bottom: 1rem; }
+
+.add-form .form-error { margin-bottom: 1rem; }
+
+.add-form button:focus-visible,
+.open-add-form:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}
+
+.add-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+/* Long text is easier to read in the device's normal font. */
+.add-form textarea {
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+  min-height: 6rem;
+  resize: vertical;
+}

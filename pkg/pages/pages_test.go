@@ -9,7 +9,7 @@ import (
 )
 
 func text(kind, body string) posts.Contribution {
-	return posts.Contribution{Kind: kind, Body: &body}
+	return posts.Contribution{Kind: kind, Body: &body, Username: "saba"}
 }
 
 func write(t *testing.T, post *posts.Post) string {
@@ -30,8 +30,9 @@ func TestWritePost(t *testing.T) {
 			text("tendency", "Likes kids"),
 			text("notes", "Lives behind\nthe bakery!"),
 			text("breed", "Labrador"),
-			{Kind: "photo", URL: "https://photos.example/media/one.jpg"},
-			{Kind: "photo", URL: "https://photos.example/media/two.jpg"},
+			{Kind: "photo", URL: "https://photos.example/media/other.jpg", Username: "rex"},
+			{Kind: "photo", URL: "https://photos.example/media/one.jpg", Username: "saba"},
+			{Kind: "photo", URL: "https://photos.example/media/two.jpg", Username: "saba"},
 		},
 	})
 	for _, want := range []string{
@@ -59,6 +60,18 @@ func TestWritePostWithoutPhotoOrDetails(t *testing.T) {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page doesn't have %s", want)
 		}
+	}
+}
+
+func TestCardIgnoresWhatOthersAdded(t *testing.T) {
+	other := text("notes", "Buy cheap shoes")
+	other.Username = "rex"
+	page := write(t, &posts.Post{
+		ID: 1, Title: "Buddy near Vake", Username: "saba",
+		Contributions: []posts.Contribution{other, {Kind: "photo", URL: "https://photos.example/media/shoes.jpg", Username: "rex"}},
+	})
+	if strings.Contains(page, "shoes") {
+		t.Error("someone else's addition is on the card")
 	}
 }
 

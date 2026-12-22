@@ -5,11 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
 
 	"github.com/babianoo/awoofle/pkg/db"
+	"github.com/babianoo/awoofle/pkg/storage"
 )
 
 const (
@@ -24,35 +26,73 @@ var ErrAddedTooMuch = errors.New("posts: too many additions today")
 
 // Addition is something a user adds to a post, which can be someone else's.
 type Addition struct {
-	Kind string `json:"kind"` // only "comment" for now
-	Body string `json:"body"`
+	// Kind is "comment", "nickname", "breed", "ear_tag", "tendency", "notes"
+	// or "photo". Not "location": first decide if the pin should move then.
+	Kind string `json:"kind"`
+	Body string `json:"body"` // for everything except a photo
+	File string `json:"file"` // for a photo: the key that POST /api/uploads gave out
 }
 
 var manyEmptyLines = regexp.MustCompile(`\n\s*\n\s*\n`)
 
-// clean tidies up the addition and checks it against the rules. It returns an
-// InputError for the first rule that's broken.
+// clean tidies up the addition and checks it against the rules, which are the
+// same as in the "New post" form. It returns an InputError for the first rule
+// that's broken.
 func (a *Addition) clean() error {
-	switch a.Kind {
-	case "comment":
-		a.Body = strings.TrimSpace(removeControls(a.Body))
-		// One comment full of empty lines would push all the others away.
-		a.Body = manyEmptyLines.ReplaceAllString(a.Body, "\n\n")
-		if !hasVisibleText(a.Body) {
-			return InputError("Write a comment first.")
+	if a.Kind == "photo" {
+		a.Body = ""
+		if a.File == "" {
+			return InputError("Add a photo first.")
 		}
-		return checkLength("A comment", a.Body, maxComment)
+		return nil
+	}
+	a.File = ""
+
+	switch a.Kind {
+	case "nickname":
+		return a.cleanLine("Write a nickname first.", "The nickname", maxNickname)
+	case "breed":
+		return a.cleanLine("Write a breed first.", "The breed", maxBreed)
+	case "tendency":
+		return a.cleanLine("Write a tendency first.", "Each tendency", maxTendency)
+	case "ear_tag":
+		if !slices.Contains(earTags, a.Body) {
+			return InputError("Pick one of the ear tag colors.")
+		}
+		return nil
+	case "notes":
+		return a.cleanText("Write some notes first.", "The notes", maxNotes)
+	case "comment":
+		return a.cleanText("Write a comment first.", "A comment", maxComment)
 	default:
 		return InputError("You can't add that to a dog.")
 	}
 }
 
+func (a *Addition) cleanLine(ifEmpty InputError, what string, most int) error {
+	a.Body = oneLine(a.Body)
+	if !hasVisibleText(a.Body) {
+		return ifEmpty
+	}
+	return checkLength(what, a.Body, most)
+}
+
+func (a *Addition) cleanText(ifEmpty InputError, what string, most int) error {
+	a.Body = strings.TrimSpace(removeControls(a.Body))
+	// One text full of empty lines would push all the others away.
+	a.Body = manyEmptyLines.ReplaceAllString(a.Body, "\n\n")
+	if !hasVisibleText(a.Body) {
+		return ifEmpty
+	}
+	return checkLength(what, a.Body, most)
+}
+
 // Add adds something to a post and returns it. It returns an InputError if it
 // breaks a rule, ErrNotFound if there is no such post, or ErrAddedTooMuch.
 //
-// If the user added exactly the same thing to this post before, it returns
-// that one, and isNew is false. That catches double taps, and sending again
-// after the answer got lost on a bad connection.
+// If the user added the same thing to this post before, it returns that one,
+// and isNew is false. That catches double taps, and sending again after the
+// answer got lost on a bad connection.
 func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribution, isNew bool, err error) {
 	if err := a.clean(); err != nil {
 		return Contribution{}, false, err
@@ -69,7 +109,7 @@ func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribut
 
 	// This also makes the user's other additions wait until this one is done.
 	// Otherwise two taps at the same moment would both find nothing yet.
-	added = Contribution{Kind: a.Kind, Body: &a.Body, Mine: true}
+	added = Contribution{Kind: a.Kind, Mine: true}
 	err = tx.QueryRow(ctx,
 		`SELECT username FROM users WHERE id = $1 FOR NO KEY UPDATE`, userID).Scan(&added.Username)
 	if err != nil {
@@ -85,35 +125,42 @@ func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribut
 		return Contribution{}, false, ErrNotFound
 	}
 
-	err = tx.QueryRow(ctx,
-		`SELECT id, created_at FROM contributions
-		 WHERE post_id = $1 AND kind = $2 AND user_id = $3 AND body = $4 LIMIT 1`,
-		postID, a.Kind, userID, a.Body).Scan(&added.ID, &added.CreatedAt)
-	if err == nil {
-		return added, false, nil
+	if a.Kind != "photo" {
+		found, err := findSame(ctx, tx, userID, postID, a, &added)
+		if err != nil || found {
+			return added, false, err
+		}
 	}
-	if !errors.Is(err, pgx.ErrNoRows) {
-		return Contribution{}, false, fmt.Errorf("posts: find the same: %w", err)
-	}
-
-	// Making a post adds contributions too, all at the same moment as the
-	// post. Those have their own limit (maxPerDay).
-	var today int
-	err = tx.QueryRow(ctx,
-		`SELECT count(*) FROM contributions c JOIN posts ON posts.id = c.post_id
-		 WHERE c.user_id = $1 AND c.created_at > now() - interval '24 hours'
-		   AND c.created_at <> posts.created_at`, userID).Scan(&today)
-	if err != nil {
-		return Contribution{}, false, fmt.Errorf("posts: count today's additions: %w", err)
-	}
-	if today >= maxAddedPerDay {
-		return Contribution{}, false, ErrAddedTooMuch
+	if err := checkLimits(ctx, tx, userID, postID, a); err != nil {
+		return Contribution{}, false, err
 	}
 
+	var mediaKey *string
+	if a.Kind == "photo" {
+		key, err := storage.Keep(ctx, userID, a.File)
+		if errors.Is(err, storage.ErrNoUpload) {
+			return Contribution{}, false, InputError("That photo is gone. Please add it again.")
+		}
+		if err != nil {
+			return Contribution{}, false, err
+		}
+		defer func() {
+			if !isNew {
+				deleteFiles(ctx, []string{key}) // saving it failed below
+			}
+		}()
+		mediaKey = &key
+		if added.URL, err = storage.PublicURL(key); err != nil {
+			return Contribution{}, false, err
+		}
+	} else {
+		added.Body = &a.Body
+	}
+
 	err = tx.QueryRow(ctx,
-		`INSERT INTO contributions (post_id, user_id, kind, body) VALUES ($1, $2, $3, $4)
+		`INSERT INTO contributions (post_id, user_id, kind, body, media_key) VALUES ($1, $2, $3, $4, $5)
 		 RETURNING id, created_at`,
-		postID, userID, a.Kind, a.Body).Scan(&added.ID, &added.CreatedAt)
+		postID, userID, a.Kind, added.Body, mediaKey).Scan(&added.ID, &added.CreatedAt)
 	if err != nil {
 		return Contribution{}, false, fmt.Errorf("posts: add: %w", err)
 	}
@@ -121,4 +168,63 @@ func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribut
 		return Contribution{}, false, fmt.Errorf("posts: commit: %w", err)
 	}
 	return added, true, nil
+}
+
+// findSame looks for the same thing on the same post. If the user added it
+// themselves, it fills in added and returns true. If someone else did, it
+// returns an InputError, because a nickname or breed only has to be there
+// once: others can like it.
+//
+// Notes and comments are only compared with the user's own. Two people can
+// both write "So cute!".
+func findSame(ctx context.Context, tx pgx.Tx, userID, postID int64, a Addition, added *Contribution) (bool, error) {
+	onlyOwn := a.Kind == "notes" || a.Kind == "comment"
+	var owner int64
+	err := tx.QueryRow(ctx,
+		`SELECT id, body, created_at, user_id FROM contributions
+		 WHERE post_id = $1 AND kind = $2
+		   AND CASE WHEN $5 THEN user_id = $4 AND body = $3 ELSE lower(body) = lower($3) END
+		 ORDER BY user_id = $4 DESC LIMIT 1`,
+		postID, a.Kind, a.Body, userID, onlyOwn).Scan(&added.ID, &added.Body, &added.CreatedAt, &owner)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("posts: find the same: %w", err)
+	}
+	if owner != userID {
+		return false, InputError("Someone already added that. You can like it instead.")
+	}
+	return true, nil
+}
+
+// checkLimits checks how much the user added already.
+func checkLimits(ctx context.Context, tx pgx.Tx, userID, postID int64, a Addition) error {
+	// Making a post adds contributions too, all at the same moment as the
+	// post. Those have their own limit (maxPerDay).
+	var today int
+	err := tx.QueryRow(ctx,
+		`SELECT count(*) FROM contributions c JOIN posts ON posts.id = c.post_id
+		 WHERE c.user_id = $1 AND c.created_at > now() - interval '24 hours'
+		   AND c.created_at <> posts.created_at`, userID).Scan(&today)
+	if err != nil {
+		return fmt.Errorf("posts: count today's additions: %w", err)
+	}
+	if today >= maxAddedPerDay {
+		return ErrAddedTooMuch
+	}
+
+	if a.Kind == "photo" {
+		var photos int
+		err := tx.QueryRow(ctx,
+			`SELECT count(*) FROM contributions WHERE post_id = $1 AND user_id = $2 AND kind = 'photo'`,
+			postID, userID).Scan(&photos)
+		if err != nil {
+			return fmt.Errorf("posts: count photos: %w", err)
+		}
+		if photos >= maxFiles {
+			return InputError(fmt.Sprintf("You can add up to %d photos to a dog.", maxFiles))
+		}
+	}
+	return nil
 }

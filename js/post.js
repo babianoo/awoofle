@@ -4,6 +4,7 @@
 // never with innerHTML. Otherwise a "nickname" with code in it would run in
 // every visitor's browser.
 
+import { setUpAddForm } from "/js/add-form.js";
 import { showComments } from "/js/comments.js";
 import { earTagLabel } from "/js/ear-tags.js";
 import { createMap } from "/js/map.js";
@@ -40,72 +41,99 @@ function show(post) {
   dog.querySelector(".byline").append(`Posted by ${post.username}, `, timeAgo(post.createdAt));
   dog.querySelector(".dog-votes").append(makeVoteButtons(`/api/posts/${post.id}`, post, "this dog"));
 
-  const ofKind = (kind) => post.contributions.filter((contribution) => contribution.kind === kind);
-  showPhotos(ofKind("photo"));
-  for (const section of dog.querySelectorAll("[data-kind]")) {
-    showTexts(section, ofKind(section.dataset.kind));
-  }
-  showMap([post.lat, post.lng]);
-  showComments(dog.querySelector(".comments-part"), post.id, ofKind("comment"));
-}
-
-// showPhotos shows the first photo big. With more than one, small ones below
-// it choose which photo is the big one. The votes are for the big one.
-function showPhotos(photos) {
-  if (photos.length === 0) return; // leaves "No photo yet"
-
-  const big = document.createElement("img");
-  dog.querySelector(".big-photo").replaceChildren(big);
-  const list = dog.querySelector(".thumbnails");
-  const votes = photos.map((photo, i) => votesOn(photo, `photo ${i + 1}`));
-
-  const choose = (number) => {
-    big.src = photos[number].url;
-    big.alt = `Photo ${number + 1} of ${photos.length}`;
-    [...list.children].forEach((item, i) => item.firstChild.setAttribute("aria-pressed", i === number));
-    dog.querySelector(".photo-votes").replaceChildren(votes[number]);
+  const showPhoto = setUpPhotos(post);
+  const shown = new Set(); // the ids of the contributions on the page
+  // Returns false if the contribution is there already.
+  const showContribution = (contribution) => {
+    if (shown.has(contribution.id)) return false;
+    shown.add(contribution.id);
+    if (contribution.kind === "photo") showPhoto(contribution);
+    else showText(contribution, post);
+    return true;
   };
 
-  if (photos.length > 1) {
-    photos.forEach((photo, i) => {
-      const image = document.createElement("img");
-      image.src = photo.url;
-      image.alt = `Show photo ${i + 1}`;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.append(image);
-      button.addEventListener("click", () => choose(i));
-      const item = document.createElement("li");
-      item.append(button);
-      list.append(item);
-    });
-  }
-  choose(0);
+  const { contributions } = post;
+  contributions.filter(({ kind }) => kind !== "comment").forEach(showContribution);
+  dog.querySelector(".thumbnails button")?.click(); // start with the first photo
+
+  showMap([post.lat, post.lng]);
+  setUpAddForm(dog.querySelector(".add-part"), post.id, showContribution);
+  showComments(
+    dog.querySelector(".comments-part"),
+    post.id,
+    contributions.filter(({ kind }) => kind === "comment"),
+  );
 }
 
-// showTexts fills one part of the page, like the tendencies, or hides it if
-// there is nothing to show.
-function showTexts(section, contributions) {
-  section.hidden = contributions.length === 0;
-  const list = section.querySelector("ul");
-  for (const contribution of contributions) {
-    const text = document.createElement("div");
-    text.className = "entry-text";
-    if (contribution.kind === "ear_tag") text.append(...earTagLabel(contribution.body));
-    else text.textContent = contribution.body;
-    const name = text.textContent; // without the badge
-    if (contribution.isFirst) {
-      const badge = document.createElement("span");
-      badge.className = "badge";
-      badge.textContent = "first";
-      text.append(" ", badge);
-    }
+// setUpPhotos returns a function that adds a photo to the page and shows it
+// big. The small ones below it choose which photo is the big one; the votes
+// are for that one. Without photos, the page says "No photo yet".
+function setUpPhotos(post) {
+  const big = document.createElement("img");
+  const list = dog.querySelector(".thumbnails"); // hidden while there's only one
+  const details = dog.querySelector(".photo-details");
 
+  return (photo) => {
+    const number = list.children.length + 1;
+    const image = document.createElement("img");
+    image.src = photo.url;
+    image.alt = `Show photo ${number}`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.append(image);
     const item = document.createElement("li");
-    item.className = "entry";
-    item.append(text, votesOn(contribution, contribution.kind === "notes" ? "these notes" : name));
+    item.append(button);
     list.append(item);
+
+    const about = [votesOn(photo, `photo ${number}`), ...addedBy(photo, post)];
+    button.addEventListener("click", () => {
+      if (!big.isConnected) dog.querySelector(".big-photo").replaceChildren(big);
+      big.src = photo.url;
+      big.alt = `Photo ${number}`;
+      for (const other of list.querySelectorAll("button")) other.setAttribute("aria-pressed", other === button);
+      details.replaceChildren(...about);
+    });
+    button.click();
+  };
+}
+
+// showText puts a nickname, breed, ear tag, tendency or notes in its part of
+// the page. A part is hidden while there's nothing in it. Locations don't have
+// one: the map shows where the dog is.
+function showText(contribution, post) {
+  const section = dog.querySelector(`[data-kind="${contribution.kind}"]`);
+  if (!section) return;
+  section.hidden = false;
+
+  const text = document.createElement("div");
+  text.className = "entry-text";
+  if (contribution.kind === "ear_tag") text.append(...earTagLabel(contribution.body));
+  else text.textContent = contribution.body;
+  const name = contribution.kind === "notes" ? "these notes" : text.textContent;
+  if (contribution.isFirst) {
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = "first";
+    text.append(" ", badge);
   }
+
+  const main = document.createElement("div");
+  main.className = "entry-main";
+  main.append(text, ...addedBy(contribution, post));
+  const item = document.createElement("li");
+  item.className = "entry";
+  item.append(main, votesOn(contribution, name));
+  section.querySelector("ul").append(item);
+}
+
+// addedBy returns "by Rexy" for what someone other than the poster added, or
+// nothing.
+function addedBy(contribution, post) {
+  if (contribution.username === post.username) return [];
+  const by = document.createElement("span");
+  by.className = "added-by";
+  by.textContent = `by ${contribution.username}`;
+  return [by];
 }
 
 function votesOn(contribution, name) {

@@ -1,0 +1,104 @@
+// "Add something" on a dog's page: choose what you know about the dog, like
+// another nickname or a photo, and add it. The backend checks the rules and
+// writes the error messages.
+
+import { user } from "/js/header.js";
+import { addEarTagChoices } from "/js/ear-tags.js";
+import { makePhotoPicker } from "/js/photo-picker.js";
+
+const MAX_PHOTOS = 6;
+
+// setUpAddForm makes the form work. onAdded gets each new contribution, to
+// show it on the page. It returns false if it's there already.
+export function setUpAddForm(section, postId, onAdded) {
+  const openButton = section.querySelector(".open-add-form");
+  const form = section.querySelector("form");
+  const errorBox = form.querySelector(".form-error");
+  const doneMessage = form.querySelector(".done-message");
+  const addButton = form.querySelector(".add-button");
+  const groups = form.querySelectorAll("[data-for]"); // the field for each kind
+  let sending = false;
+
+  addEarTagChoices(form.querySelector(".ear-tag-choices"));
+  const picker = makePhotoPicker(form.querySelector('[data-for="photo"]'), {
+    max: MAX_PHOTOS,
+    onChange: refresh,
+    onFix: () => (errorBox.textContent = ""),
+  });
+
+  openButton.addEventListener("click", async () => {
+    if ((await user) === null) {
+      location.href = "/login/?next=" + encodeURIComponent(location.pathname + location.search);
+      return;
+    }
+    form.hidden = false;
+    openButton.hidden = true;
+    form.querySelector("[name=kind]:checked").focus();
+  });
+
+  form.addEventListener("change", (event) => {
+    if (event.target.name !== "kind") return;
+    errorBox.textContent = doneMessage.textContent = "";
+    refresh();
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    errorBox.textContent = doneMessage.textContent = "";
+    sending = true;
+    refresh();
+    try {
+      const kind = form.elements.kind.value;
+      if (kind === "photo") await addPhotos();
+      else await addText(kind);
+      doneMessage.textContent = "Added. Thank you!";
+    } catch (error) {
+      if (!(error instanceof AddError)) console.error(error);
+      errorBox.textContent =
+        error instanceof AddError ? error.message : "Couldn't reach Awoofle. Check your internet and try again.";
+    }
+    sending = false;
+    refresh();
+  });
+
+  refresh();
+
+  async function addText(kind) {
+    const field = form.elements[kind]; // for the ear tag, this is all its choices
+    if (!onAdded(await send({ kind, body: field.value }))) throw new AddError("You already added that.");
+    field.value = "";
+  }
+
+  // One request for each photo. If one fails, the ones before it are on the
+  // page already, and the rest stay in the form.
+  async function addPhotos() {
+    if (picker.failed()) throw new AddError("One of the photos didn't upload. Try it again or remove it.");
+    if (picker.keys().length === 0) throw new AddError("Add a photo first.");
+    for (const key of picker.keys()) {
+      onAdded(await send({ kind: "photo", file: key }));
+      picker.remove(key);
+    }
+  }
+
+  async function send(addition) {
+    const response = await fetch(`/api/posts/${postId}/contributions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(addition),
+    });
+    const answer = await response.json();
+    if (!response.ok) throw new AddError(answer.error);
+    return answer.contribution;
+  }
+
+  function refresh() {
+    const kind = form.elements.kind.value;
+    for (const group of groups) group.hidden = group.dataset.for !== kind;
+    const uploading = kind === "photo" && picker.busy();
+    addButton.disabled = sending || uploading;
+    addButton.textContent = sending ? "Adding…" : uploading ? "Waiting for the photos…" : "Add";
+  }
+}
+
+// AddError has a message that can be shown as it is.
+class AddError extends Error {}

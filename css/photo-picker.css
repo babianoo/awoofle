@@ -1,0 +1,96 @@
+/* The photo tiles of js/photo-picker.js, and the buttons and messages that
+   belong to them. */
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+/* On a computer, "Take a photo" would open the same window as "Choose
+   files". Only show it on devices that you touch. */
+.take-photo { display: none; }
+
+@media (pointer: coarse) {
+  .take-photo { display: block; }
+}
+
+/* Something went wrong with one part of the form. */
+.group-message {
+  border-left: 4px solid var(--mauve);
+  padding-left: 0.7rem;
+  margin-top: 0.6rem;
+}
+
+.group-message:empty { display: none; }
+
+.photos {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.photos:empty { display: none; }
+
+.photo {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--cream);
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo img:not([src]) { visibility: hidden; }
+
+.photo[data-state="busy"] img,
+.photo[data-state="failed"] img { opacity: 0.45; }
+
+.photo progress {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  width: calc(100% - 1.2rem);
+  accent-color: var(--charcoal);
+}
+
+.photo:not([data-state="busy"]) progress,
+.photo:not([data-state="failed"]) .retry { display: none; }
+
+.photo .retry {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.3rem 0.8rem;
+  font-size: 1rem;
+}
+
+/* The round × buttons on photos and tendencies. */
+.remove {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-size: 1.3rem;
+  line-height: 1;
+  background: var(--charcoal);
+  border: 2px solid var(--charcoal);
+}
+
+.photo .remove {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+}

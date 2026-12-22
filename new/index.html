@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/css/form.css">
   <link rel="stylesheet" href="/css/map.css">
   <link rel="stylesheet" href="/css/ear-tags.css">
+  <link rel="stylesheet" href="/css/photo-picker.css">
   <link rel="stylesheet" href="/css/new-post.css">
   <!-- defer keeps the order: Leaflet runs before the scripts that need it. -->
   <script defer src="/lib/leaflet/leaflet.js"></script>
@@ -57,7 +58,7 @@
         <p class="hint" id="place-hint">If you leave this empty, we use the nearest bigger street or the neighborhood.</p>
       </div>
 
-      <div class="field-group">
+      <div class="field-group photo-picker">
         <p class="group-name">Photos <span class="optional">(optional, up to 6)</span></p>
         <!-- The buttons open the file field that comes right after them. -->
         <div class="button-row">
@@ -71,8 +72,8 @@
       </div>
 
       <div class="field-group">
-        <!-- js/new-post.js adds the colors from js/ear-tags.js. -->
-        <fieldset class="tag-choices" aria-describedby="tag-hint">
+        <!-- js/ear-tags.js adds the colors. -->
+        <fieldset class="tag-choices" data-name="earTag" aria-describedby="tag-hint">
           <legend>Ear tag <span class="optional">(optional)</span></legend>
           <label><input type="radio" name="earTag" value="" checked>Not sure</label>
         </fieldset>

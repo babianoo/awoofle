@@ -26,6 +26,8 @@
   <link rel="stylesheet" href="/css/ear-tags.css">
   <link rel="stylesheet" href="/css/votes.css">
   <link rel="stylesheet" href="/css/form.css">
+  <link rel="stylesheet" href="/css/photo-picker.css">
+  <link rel="stylesheet" href="/css/add-form.css">
   <link rel="stylesheet" href="/css/comments.css">
   <link rel="stylesheet" href="/css/post.css">
   <!-- defer keeps the order: Leaflet runs before the scripts that need it. -->
@@ -49,7 +51,7 @@
     <p class="status column" role="status">Loading…</p>
 
     <!-- js/post.js fills this in. A part with a data-kind shows the
-         contributions of that kind, and stays hidden if there are none. -->
+         contributions of that kind, and stays hidden until there are any. -->
     <article class="dog column" hidden>
       <h1></h1>
       <p class="byline"></p>
@@ -57,29 +59,85 @@
 
       <div class="big-photo"><p>No photo yet</p></div>
       <ul class="thumbnails"></ul>
-      <div class="photo-votes"></div>
+      <div class="photo-details"></div>
 
-      <section data-kind="nickname">
+      <section data-kind="nickname" hidden>
         <h2>Nickname</h2>
         <ul></ul>
       </section>
-      <section data-kind="breed">
+      <section data-kind="breed" hidden>
         <h2>Breed</h2>
         <ul></ul>
       </section>
-      <section data-kind="ear_tag">
+      <section data-kind="ear_tag" hidden>
         <h2>Ear tag</h2>
         <ul></ul>
         <p class="rough">Tagged dogs were vaccinated and neutered at some point. The color doesn't tell you if a dog is friendly. <a href="/ear-tags/">More about ear tags</a></p>
       </section>
-      <section data-kind="tendency">
+      <section data-kind="tendency" hidden>
         <h2>Tendencies</h2>
         <ul class="chips"></ul>
       </section>
-      <section data-kind="notes">
+      <section data-kind="notes" hidden>
         <h2>Notes</h2>
         <ul class="long-text"></ul>
       </section>
+      <section class="add-part">
+        <button type="button" class="small-button open-add-form">Add something about this dog</button>
+        <form class="add-form" hidden>
+          <div class="field-group">
+            <fieldset class="tag-choices">
+              <legend>What do you want to add?</legend>
+              <label><input type="radio" name="kind" value="photo" checked>Photos</label>
+              <label><input type="radio" name="kind" value="nickname">Nickname</label>
+              <label><input type="radio" name="kind" value="breed">Breed</label>
+              <label><input type="radio" name="kind" value="ear_tag">Ear tag</label>
+              <label><input type="radio" name="kind" value="tendency">Tendency</label>
+              <label><input type="radio" name="kind" value="notes">Notes</label>
+            </fieldset>
+          </div>
+
+          <!-- Only the field for the chosen one shows (js/add-form.js). -->
+          <div class="field-group" data-for="photo">
+            <div class="button-row">
+              <button type="button" class="small-button take-photo">Take a photo</button>
+              <input type="file" accept="image/*" capture="environment" hidden>
+              <button type="button" class="small-button choose-files">Choose files</button>
+              <input type="file" accept="image/*" multiple hidden>
+            </div>
+            <ul class="photos"></ul>
+            <p class="group-message photo-message" role="status"></p>
+          </div>
+          <div class="field-group" data-for="nickname" hidden>
+            <label for="add-nickname">Another nickname</label>
+            <input class="field" id="add-nickname" name="nickname" maxlength="40" autocomplete="off">
+          </div>
+          <div class="field-group" data-for="breed" hidden>
+            <label for="add-breed">Breed</label>
+            <input class="field" id="add-breed" name="breed" maxlength="60" autocomplete="off">
+          </div>
+          <div class="field-group" data-for="ear_tag" hidden>
+            <fieldset class="tag-choices ear-tag-choices" data-name="ear_tag">
+              <legend>Color of the ear tag</legend>
+            </fieldset>
+          </div>
+          <div class="field-group" data-for="tendency" hidden>
+            <label for="add-tendency">Something this dog often does</label>
+            <input class="field" id="add-tendency" name="tendency" maxlength="80" autocomplete="off" placeholder="Barks at cars">
+          </div>
+          <div class="field-group" data-for="notes" hidden>
+            <label for="add-notes">Notes</label>
+            <textarea class="field" id="add-notes" name="notes" maxlength="2000"></textarea>
+          </div>
+
+          <p class="form-error" role="alert"></p>
+          <div class="add-button-row">
+            <button class="small-button add-button">Add</button>
+            <p class="done-message" role="status"></p>
+          </div>
+        </form>
+      </section>
+
       <section>
         <h2>Location</h2>
         <div class="map" role="application" aria-label="Map of where the dog was seen"></div>

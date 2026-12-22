@@ -16,7 +16,21 @@
 
 .dog-votes { margin-top: 0.9rem; }
 
-.photo-votes:not(:empty) { margin-top: 0.6rem; }
+/* The votes on the big photo, and who added it. */
+.photo-details:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: 0.6rem;
+}
+
+/* "by Rexy", for what someone other than the poster added. */
+.added-by {
+  font-size: 0.95rem;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
 
 /* ---- Photos ---- */
 
@@ -51,7 +65,8 @@
   margin-top: 0.6rem;
 }
 
-.thumbnails:empty { display: none; }
+/* One photo doesn't need a small one to choose it. */
+.thumbnails:not(:has(li + li)) { display: none; }
 
 .thumbnails button {
   display: block;
@@ -99,8 +114,11 @@
   padding: 0.35rem 0;
 }
 
+.entry-main { min-width: 0; }
+
+.entry-main .added-by { display: block; }
+
 .entry-text {
-  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -121,8 +139,9 @@
 }
 
 /* Long text is easier to read in the device's normal font. */
+.long-text .entry-main { width: 100%; }
+
 .long-text .entry-text {
-  width: 100%;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   white-space: pre-line;                 /* keeps the poster's line breaks */

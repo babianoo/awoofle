@@ -35,7 +35,8 @@ func createPost(w http.ResponseWriter, r *http.Request, user auth.User) {
 	}
 }
 
-// addToPost adds a comment to a post and answers with it.
+// addToPost adds something to a post, like a comment or a photo, and answers
+// with it.
 func addToPost(w http.ResponseWriter, r *http.Request, user auth.User) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {

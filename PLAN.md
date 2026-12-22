@@ -81,11 +81,11 @@ The limits on what people can type and add:
 
 ## Step 4: Add something to a dog
 
-- [ ] The same route for nicknames, breeds, ear tags, tendencies, notes and photos.
-- [ ] One **Add something** button on the dog's page. It asks what you want to add and shows the right field. That's less crowded than a button at every part of the page.
-- [ ] Photos use the same tiles as the "New post" form: move that code to its own file, `js/photo-picker.js`, so both pages use it.
-- [ ] Next to what others added, show their username.
-- [ ] The card for shared links (`pkg/pages`) only uses what the poster wrote. Otherwise anyone could put their own text or photo on the card of someone else's dog.
+- [x] The same route for nicknames, breeds, ear tags, tendencies, notes and photos.
+- [x] One **Add something** button on the dog's page. It asks what you want to add and shows the right field. That's less crowded than a button at every part of the page.
+- [x] Photos use the same tiles as the "New post" form: move that code to its own file, `js/photo-picker.js`, so both pages use it.
+- [x] Next to what others added, show their username.
+- [x] The card for shared links (`pkg/pages`) only uses what the poster wrote. Otherwise anyone could put their own text or photo on the card of someone else's dog.
 
 **Done when:** a second account can add a photo and a nickname to Leonard, and the title still says Leonard.
 
@@ -94,6 +94,7 @@ The limits on what people can type and add:
 - [ ] `DELETE /api/contributions/{id}`: only for who added it, and never for the poster's own nickname and location. The votes on it go too; the database does that by itself.
 - [ ] Delete a photo's file from R2 as well, after the database is done. The other way around, a failed request would leave a dog with a broken photo.
 - [ ] A small **Delete** button that asks once more before deleting.
+- [ ] Test adding a photo with the real bucket, and delete it again. Step 4 only tested that with a pretend bucket, because nothing could clean up the test photos yet.
 
 **Done when:** a deleted photo can't be opened anymore, not even with its old link.
 

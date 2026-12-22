@@ -16,7 +16,18 @@ const NAMES = {
   none: "No tag",
 };
 
-export const earTags = Object.keys(NAMES);
+// addEarTagChoices adds a radio button for each tag to a <fieldset>.
+export function addEarTagChoices(fieldset) {
+  for (const tag of Object.keys(NAMES)) {
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = fieldset.dataset.name;
+    input.value = tag;
+    const label = document.createElement("label");
+    label.append(input, ...earTagLabel(tag));
+    fieldset.append(label);
+  }
+}
 
 // earTagLabel returns what to put in an element to show a tag: a colored dot
 // and the name, or only the name for "No tag".

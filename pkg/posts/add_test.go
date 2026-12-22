@@ -22,15 +22,43 @@ func TestCleanComment(t *testing.T) {
 	}
 }
 
+func TestCleanAddition(t *testing.T) {
+	for _, tt := range []struct{ kind, body, want string }{
+		{"nickname", "  Big \n Leo ", "Big Leo"},
+		{"breed", "Mixed", "Mixed"},
+		{"tendency", "loves\tkids", "loves kids"},
+		{"ear_tag", "yellow", "yellow"},
+		{"ear_tag", "none", "none"},
+		{"notes", " Limps.\n\n\n\nFriendly ", "Limps.\n\nFriendly"},
+	} {
+		a := Addition{Kind: tt.kind, Body: tt.body, File: "tmp/1/a.jpg"}
+		if err := a.clean(); err != nil || a.Body != tt.want || a.File != "" {
+			t.Errorf("%s: got %+v, %v", tt.kind, a, err)
+		}
+	}
+	photo := Addition{Kind: "photo", Body: "x", File: "tmp/1/a.jpg"}
+	if err := photo.clean(); err != nil || photo.Body != "" {
+		t.Errorf("photo: got %+v, %v", photo, err)
+	}
+}
+
 func TestCleanAdditionRefuses(t *testing.T) {
 	for name, a := range map[string]Addition{
-		"an empty comment":     {Kind: "comment"},
-		"only spaces":          {Kind: "comment", Body: " \n "},
-		"an invisible comment": {Kind: "comment", Body: "\u200b"},
-		"a long comment":       {Kind: "comment", Body: strings.Repeat("a", 1001)},
-		"an unknown kind":      {Kind: "hat", Body: "red"},
-		"no kind":              {Body: "hello"},
-		"a location, not yet":  {Kind: "location", Body: "41.7, 44.8"},
+		"an empty comment":       {Kind: "comment"},
+		"only spaces":            {Kind: "comment", Body: " \n "},
+		"an invisible comment":   {Kind: "comment", Body: "\u200b"},
+		"a long comment":         {Kind: "comment", Body: strings.Repeat("a", 1001)},
+		"no nickname":            {Kind: "nickname", Body: " "},
+		"a long nickname":        {Kind: "nickname", Body: strings.Repeat("a", 41)},
+		"a long breed":           {Kind: "breed", Body: strings.Repeat("a", 61)},
+		"a long tendency":        {Kind: "tendency", Body: strings.Repeat("a", 81)},
+		"long notes":             {Kind: "notes", Body: strings.Repeat("a", 2001)},
+		"no ear tag picked":      {Kind: "ear_tag"},
+		"an unknown ear tag":     {Kind: "ear_tag", Body: "purple"},
+		"a photo without a file": {Kind: "photo", Body: "x"},
+		"an unknown kind":        {Kind: "hat", Body: "red"},
+		"no kind":                {Body: "hello"},
+		"a location, not yet":    {Kind: "location", Body: "41.7, 44.8"},
 	} {
 		var inputErr InputError
 		if err := a.clean(); !errors.As(err, &inputErr) {

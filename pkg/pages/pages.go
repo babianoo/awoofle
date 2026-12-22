@@ -41,6 +41,18 @@ type card struct {
 	BigImage    bool // show the image big, and not as a small square
 }
 
+// byPoster returns what the poster wrote. The card for shared links only shows
+// that. Anyone can add things to a post, and could otherwise put their own text
+// or photo on the card of someone else's dog.
+func byPoster(post *posts.Post) (own []posts.Contribution) {
+	for _, c := range post.Contributions {
+		if c.Username == post.Username {
+			own = append(own, c)
+		}
+	}
+	return own
+}
+
 // WritePost writes a dog's page. With nil, the card is about Awoofle in
 // general: for a post that doesn't exist, or that we couldn't load.
 func WritePost(w io.Writer, post *posts.Post) error {
@@ -63,7 +75,7 @@ func postCard(post *posts.Post) card {
 	if details := details(post); details != "" {
 		c.Description = details + " " + c.Description
 	}
-	for _, contribution := range post.Contributions {
+	for _, contribution := range byPoster(post) {
 		if contribution.Kind == "photo" {
 			c.Image, c.BigImage = contribution.URL, true
 			break
@@ -76,7 +88,7 @@ func postCard(post *posts.Post) card {
 // like "Labrador. Sits patiently, likes kids. Lives behind the bakery."
 func details(post *posts.Post) string {
 	ofKind := func(kind string) (texts []string) {
-		for _, c := range post.Contributions {
+		for _, c := range byPoster(post) {
 			if c.Kind == kind && c.Body != nil {
 				texts = append(texts, *c.Body)
 			}
