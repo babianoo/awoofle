@@ -9,6 +9,7 @@
   --brown: #80664B;
   --cream-light: #F4F2EB;
   --font: "Sniglet", "Helvetica Neue", Arial, sans-serif;
+  --header-shadow: 0.1;  /* how dark it is; the landing page has a darker one */
   --logo-scale: 1.8;
   --logo-shift: -2rem;  /* negative = further left */
   --logo-shift-y: 6rem;
@@ -101,7 +102,7 @@ header::after {
   right: 0;
   top: 100%;                      /* starts right under the header's border */
   height: 120px;                  /* how far down the darkening reaches */
-  background: linear-gradient(rgba(0, 0, 0, 0.25), transparent);
+  background: linear-gradient(rgba(0, 0, 0, var(--header-shadow)), transparent);
   pointer-events: none;           /* clicks pass through to the page */
 }
 
@@ -249,6 +250,17 @@ header :focus-visible {
     border-width: 0 0 4px;
     border-radius: 0;
   }
+}
+
+/* ---- The background of every page, except the big map ---- */
+
+.page,
+.hero { background: linear-gradient(to right, var(--cream) 5%, white 67.5%); }
+
+/* Small screens are narrow, so there it goes from top to bottom. */
+@media (max-width: 900px) {
+  .page,
+  .hero { background: linear-gradient(white 40%, var(--cream)); }
 }
 
 /* ---- Pages with content under the header, like the feed ---- */

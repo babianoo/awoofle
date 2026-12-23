@@ -55,13 +55,13 @@ New pages should reuse the palette from `css/site.css`, defined as CSS variables
 | Variable | Hex | Used for |
 |---|---|---|
 | `--charcoal` | `#23232A` | Header and dark section backgrounds, main text color, scrollbar thumb |
-| `--cream` | `#E9E6DA` | Page background, text and buttons on dark backgrounds, scrollbar track |
+| `--cream` | `#E9E6DA` | Text and buttons on dark backgrounds, hover states, chips, boxes behind photos, left end of the page gradient, scrollbar track |
 | `--mauve` | `#A6768E` | Accent: tagline text, text selection highlight |
 | `--brown` | `#80664B` | Defined but not used yet |
-| `--cream-light` | `#F4F2EB` | Defined but not used yet |
+| `--cream-light` | `#F4F2EB` | Panels and boxes on the page, hover on white cards |
 
 Other colors in use:
 - `black` for the 4px borders between the header and sections.
-- `white` as the end of the landing page's left-to-right gradient (`--cream` 5% → `white` 67.5%). Only the landing page has it; the other pages are plain `--cream`.
-- `rgba(0, 0, 0, 0.25)` fading to `transparent` for the soft shadows under the header and above dark sections.
+- `white` as the end of the left-to-right gradient behind every page except the big map (`--cream` 5% → `white` 67.5%). On small screens it goes from top to bottom, `white` 40% → `--cream`.
+- `rgba(0, 0, 0, 0.25)` fading to `transparent` for the soft shadows above dark sections and under the landing page's header. Under the header of the other pages it's lighter, `0.1` (`--header-shadow`).
 - Hover states swap `--charcoal` and `--cream` (background ↔ text).

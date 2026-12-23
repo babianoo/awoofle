@@ -20,8 +20,8 @@
   <link rel="stylesheet" href="/css/site.css">
   <script type="module" src="/js/header.js"></script>
   <style>
-    /* Only this page has a gradient. The others are plain cream. */
-    .hero { background: linear-gradient(to right, var(--cream) 5%, white 67.5%); }
+    /* As dark as the shadow above the second section. */
+    :root { --header-shadow: 0.25; }
 
     .second {
       min-height: 100vh;            /* same size as the first screen, or more if the text needs it */
@@ -125,8 +125,6 @@
     /* Small screens: see .hero in css/site.css. The dog is bigger here than
        on the other pages, because there's no form that needs the space. */
     @media (max-width: 900px) {
-      .hero { background: linear-gradient(white 40%, var(--cream)); }
-
       .brand {
         flex: 1;
         padding-left: 0;
