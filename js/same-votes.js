@@ -73,8 +73,8 @@ export function setUpSameVotes(dog, getPost) {
     question.textContent = "Loading…";
     question.focus(); // the button that had the focus is gone
     try {
-      const { id, lat, lng, sameDog } = getPost();
-      const response = await fetch(`/api/posts/near?lat=${lat}&lng=${lng}`);
+      const { id, sameDog } = getPost();
+      const response = await fetch(`/api/posts/near?id=${id}`);
       if (response.status === 401) return logIn(); // logged out in the meantime
       if (!response.ok) throw new Error(`dogs nearby: ${response.status}`);
       const known = new Set([id, ...sameDog.map((other) => other.id)]);

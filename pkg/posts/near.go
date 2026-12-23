@@ -84,6 +84,27 @@ func Near(ctx context.Context, lat, lng float64) ([]Nearby, error) {
 	return dogs, nil
 }
 
+// NearPost returns the other dogs near a dog, like Near. The page can't ask
+// for them with the dog's place, because it only knows its square.
+func NearPost(ctx context.Context, postID int64) ([]Nearby, error) {
+	pool, err := db.Pool()
+	if err != nil {
+		return nil, err
+	}
+	if postID, err = follow(ctx, pool, postID); err != nil {
+		return nil, err
+	}
+	var lat, lng float64
+	if err := pool.QueryRow(ctx, `SELECT lat, lng FROM posts WHERE id = $1`, postID).Scan(&lat, &lng); err != nil {
+		return nil, fmt.Errorf("posts: near post: %w", err)
+	}
+	near, err := Near(ctx, lat, lng)
+	if err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(near, func(dog Nearby) bool { return dog.ID == postID }), nil
+}
+
 // onMap says if a location can be on the map, which ends at 85 degrees. It's
 // also false for NaN, because every comparison with that is false.
 func onMap(lat, lng float64) bool {

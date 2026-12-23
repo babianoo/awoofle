@@ -49,6 +49,7 @@ func TestAccountRoutes(t *testing.T) {
 		{"the best posts without logging in", "GET", "/api/posts?sort=best", "", 401, "log in first"},
 		{"a dog without logging in", "GET", "/api/posts/1", "", 401, "log in first"},
 		{"dogs nearby without logging in", "GET", "/api/posts/near?lat=41.7&lng=44.8", "", 401, "log in first"},
+		{"seeing a dog without logging in", "PUT", "/api/posts/1/seen", `{"seen":true}`, 401, "log in first"},
 		{"the map's pins without logging in", "GET", "/api/pins", "", 401, "log in first"},
 	}
 	for _, tt := range tests {
@@ -78,6 +79,8 @@ func TestBadAddresses(t *testing.T) {
 		{listPosts, "/api/posts?before=x", 400, "id of a post"},
 		{nearPosts, "/api/posts/near", 400, "numbers"},
 		{nearPosts, "/api/posts/near?lat=NaN&lng=1", 400, "isn't on the map"},
+		{nearPosts, "/api/posts/near?id=buddy", 400, "id of a post"},
+		{listPosts, "/api/posts?sort=unseen&skip=x", 400, "skip"},
 		{getPost, "/api/posts/buddy", 404, "no such post"},
 	}
 	for _, tt := range tests {

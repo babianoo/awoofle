@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/babianoo/awoofle/pkg/db"
+	"github.com/babianoo/awoofle/pkg/grid"
 )
 
 // maxPins is how many dogs the big map shows. 1000 pins are about 250 KB,
@@ -20,7 +21,7 @@ const maxPins = 1000
 type Pin struct {
 	ID        int64     `json:"id"`
 	Title     string    `json:"title"`
-	Lat       float64   `json:"lat"`
+	Lat       float64   `json:"lat"` // only the middle of its grid square
 	Lng       float64   `json:"lng"`
 	Photo     string    `json:"photo,omitempty"` // empty if it has none
 	Video     string    `json:"video,omitempty"` // only if it has no photo
@@ -67,6 +68,7 @@ func Pins(ctx context.Context) ([]Pin, error) {
 		var likesOnParts int
 		// The title is only the area until the next step.
 		err = row.Scan(&p.ID, &p.Title, &p.Lat, &p.Lng, &p.CreatedAt, &dog.likes, &dog.dislikes, &likesOnParts)
+		p.Lat, p.Lng = grid.Middle(p.Lat, p.Lng)
 		p.Likes = dog.likes + likesOnParts
 		dog.id = p.ID
 		dogs = append(dogs, dog)

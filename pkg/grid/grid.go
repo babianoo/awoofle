@@ -50,6 +50,18 @@ func Around(lat, lng float64) []string {
 	return keys
 }
 
+// Middle returns the middle of the square that a place is in.
+//
+// It's what other people get to see instead of the place itself. Every place
+// in a square has the same middle, so it only tells in which square a dog is.
+func Middle(lat, lng float64) (middleLat, middleLng float64) {
+	row := rowOf(lat)
+	middleLat = (float64(row) + 0.5) * rowHeight
+	middleLng = (float64(columnOf(row, lng))+0.5)/float64(columnsIn(row))*360 - 180
+	// 5 decimals are about a meter.
+	return math.Round(middleLat*1e5) / 1e5, math.Round(middleLng*1e5) / 1e5
+}
+
 // earthRadius is in meters.
 const earthRadius = 6_371_000
 

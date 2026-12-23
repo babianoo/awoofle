@@ -24,6 +24,15 @@
 
 .feed .tabs { margin-bottom: 1.25rem; }  /* the rest is in css/tabs.css */
 
+.unseen-note {
+  max-width: 40rem;
+  margin-bottom: 1.5rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.unseen-note a { color: inherit; }
+
 .cards {
   list-style: none;
   display: grid;
@@ -82,6 +91,22 @@
   font-size: 0.95rem;
   opacity: 0.8;
   margin: 0.3rem 0 0.9rem;
+}
+
+/* "Last seen 3 weeks ago", only for dogs that nobody saw lately. */
+.cards .card-seen {
+  margin-top: -0.5rem;
+  opacity: 1;
+}
+
+.card-seen::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  background: var(--mauve);
+  border-radius: 50%;
 }
 
 .status:not(:empty) { margin: 1.5rem 0; }

@@ -139,6 +139,18 @@ func merge(ctx context.Context, tx pgx.Tx, older, newer int64) error {
 		return err
 	}
 
+	// The days when people saw it. They may have seen both on the same day.
+	err = exec("move sightings",
+		`INSERT INTO sightings (post_id, user_id, day)
+		 SELECT $1, user_id, day FROM sightings WHERE post_id = $2
+		 ON CONFLICT DO NOTHING`, older, newer)
+	if err != nil {
+		return err
+	}
+	if err := exec("delete old sightings", `DELETE FROM sightings WHERE post_id = $1`, newer); err != nil {
+		return err
+	}
+
 	// "The newer one is the same dog as C" is now about the older one.
 	err = exec("move same dog votes",
 		`INSERT INTO duplicate_votes (user_id, post_id, duplicate_of, same, created_at)

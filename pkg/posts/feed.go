@@ -26,6 +26,7 @@ type Summary struct {
 	CreatedAt time.Time `json:"createdAt"`
 	Likes     int       `json:"likes"` // of the dog and everything about it
 	Dislikes  int       `json:"dislikes"`
+	Seen
 
 	nickname string // the one in the title
 }
@@ -129,9 +130,9 @@ func summarize(ctx context.Context, pool *pgxpool.Pool, ids []int64) ([]Summary,
 	}
 
 	rows, err := pool.Query(ctx,
-		`SELECT posts.id, posts.area, users.username, posts.created_at, v.likes, v.dislikes
+		`SELECT posts.id, posts.area, users.username, posts.created_at, v.likes, v.dislikes, `+seenColumns+`
 		 FROM posts
-		 JOIN users ON users.id = posts.user_id
+		 JOIN users ON users.id = posts.user_id `+seenJoin+`
 		 CROSS JOIN LATERAL (
 		   SELECT count(*) FILTER (WHERE value = 1) AS likes,
 		     count(*) FILTER (WHERE value = -1) AS dislikes
@@ -146,7 +147,8 @@ func summarize(ctx context.Context, pool *pgxpool.Pool, ids []int64) ([]Summary,
 	found := map[int64]Summary{}
 	var s Summary
 	var area string
-	_, err = pgx.ForEachRow(rows, []any{&s.ID, &area, &s.Username, &s.CreatedAt, &s.Likes, &s.Dislikes}, func() error {
+	columns := append([]any{&s.ID, &area, &s.Username, &s.CreatedAt, &s.Likes, &s.Dislikes}, s.Seen.columns()...)
+	_, err = pgx.ForEachRow(rows, columns, func() error {
 		areas[s.ID], found[s.ID] = area, s
 		return nil
 	})

@@ -164,6 +164,9 @@ func cleanLocation(lat, lng *float64, place string) (*float64, *float64, string,
 
 // roughLocation rounds a location to 3 decimals, which is about 100 meters.
 // An exact spot could help someone who wants to hurt the dog.
+//
+// Other people see even less: only the middle of the grid square (see blur).
+// This is as rough as "Is this the same dog?" can work with.
 func roughLocation(lat, lng float64) (float64, float64) {
 	// A map that was dragged around the world gives longitudes like 404
 	// instead of 44.

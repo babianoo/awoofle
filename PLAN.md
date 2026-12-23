@@ -121,7 +121,20 @@ Why the hiding rule changes: the roadmap also hides everything that's older than
 
 **Done when:** dragging the map changes the list.
 
-## Step 8: Put it online
+## Step 8: Useful for the dogs
+
+The site was mostly a social network for dogs. This makes it a record of each dog, so that people notice when one is gone.
+
+- [x] **I saw this dog today** on a dog's page, and a **Not seen lately** tab in the feed for dogs that nobody saw for 14 days. Only the day is saved, never the place.
+- [x] Other people only see the middle of a dog's grid square, about 500 m wide. The database keeps the 100 m, because "Is this the same dog?" needs it.
+- [x] The page `/help/`: the law, what to do if a dog disappears, and how to take one in. Check its facts again when the law changes, and change the date at the bottom.
+- [x] Run `006_sightings.sql` in Neon **before** pushing. The new version asks for that table on almost every page.
+
+**Decided:** no reports of bites. A made-up one could kill a dog.
+
+**Done when:** a dog that nobody saw for 2 weeks is on the list, and one tap takes it off.
+
+## Step 9: Put it online
 
 - [ ] Push to `main` after every step that's finished, and try it on your phone.
 - [ ] Tell the people who helped with voting what changed.

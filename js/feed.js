@@ -1,10 +1,12 @@
-// The feed, 20 posts at a time. It has two tabs: /feed/ shows the best posts
-// first, and /feed/?sort=newest the newest ones.
+// The feed, 20 posts at a time. It has three tabs: /feed/ shows the best posts
+// first, /feed/?sort=newest the newest ones, and /feed/?sort=unseen only the
+// dogs that nobody saw lately.
 //
 // People wrote what's shown here, so only use textContent, never innerHTML.
 // See js/post.js.
 
 import { logInFirst } from "/js/log-in.js";
+import { lastSeen } from "/js/seen.js";
 import { timeAgo } from "/js/time.js";
 import { makePicture } from "/js/video.js";
 import { makeLikes } from "/js/votes.js";
@@ -14,12 +16,16 @@ const NO_PHOTO = "No photo yet";
 const list = document.querySelector(".cards");
 const statusText = document.querySelector(".status");
 const moreButton = document.querySelector(".show-more");
-const newest = new URLSearchParams(location.search).get("sort") === "newest";
+const asked = new URLSearchParams(location.search).get("sort");
+const sort = ["newest", "unseen"].includes(asked) ? asked : "best";
 const shown = new Set(); // the ids of the posts on the page
 let last = null; // the id of the last post we got
 let received = 0; // how many posts we got, also the ones that were there already
 
-document.querySelector(newest ? ".tab-newest" : ".tab-best").setAttribute("aria-current", "page");
+document.querySelector(`.tab-${sort}`).setAttribute("aria-current", "page");
+document.querySelector(".unseen-note").hidden = sort !== "unseen";
+
+const NO_DOGS = sort === "unseen" ? "Someone saw every dog in the last 2 weeks." : "No dogs here yet. Be the first to post one!";
 
 moreButton.addEventListener("click", loadPosts);
 loadPosts();
@@ -42,7 +48,7 @@ async function loadPosts() {
       shown.add(post.id);
       list.append(makeCard(post));
     }
-    statusText.textContent = received === 0 ? "No dogs here yet. Be the first to post one!" : "";
+    statusText.textContent = received === 0 ? NO_DOGS : "";
     moreButton.textContent = "Show more";
     moreButton.hidden = !more;
   } catch (error) {
@@ -55,7 +61,7 @@ async function loadPosts() {
 }
 
 function nextPage() {
-  if (!newest) return `/api/posts?sort=best&skip=${received}`;
+  if (sort !== "newest") return `/api/posts?sort=${sort}&skip=${received}`;
   return last === null ? "/api/posts?sort=newest" : `/api/posts?sort=newest&before=${last}`;
 }
 
@@ -74,6 +80,12 @@ function makeCard(post) {
   const link = document.createElement("a");
   link.href = `/post/?id=${post.id}`;
   link.append(photo, title, byline);
+  if (post.notSeenLately) {
+    const seen = document.createElement("p");
+    seen.className = "card-seen";
+    seen.append(...lastSeen(post));
+    link.append(seen);
+  }
 
   const card = document.createElement("li");
   card.append(link);

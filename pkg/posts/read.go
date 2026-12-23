@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/babianoo/awoofle/pkg/db"
+	"github.com/babianoo/awoofle/pkg/grid"
 	"github.com/babianoo/awoofle/pkg/storage"
 	"github.com/babianoo/awoofle/pkg/votes"
 )
@@ -27,7 +28,7 @@ type Post struct {
 	// links uses it, so that nobody else can change what's on there.
 	PosterTitle   string         `json:"-"`
 	Area          string         `json:"area"` // of the best location, like Lat and Lng
-	Lat           float64        `json:"lat"`
+	Lat           float64        `json:"lat"`  // only the middle of its grid square
 	Lng           float64        `json:"lng"`
 	Username      string         `json:"username"` // who posted it
 	CreatedAt     time.Time      `json:"createdAt"`
@@ -35,13 +36,18 @@ type Post struct {
 	Mine          bool           `json:"mine"`          // the person who asks posted it
 	// SameDog has the posts that people say are about the same dog. Get
 	// leaves it empty; it comes from Suggestions.
-	SameDog []Suggestion `json:"sameDog"`
+	SameDog  []Suggestion `json:"sameDog"`
+	SeenByMe bool         `json:"seenByMe"` // the person who asks saw it today
+	Seen
 	votes.Counts
 }
 
 // Contribution is one thing somebody added to a post. Which fields it has
 // depends on its kind: a photo or video has a URL, and everything else has a
 // Body. A location has Lat and Lng too, and its Body is the name of the place.
+//
+// Lat and Lng are what the database has, about 100 meters. Call blur before
+// giving them to anyone.
 type Contribution struct {
 	ID        int64     `json:"id"`
 	Kind      string    `json:"kind"`
@@ -55,6 +61,16 @@ type Contribution struct {
 	Mine      bool      `json:"mine"`             // the person who asks added it
 	Hidden    bool      `json:"hidden,omitempty"` // too many people dislike it
 	votes.Counts
+}
+
+// blur replaces a location by the middle of its grid square, about 500 meters
+// wide. The finer one is only for finding dogs nearby.
+func (c *Contribution) blur() {
+	if c.Lat == nil || c.Lng == nil {
+		return
+	}
+	lat, lng := grid.Middle(*c.Lat, *c.Lng)
+	c.Lat, c.Lng = &lat, &lng
 }
 
 func title(nickname, area string) string {
@@ -79,8 +95,9 @@ func Get(ctx context.Context, id, viewer int64) (Post, error) {
 	post := Post{ID: id}
 	err = pool.QueryRow(ctx,
 		`SELECT posts.area, posts.lat, posts.lng, users.username, posts.created_at,
-		   posts.user_id = $2, v.likes, v.dislikes, v.mine
-		 FROM posts JOIN users ON users.id = posts.user_id
+		   posts.user_id = $2, v.likes, v.dislikes, v.mine,
+		   EXISTS (SELECT 1 FROM sightings WHERE post_id = posts.id AND user_id = $2 AND day = `+today+`), `+seenColumns+`
+		 FROM posts JOIN users ON users.id = posts.user_id `+seenJoin+`
 		 CROSS JOIN LATERAL (
 		   SELECT count(*) FILTER (WHERE value = 1) AS likes,
 		     count(*) FILTER (WHERE value = -1) AS dislikes,
@@ -88,14 +105,15 @@ func Get(ctx context.Context, id, viewer int64) (Post, error) {
 		   FROM votes WHERE post_id = posts.id
 		 ) v
 		 WHERE posts.id = $1`, id, viewer).
-		Scan(&post.Area, &post.Lat, &post.Lng, &post.Username, &post.CreatedAt,
-			&post.Mine, &post.Likes, &post.Dislikes, &post.MyVote)
+		Scan(append([]any{&post.Area, &post.Lat, &post.Lng, &post.Username, &post.CreatedAt,
+			&post.Mine, &post.Likes, &post.Dislikes, &post.MyVote, &post.SeenByMe}, post.Seen.columns()...)...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Post{}, ErrNotFound
 	}
 	if err != nil {
 		return Post{}, fmt.Errorf("posts: get post: %w", err)
 	}
+	post.Lat, post.Lng = grid.Middle(post.Lat, post.Lng)
 
 	rows, err := pool.Query(ctx,
 		`SELECT c.id, c.kind, c.body, c.lat, c.lng, c.media_key, c.is_first, users.username, c.created_at,
@@ -118,6 +136,7 @@ func Get(ctx context.Context, id, viewer int64) (Post, error) {
 		if err == nil && mediaKey != nil {
 			c.URL, err = storage.PublicURL(*mediaKey)
 		}
+		c.blur()
 		return c, err
 	})
 	if err != nil {

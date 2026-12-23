@@ -49,6 +49,33 @@ func TestAroundFindsExactlyWhatIsNear(t *testing.T) {
 	}
 }
 
+// What other people see of a place must not say more than which square it's in.
+func TestMiddleOnlyTellsTheSquare(t *testing.T) {
+	random := rand.New(rand.NewPCG(3, 4))
+	middles := map[string][2]float64{}
+	for _, p := range places {
+		for range 20_000 {
+			lat := p.lat + random.Float64()*0.02
+			lng := p.lng + random.Float64()*0.02
+			cell := Cell(lat, lng)
+			middleLat, middleLng := Middle(lat, lng)
+
+			if got := Cell(middleLat, middleLng); got != cell {
+				t.Fatalf("%s: the middle of %s is in %s", p.name, cell, got)
+			}
+			// js/map.js draws a circle of 360 meters around it.
+			if d := Distance(lat, lng, middleLat, middleLng); d > 360 {
+				t.Fatalf("%s: (%f, %f) is %.0f m from the middle", p.name, lat, lng, d)
+			}
+			middle := [2]float64{middleLat, middleLng}
+			if before, ok := middles[cell]; ok && before != middle {
+				t.Fatalf("%s: %s has two middles: %v and %v", p.name, cell, before, middle)
+			}
+			middles[cell] = middle
+		}
+	}
+}
+
 func TestDistance(t *testing.T) {
 	for _, tt := range []struct {
 		name                   string

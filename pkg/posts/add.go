@@ -120,6 +120,7 @@ func Add(ctx context.Context, userID, postID int64, a Addition) (added Contribut
 	defer tx.Rollback(ctx) // does nothing after Commit
 
 	added = Contribution{Kind: a.Kind, Mine: true}
+	defer func() { added.blur() }() // like everyone else will see it
 	if added.Username, err = lockUser(ctx, tx, userID); err != nil {
 		return Contribution{}, false, err
 	}

@@ -27,6 +27,12 @@
   font-size: 1.3rem;
 }
 
+.list-hint {
+  padding: 0.6rem 1rem 0;
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
 .list-empty { padding: 1rem; }
 
 .dog-list ul { list-style: none; }

@@ -7,6 +7,8 @@
 # Group Project for Introduction to Algorithms & Data Structures
 **Awoofle is only a group project.** It won't become an actual service, and it's only meant for our class.
 
+**Why it could help:** many street dogs in Georgia have no papers, so when one disappears, it's hard to show that it was ever there. Awoofle gives each dog a record that its neighbors keep together: photos, its ear tag, what it's like, and the last day someone saw it.
+
 ### Project Idea:
 - Website where people publish **statistics**, **location**, **etc**. about **shelterless** dogs. Offering people to take them into their **care**. New problem, might include brawling with the government. I like this one.
 
@@ -45,6 +47,7 @@ $n$ is the number of dogs, or of votes, pins or things on a post.
 | **Wilson score** | Deciding what's best from likes and dislikes | $O(1)$ for each score | % liked, which is wrong with few votes |
 | **Heap** | The best 20 dogs | $O(n \log k)$, with $k = 20$ | Sorting all of them: $O(n \log n)$ |
 | **Grid + hash map** | Dogs within 300 m | 9 lookups | Measuring the distance to every dog: $O(n)$ |
+| **Grid** | Hiding where a dog is exactly | $O(1)$ for each dog | Rounding, which gives areas of different sizes |
 | **Grid + hash map** | Pins that would cover each other | $O(n)$ | Comparing every pin with every group: $O(n^2)$ |
 | **Union-find** | Two posts about the same dog | $O(1)$ to follow an old link | Following a chain of links: $O(n)$ |
 | **Hash map** | What both of those posts have | $O(n)$ | Comparing everything with everything: $O(n^2)$ |
@@ -143,6 +146,14 @@ Each dog only looks at 9 squares, and only a few groups fit in a square, so grou
 
 There is a ready-made library for grouping pins (Leaflet.markercluster), but ours is short and shows how it works.
 
+### When a Dog Was Last Seen:
+Everyone who sees a dog can tap **I saw this dog today** on its page. Posting a dog counts too, and so does adding a location. If that's 2 weeks ago, the dog goes on the **Not seen lately** list in the feed, with the ones that were gone the longest first (`pkg/posts/seen.go`).
+
+- **Only the day is saved, and not the place.** "Seen near the bakery 5 minutes ago" is exactly what someone who wants to hurt the dog would like to know. Other people don't see who tapped it either.
+- **Not seen doesn't mean that something happened.** Maybe the dog moved, or nobody opened its page. The page says so.
+- One person counts once a day for each dog, and can see at most 30 dogs a day. Otherwise one person could take every dog off the list.
+- A day starts at midnight in Tbilisi. The database's clock is 4 hours behind.
+
 ### Making One Post out of Two: Union-Find:
 The same dog can still get two posts. Anyone can say so with **Same dog as…**, and once **Same dog** is 3 votes ahead of **Not the same dog**, the newer post is merged into the older one (`pkg/posts/merge.go`).
 
@@ -192,6 +203,9 @@ Someone determined to do harm will go out of their way to do it. What we call "s
 
 **For the dogs:**
 - We only save a rough location, rounded to about 100 m. An exact one could help someone who wants to hurt the dog.
+- Other people see even less: only the middle of the dog's square in the grid, which is about 500 m wide. All dogs in a square have the same pin, and the finer location never leaves the server. It's only for "Is this the same dog?". This isn't perfect: someone who asks "which dogs are near here?" from many places could still work it out, and the name of the place can say more than the pin.
+- There is nothing on the site for reporting that a dog bit someone. Under the new law that can be a reason to put a dog down, so a made-up report could kill one.
+- The [help page](https://awoofle.vercel.app/help/) explains what the law changes, what to write down if a dog disappears, and how to take one in.
 - Only people who are logged in can see the dogs: the feed, the map and each dog's page. A link to a dog shows nothing about it in Discord or WhatsApp either.
 - Phones hide the exact place in every photo. The browser draws each photo again before uploading it, and the drawing doesn't have that. It also makes a photo of 5 MB a few hundred KB.
 - Phones do the same in videos, but those are too big to draw again. An MP4 or MOV is made of labelled boxes, with boxes inside boxes, so it's a **tree**. The browser walks through it and fills the boxes that can have the place with zeros (`js/video.js`). They keep their size, so nothing else in the file moves. This doesn't work for WebM, and a camera can hide the place somewhere else, so the form warns about it.

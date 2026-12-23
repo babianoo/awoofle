@@ -42,6 +42,33 @@
   overflow-wrap: anywhere;
 }
 
+/* ---- When someone last saw the dog (js/seen.js) ---- */
+
+.last-seen {
+  font-size: 1.3rem;
+  margin-bottom: 0.6rem;
+}
+
+.saw-today[aria-pressed="true"] {
+  color: var(--cream);
+  background: var(--charcoal);
+}
+
+.saw-today:focus-visible {
+  outline: 3px solid var(--mauve);
+  outline-offset: 2px;
+}
+
+.not-seen {
+  margin-top: 0.9rem;
+  padding: 0.8rem 1rem;
+  background: var(--cream-light);
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+}
+
+.not-seen a { color: inherit; }
+
 /* ---- Photos ---- */
 
 /* The height is fixed, so the page doesn't jump when the photo loads. */

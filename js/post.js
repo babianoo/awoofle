@@ -13,6 +13,7 @@ import { logInFirst } from "/js/log-in.js";
 import { createMap, showRough } from "/js/map.js";
 import { setUpPanel } from "/js/panel.js";
 import { goToMerged, setUpSameVotes } from "/js/same-votes.js";
+import { setUpSeen } from "/js/seen.js";
 import { timeAgo } from "/js/time.js";
 import { makePlayer, makeStill } from "/js/video.js";
 
@@ -78,6 +79,7 @@ function setUp() {
   dog.querySelector(".open-panel").addEventListener("click", () => openPanel());
   setUpAddForm(dog.querySelector(".add-part"), () => post, { onAdded: add, onSee: openPanel });
   const showSuggestions = setUpSameVotes(dog, () => post);
+  const showSeen = setUpSeen(dog.querySelector(".seen-part"), () => post);
 
   show();
 
@@ -86,6 +88,7 @@ function setUp() {
     dog.querySelector("h1").textContent = post.title;
     dog.querySelector(".byline").replaceChildren(`Posted by ${post.username}, `, timeAgo(post.createdAt));
     showTotal();
+    showSeen();
     showSuggestions();
     showPhotos();
     showLocation();
@@ -225,7 +228,7 @@ function setUpMap() {
     }
     const [current] = onPage(post, "location");
     section.querySelector(".location-by").replaceChildren(...(current ? addedBy(current, post) : []));
-    // See readAddress in js/big-map.js. 17 is close enough to tell streets apart.
-    section.querySelector(".big-map-link").href = "/map/#" + [17, ...place].join("/");
+    // See readAddress in js/big-map.js. 15 shows the whole circle.
+    section.querySelector(".big-map-link").href = "/map/#" + [15, ...place].join("/");
   };
 }

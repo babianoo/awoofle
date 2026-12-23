@@ -50,6 +50,7 @@ func build() http.Handler {
 
 	m.HandleFunc("PUT /api/posts/{id}/vote", voteOn(votes.OnPost))
 	m.HandleFunc("PUT /api/posts/{id}/same-dog", requireUser(voteSameDog))
+	m.HandleFunc("PUT /api/posts/{id}/seen", requireUser(markSeen))
 	m.HandleFunc("PUT /api/contributions/{id}/vote", voteOn(posts.VoteOnContribution))
 	m.HandleFunc("DELETE /api/contributions/{id}", requireUser(removeFromPost))
 
