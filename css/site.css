@@ -332,7 +332,9 @@ header :focus-visible {
   min-height: 0;
 }
 
-.logo img {
+/* On the landing page js/dog-eyes.js replaces the image with an <svg>. */
+.logo img,
+.logo svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -362,7 +364,8 @@ header :focus-visible {
     padding: 0;
   }
 
-  .logo img {
+  .logo img,
+  .logo svg {
     width: 17rem;
     height: auto;
     align-self: flex-start;       /* show the head, cut the rest */
