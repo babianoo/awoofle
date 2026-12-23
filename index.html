@@ -24,8 +24,15 @@
     .hero { background: linear-gradient(to right, var(--cream) 5%, white 67.5%); }
 
     .second {
-      height: 100vh;                /* same size as the first screen */
+      min-height: 100vh;            /* same size as the first screen, or more if the text needs it */
       flex-shrink: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 26rem) minmax(0, 34rem);
+      gap: clamp(3rem, 8vw, 8rem);
+      place-content: center;
+      align-items: center;
+      padding: calc(74px + 3rem) 2rem 3rem;   /* the header covers the top 74px */
+      color: var(--cream);
       background: var(--charcoal);
       border-top: 4px solid black;
       position: relative;           /* so ::before is placed relative to this section */
@@ -41,6 +48,53 @@
       background: linear-gradient(transparent, rgba(0, 0, 0, 0.25));
       pointer-events: none;           /* clicks pass through to the page */
     }
+
+    .second h2,
+    .second h3 {
+      font-family: var(--font);
+      font-weight: 400;
+    }
+
+    .second h2 {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-wrap: balance;           /* no single word alone on the second line */
+      margin-bottom: 1.5rem;
+    }
+
+    .second h3 {
+      font-size: 1.6rem;
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Longer text is easier to read in the device's normal font. */
+    .second p {
+      font-family: system-ui, sans-serif;
+      font-size: 1.1rem;
+      line-height: 1.55;
+      text-wrap: pretty;
+    }
+
+    .second .intro { font-size: 1.25rem; }
+
+    .start-button {
+      display: inline-block;
+      margin-top: 2rem;
+    }
+
+    .start-button:focus-visible {
+      outline: 3px solid var(--mauve);
+      outline-offset: 2px;
+    }
+
+    .steps { list-style: none; }
+
+    .steps li { padding: 1.75rem 0; }
+
+    /* The same lines as between the items of the menu. */
+    .steps li + li { border-top: 3px solid black; }
 
     .brand {
       display: flex;
@@ -88,6 +142,15 @@
       .logo { height: min(45svh, 84vw); }
 
       .logo img { width: min(92vw, 52svh); }
+
+      .second {
+        min-height: 100svh;
+        grid-template-columns: minmax(0, 34rem);
+        gap: 1.5rem;
+        padding: 4rem 1.25rem 3rem;
+      }
+
+      .start-button { font-size: 1.25rem; }
     }
   </style>
 </head>
@@ -112,7 +175,45 @@
       <p class="moto">For Shelterless Dogs</p>
     </div>
   </main>
-  <section class="second"></section>
+  <section class="second">
+    <div>
+      <h2>Every post is one dog</h2>
+      <p class="intro">Awoofle is for dogs that don't have a home. People post the ones they meet, so that others can look out for them, and maybe take one in.</p>
+      <a class="button cream-button start-button" href="/signup/">Sign up to see the dogs</a>
+    </div>
+    <ol class="steps">
+      <li>
+        <h3>Post a dog you met</h3>
+        <p>Give it a nickname and mark roughly where you saw it. A photo or video helps, but you don't need one.</p>
+      </li>
+      <li>
+        <h3>Add what you know</h3>
+        <p>Met a dog that's already here? Add a photo, its breed, what it's like, or another place where you saw it.</p>
+      </li>
+      <li>
+        <h3>Vote on what others added</h3>
+        <p>There are no moderators. Likes and dislikes decide what shows up first, and even which nickname a dog has.</p>
+      </li>
+    </ol>
+  </section>
+
+  <script type="module">
+    import { user } from "/js/header.js";
+
+    // The button is for visitors. People who are logged in go to the feed.
+    const button = document.querySelector(".start-button");
+
+    function show(loggedIn) {
+      button.href = loggedIn ? "/feed/" : "/signup/";
+      button.textContent = loggedIn ? "See the dogs" : "Sign up to see the dogs";
+    }
+
+    // Like the header: use the remembered username right away, then correct it
+    // when the backend answers. undefined means that it couldn't be reached.
+    show(localStorage.getItem("username") !== null);
+    const me = await user;
+    if (me !== undefined) show(me !== null);
+  </script>
 
   <!-- Vercel Web Analytics: counts visits, no cookies -->
   <script defer src="/_vercel/insights/script.js"></script>
