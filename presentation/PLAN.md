@@ -8,7 +8,7 @@ The plan for Awoofle's final presentation and its speaker notes. All of it is bu
 |---|---|
 | `presentation/awoofle-presentation.pptx` | The slides, with each slide's notes also in PowerPoint's own notes field |
 | `presentation/awoofle-presentation.pdf` | A backup that looks the same on every computer, whatever fonts it has |
-| `presentation/awoofle-speaker-notes.docx` and `.pdf` | The notes, one section per slide, without any presenter names |
+| `presentation/awoofle-speaker-notes.docx` and `.pdf` | The notes, one section per slide, with a name on each |
 
 ## What was asked for
 
@@ -17,7 +17,7 @@ The plan for Awoofle's final presentation and its speaker notes. All of it is bu
 - Little text: pictures, headlines and big words. The talking does the rest.
 - The order: the group (very short), what Awoofle is and how it helps people in Georgia, then how it's built, with the algorithms as the main part.
 - 4 people. Saba has the start, the most slides and the most talking.
-- Notes are only divided by slide. Saba decides who says what.
+- Notes are divided by slide, and each slide has a name.
 
 ## What we take from the Kodama presentations
 
@@ -73,16 +73,16 @@ The talk is **8 to 9 minutes**. This is 12 slides and 8:30.
 
 **Hidden slides after the end, for questions:** the Wilson formula with every symbol explained, the heap as a list (`2i+1` and `2i+2`), the round Earth and the haversine formula, merging with a hash map, locks, the README's big table, the database tables, and a screenshot of the feed.
 
-### A way to split it
+### Who says what
 
-Only a suggestion, and it won't be in the notes. There are 4 handovers.
+There are 4 handovers.
 
 | Who | Slides | Time |
 |---|---|---|
 | Saba | 1–4, 11, 12 (6 slides) | 3:10 |
-| Person 2 | 5–6 (2 slides) | 1:50 |
-| Person 3 | 7–8 (2 slides) | 1:50 |
-| Person 4 | 9–10 (2 slides) | 1:40 |
+| Liza | 5–6 (2 slides) | 1:50 |
+| Giorgi | 7–8 (2 slides) | 1:50 |
+| Mariam | 9–10 (2 slides) | 1:40 |
 
 ## Every algorithm, and where it goes
 
@@ -149,7 +149,7 @@ The notes document ends with these and their answers.
 
 ## The speaker notes
 
-- One section per slide: number, headline, how long, and what to say. No names, and no "Person 2".
+- One section per slide: number, headline, who says it, how long, and what to say.
 - Full sentences that sound spoken, in the user's own voice (the `write-like-me` skill). Casual about the dogs, exact about the algorithms.
 - About 130 words for each minute, so around 1,100 words for the whole talk. Every sentence has to earn its place.
 - Each one says what to point at, and ends with a sentence that leads to the next slide. So it can be split anywhere.
@@ -188,5 +188,4 @@ December 24, 2026, 15:00, on the Arch Linux laptop with LibreOffice.
 ## Still open
 
 1. Is 8 to 9 minutes fine with the lecturer? The email says 6 to 7.
-2. Who says what.
-3. One honest answer to "Did you use AI?".
+2. One honest answer to "Did you use AI?".
