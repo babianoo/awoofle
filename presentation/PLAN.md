@@ -8,7 +8,7 @@ The plan for Awoofle's final presentation and its speaker notes. All of it is bu
 |---|---|
 | `presentation/awoofle-presentation.pptx` | The slides, with each slide's notes also in PowerPoint's own notes field |
 | `presentation/awoofle-presentation.pdf` | A backup that looks the same on every computer, whatever fonts it has |
-| `presentation/awoofle-speaker-notes.docx` and `.pdf` | The notes, one section per slide, with a name on each |
+| `presentation/awoofle-speaker-notes.docx` and `.pdf` | The notes, one section per slide, with a name on each. The grey boxes that say OPTIONAL are from the first, longer plan, for when there's time left. They aren't in the slides' own notes |
 
 ## What was asked for
 
@@ -145,7 +145,7 @@ The notes document ends with these and their answers.
 - **Why not a k-d tree or a quadtree?** Squares fit in a normal database column, and Vercel keeps nothing in memory between requests.
 - **Can someone cheat?** Yes, with three accounts. We don't check emails yet.
 - **Why can't a merge be undone?** Votes get added together, so we couldn't tell anymore which came from where. That's why it takes 3 votes.
-- **Did you use AI?** The README and the roadmap say so. Agree on one honest answer as a group.
+- **Did you use AI?** Yes, and it was completely allowed by the lecturer. The roadmap and the commits show where we used it.
 
 ## The speaker notes
 
@@ -188,4 +188,3 @@ December 24, 2026, 15:00, on the Arch Linux laptop with LibreOffice.
 ## Still open
 
 1. Is 8 to 9 minutes fine with the lecturer? The email says 6 to 7.
-2. One honest answer to "Did you use AI?".
