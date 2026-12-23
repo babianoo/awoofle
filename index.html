@@ -85,7 +85,8 @@
       margin-top: 2rem;
     }
 
-    .start-button:focus-visible {
+    .start-button:focus-visible,
+    .help-button:focus-visible {
       outline: 3px solid var(--mauve);
       outline-offset: 2px;
     }
@@ -113,6 +114,12 @@
       color: var(--mauve);
       margin-top: 0.5rem;
       line-height: 1.0;
+    }
+
+    .help-button {
+      margin-top: 2rem;
+      background: var(--charcoal);
+      border: 2px solid var(--charcoal);
     }
 
     h1 {
@@ -152,6 +159,18 @@
 
       .start-button { font-size: 1.25rem; }
     }
+
+    /* A phone held sideways: a smaller button, and less of the dog, so that
+       the name isn't pushed under the header. */
+    @media (max-width: 900px) and (max-height: 480px) {
+      .help-button {
+        margin-top: 0.75rem;
+        padding: 0.25rem 1rem;
+        font-size: 1.15rem;
+      }
+
+      .logo { height: 32svh; }
+    }
   </style>
 </head>
 <body>
@@ -162,9 +181,9 @@
     <nav class="menu" id="menu" hidden>
       <a href="/feed/">Feed</a>
       <a href="/map/">Map</a>
-      <a href="/ear-tags/">Ear tags</a>
-      <a href="/help/">How to help</a>
-      <div class="account"><a href="/login/">Log in</a></div>
+      <a href="/ear-tags/">Ear Tags</a>
+      <a href="/help/">How To Help</a>
+      <div class="account"><a href="/login/">Log In</a></div>
     </nav>
   </header>
   <main class="hero">
@@ -174,6 +193,7 @@
     <div class="brand">
       <h1>Awoofle</h1>
       <p class="moto">For Shelterless Dogs</p>
+      <a class="button help-button" href="/help/">How To Help</a>
     </div>
   </main>
   <section class="second">

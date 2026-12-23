@@ -1,6 +1,6 @@
 // The header: opens the menu, and shows the right things in it. Visitors get
-// a "Sign up" button, and "Log in" in the menu. People who are logged in get
-// their username and a "Log out" button in the menu instead.
+// a "Sign up" button, and "Log In" in the menu. People who are logged in get
+// their username and a "Log Out" button in the menu instead.
 //
 // The page can't read the login cookie itself (see setSessionCookie in
 // pkg/router), so it asks the backend. Waiting for that answer would make the
@@ -56,7 +56,7 @@ function show(username) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "cream-button";
-  button.textContent = "Log out";
+  button.textContent = "Log Out";
   button.addEventListener("click", () => logOut(button));
 
   account.replaceChildren(name, button);
