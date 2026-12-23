@@ -133,7 +133,7 @@ function setUp() {
 function showTotal() {
   const { likes, dislikes } = totalVotes(post);
   dog.querySelector(".total-likes").textContent = likes;
-  dog.querySelector(".total-dislikes").textContent = dislikes;
+  dog.querySelector(".total-dislikes").textContent = -dislikes; // like on the buttons of js/votes.js
   dog.querySelector(".open-panel").setAttribute("aria-label", `All votes: ${likes} likes, ${dislikes} dislikes`);
 }
 

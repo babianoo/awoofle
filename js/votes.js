@@ -59,7 +59,7 @@ export function makeVoteButtons(address, counts, name, onSaved = () => {}) {
     const likes = count(LIKE, saved.likes);
     const dislikes = count(DISLIKE, saved.dislikes);
     like.count.textContent = likes;
-    dislike.count.textContent = dislikes;
+    dislike.count.textContent = -dislikes; // -0 is written as "0"
     like.button.setAttribute("aria-label", `Like ${name}, likes: ${likes}`);
     dislike.button.setAttribute("aria-label", `Dislike ${name}, dislikes: ${dislikes}`);
     like.button.setAttribute("aria-pressed", wanted === LIKE);
