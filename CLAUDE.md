@@ -4,11 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Awoofle is a school group project (Intro to Algorithms & Data Structures): a user-driven site where people post about shelterless dogs, add contributions to posts and vote on them. It must run on Vercel's **free Hobby plan**, which shapes most technical decisions. Live at https://awoofle.vercel.app; every push to `main` deploys, other branches get preview links.
+Awoofle is a school group project (Intro to Algorithms & Data Structures): a user-driven site where people post about shelterless dogs, add contributions to posts and vote on them. It must run on Vercel's **free Hobby plan**, which shapes most technical decisions.
+
+**The project is finished and offline** (December 2026). The Vercel project still exists, but it's paused: https://awoofle.vercel.app answers 503, and pushes don't deploy. The Neon database, the R2 bucket and its API token are deleted, so everything with accounts, dogs or uploads fails, locally too, until new ones are made ("Bringing it back" in `PLAN.md`). The rest of this file describes how it works when it's running.
 
 Planning docs, read these before starting new work:
 - `ROADMAP.md`: phases 0–7 with ✅ Decided / ❓ Undecided / ⏳ Revisit later / 💡 Optional markers. Don't re-decide ✅ items.
-- `PLAN.md`: the step-by-step checklist for the current phase (Phase 6, ranking and duplicate dogs), including the limits on posts, the map services' usage rules, env var names and the R2 bucket's settings. Finished phases' steps are in its git history. Check off steps (`- [x]`) as they're completed.
+- `PLAN.md`: how to bring the site back, and the step-by-step checklist of the last big phase (Phase 6, ranking and duplicate dogs), including the limits on posts, the map services' usage rules, env var names and the R2 bucket's settings. Finished phases' steps are in its git history. Check off steps (`- [x]`) as they're completed.
 - `README.md`: the product idea, including the Wilson score ranking and the map/storage choices.
 
 ## Commands

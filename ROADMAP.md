@@ -2,6 +2,8 @@
 
 A short plan for getting Awoofle from a landing page to a working app on the free Vercel plan. Each phase builds on the one before it.
 
+> **The project is finished, and the site is offline since December 2026.** What's still open below stays open. [PLAN.md](PLAN.md#bringing-it-back) says what was deleted and how to bring the site back.
+
 > Built with Opus 5.5 Medium with the prompts:
 
 > Can you build a small roadplan using @README.md
@@ -61,4 +63,4 @@ Items marked ❓ **Undecided** still need a decision. Items marked ✅ **Decided
 - [ ] Works on phones
 - [ ] ✅ **Decided:** no sample posts for the demo. The group posts real dogs, with photos we took ourselves during the week
 - [ ] 💡 **Optional:** "Seen together" links between posts, so a group of dogs shows up as a group ("Usually with: Buddy, Rex, Luna")
-- [ ] Explain the data structures and the ranking algorithm in the presentation
+- [x] Explain the data structures and the ranking algorithm in the presentation

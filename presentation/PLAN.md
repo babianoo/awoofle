@@ -2,6 +2,8 @@
 
 The plan for Awoofle's final presentation and its speaker notes. All of it is built, and the files are in this folder.
 
+> **The site is offline since December 2026**, so the QR code and the address on slide 12 lead to an error page. The slides stay the way we submitted them.
+
 ## What we're making
 
 | File | What it is |

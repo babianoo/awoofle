@@ -7,6 +7,8 @@
 # Group Project for Introduction to Algorithms & Data Structures
 **Awoofle is only a group project.** It won't become an actual service, and it's only meant for our class.
 
+> **The project is finished, and the site is offline since December 2026.** Its database, with all accounts and dogs, and all photos and videos are deleted. The rest of this page describes how it worked while it was online. [PLAN.md](PLAN.md#bringing-it-back) says what it takes to run it again.
+
 **Why it could help:** many street dogs in Georgia have no papers, so when one disappears, it's hard to show that it was ever there. Awoofle gives each dog a record that its neighbors keep together: photos, its ear tag, what it's like, and the last day someone saw it.
 
 ### Project Idea:
@@ -205,11 +207,11 @@ Someone determined to do harm will go out of their way to do it. What we call "s
 - We only save a rough location, rounded to about 100 m. An exact one could help someone who wants to hurt the dog.
 - Other people see even less: only the middle of the dog's square in the grid, which is about 500 m wide. All dogs in a square have the same pin, and the finer location never leaves the server. It's only for "Is this the same dog?". This isn't perfect: someone who asks "which dogs are near here?" from many places could still work it out, and the name of the place can say more than the pin.
 - There is nothing on the site for reporting that a dog bit someone. Under the new law that can be a reason to put a dog down, so a made-up report could kill one.
-- The [help page](https://awoofle.vercel.app/help/) explains what the law changes, what to write down if a dog disappears, and how to take one in.
+- The [help page](help/index.html) explains what the law changes, what to write down if a dog disappears, and how to take one in.
 - Only people who are logged in can see the dogs: the feed, the map and each dog's page. A link to a dog shows nothing about it in Discord or WhatsApp either.
 - Phones hide the exact place in every photo. The browser draws each photo again before uploading it, and the drawing doesn't have that. It also makes a photo of 5 MB a few hundred KB.
 - Phones do the same in videos, but those are too big to draw again. An MP4 or MOV is made of labelled boxes, with boxes inside boxes, so it's a **tree**. The browser walks through it and fills the boxes that can have the place with zeros (`js/video.js`). They keep their size, so nothing else in the file moves. This doesn't work for WebM, and a camera can hide the place somewhere else, so the form warns about it.
-- We never say that an ear tag's color means a dog is friendly. Some travel blogs do, but we found no city, vet or charity that says so. What we do know, with sources, is on the [ear tags page](https://awoofle.vercel.app/ear-tags/).
+- We never say that an ear tag's color means a dog is friendly. Some travel blogs do, but we found no city, vet or charity that says so. What we do know, with sources, is on the [ear tags page](ear-tags/index.html).
 
 **For the accounts:**
 - **bcrypt** is slow on purpose. Logging in takes a fraction of a second, but guessing millions of passwords would take forever. It also mixes in random data (a **salt**), so two people with the same password have different hashes.

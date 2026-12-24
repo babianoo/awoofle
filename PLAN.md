@@ -1,5 +1,25 @@
 # Awoofle Plan: Phase 6 (Ranking and duplicate dogs)
 
+> **The project is finished, and the site is offline since December 2026.** Steps that are still open below stay open: nobody is working on them anymore.
+
+## Bringing it back
+
+| Service | Now |
+|---|---|
+| Vercel | The project is **paused**, not deleted. The site answers with a 503 error, and pushes don't deploy |
+| Neon | The database is deleted, with all accounts, dogs, comments and votes |
+| Cloudflare R2 | The bucket is deleted, with all photos and videos, and so is its API token |
+
+Resuming the Vercel project alone only brings back the pages that need no data, like the landing page and `/help/`. For everything else:
+
+1. Make a new Neon database, and run all files in `db/migrations/` in its SQL editor, in the order of their numbers.
+2. Make a new R2 bucket and API token, with [the settings below](#the-r2-buckets-settings).
+3. Put the new values in Vercel and in `.env.local`, see [Settings](#settings-environment-variables). The old ones don't work anymore.
+4. In Vercel, open **Settings → General → Pause Project** and click **Resume Project**, then deploy again, so that it uses the new values.
+5. Check the facts on `/help/` again, because the law changes in steps in early 2027.
+
+## About this plan
+
 The step-by-step plan for Phase 6 of [ROADMAP.md](ROADMAP.md). At the end of Phase 6, the votes decide what everyone sees first, and the same dog posted twice becomes one post. This is the phase with the algorithms, so it's the one to show in the presentation.
 
 Phases 1 to 5 are done, except for a few small things in [Left over from earlier phases](#left-over-from-earlier-phases). Their steps are in this file's git history.
@@ -215,7 +235,7 @@ GEOCODER_URL=            # can stay empty: the public Nominatim is used then
 
 ## The R2 bucket's settings
 
-These live in Cloudflare, not in our code, so they're written down here in case the bucket ever has to be made again:
+The bucket is deleted. Its settings were in Cloudflare and not in our code, so they're written down here in case it ever has to be made again:
 - **Name:** `awoofle`, with its public **r2.dev** address turned on. Cloudflare limits how fast that address serves files; a custom domain can replace it later.
 - **API token:** *Object Read & Write*, on that bucket only.
 - **Lifecycle rule**: delete everything under `tmp/` after 1 day.
