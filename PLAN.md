@@ -161,7 +161,7 @@ The design brief asks the group about these. Until there are answers, we use the
 
 | Question in the brief | For now |
 |---|---|
-| 1 and 3. Getting around, and the header when logged in | A menu that drops down from three bars, with **Feed**, **Map**, **Ear tags** and **Log in**, or your username and **Log out**. Visitors also get a **Sign up** button in the header. **New post** is a big button on the feed |
+| 1 and 3. Getting around, and the header when logged in | A menu that drops down from three bars, with **Dogs**, **Map**, **Ear tags** and **Log in**, or your username and **Log out**. Visitors also get a **Sign up** button in the header. **New post** is a big button on the feed |
 | 2. Feed and map together or separate | Separate pages |
 | 4. A post without a photo | A plain cream box that says "No photo yet" |
 | 5. The font for long text | The device's normal font for notes and comments, Sniglet for everything else |
